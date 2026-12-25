@@ -51,7 +51,7 @@ Criteris:
 - Prioritza notícies amb interès real per a residents i visitants de Sant Feliu (serveis, habitatge, festes, cultura, esdeveniments, mobilitat, platges, comerç). Descarta tràmits menors, resultats esportius de categories inferiors i notícies sense contingut.
 - Agrupa notícies relacionades en un sol tema si cal.
 - Si hi ha poques notícies bones, completa amb temes de fons. Busca varietat de categories.
-- Categories: eat (menjar i beure), events (agenda), stay (on dormir), sea (mar i natura), live (viure i treballar), guides (guies), news (notícies).
+- Categories: eat (menjar i beure), events (agenda), stay (on dormir), sea (mar i natura), routes (rutes de senderisme, natura i Wikiloc), history (història i arqueologia documentada de Sant Feliu i l’Ardenya), live (viure i treballar), guides (guies), news (notícies).
 - Per a temes de fons, copia el tema exacte a "evergreenTopic".`;
 }
 
@@ -64,7 +64,7 @@ export const ARTICLE_SCHEMA = {
     category: { type: 'string', enum: [...CATEGORIES] },
     tags: { type: 'array', items: { type: 'string' } },
     body: { type: 'string', description: 'Cos de l’article en Markdown' },
-    imageQuery: { type: 'string', description: 'Lloc concret de Sant Feliu de Guíxols relacionat amb l’article, 1-3 paraules en català, per buscar una foto real (p. ex. "port", "monestir", "platja de Sant Pol", "plaça del Mercat", "Passeig del Mar", "Sant Elm")' },
+    imageQuery: { type: 'string', description: 'Lloc concret de Sant Feliu de Guíxols relacionat amb l’article, 1-3 paraules en català, per buscar una foto real (p. ex. "port", "monestir", "platja de Sant Pol", "plaça del Mercat", "Passeig del Mar", "Sant Elm", "Pedralta", "Camí de Ronda", "Fortim", "Carrilet")' },
     imageAlt: { type: 'string', description: 'Text alternatiu de la imatge en català' },
     sources: {
       type: 'array',
@@ -85,7 +85,13 @@ export function articlePrompt({ topic, sourceItems, referenceDocs = [], useSearc
       : '';
   const researchNote = useSearch
     ? 'Investiga amb la cerca de Google per verificar i ampliar la informació (dades actuals de Sant Feliu de Guíxols). Inclou a "sources" els enllaços reals i públics que has fet servir (webs oficials, mitjans, entitats), no enllaços de redirecció.'
-    : 'Basa’t en les fonts verificades anteriors i en fets geogràfics, culturals i pràctics ben establerts de Sant Feliu de Guíxols. NO t’inventis mai URLs noves (posa a "sources" només les URLs reals proporcionades a dalt) ni preus, horaris o noms de negocis concrets que no puguis verificar: recomana consultar sempre la web oficial o confirmar-ho in situ.';
+    : 'Basa’t en les fonts verificades anteriors i en fets geogràfics, històrics, culturals i pràctics ben establerts de Sant Feliu de Guíxols. NO t’inventis mai URLs noves (posa a "sources" només les URLs reals proporcionades a dalt) ni preus, horaris, dates arqueològiques o noms concrets que no puguis verificar: recomana consultar sempre la web oficial o el museu.';
+  const categoryGuide =
+    topic.category === 'history'
+      ? 'Nota històrica: rigor historiogràfic i arqueològic. Distingeix clarament els fets documentats de les hipòtesis, explica què es pot visitar avui (per exemple al Museu d’Història, al Fortim o a l’Ardenya) i no t’inventis cap jaciment ni datació no contrastada.'
+      : topic.category === 'routes'
+        ? 'Nota de senderisme: estructura l’article amb una fitxa pràctica (punt d’inici, tipus de terreny, flora/paisatge natural, punts d’interès i consells de seguretat i època recomanada) i explica com cercar i descarregar el track GPS actualitzat a Wikiloc (sense inventar distàncies exactes al metre ni desnivells que no surtin a les fonts). El primer tag de "tags" ha de ser el topònim clau de la ruta (p. ex. "Pedralta", "Camí de Ronda", "Via Verda", "Sant Elm", "Ardenya").'
+        : '';
   return `Avui és ${today}. Escriu un article per a Ganxons.
 
 Categoria: ${topic.category}
@@ -95,6 +101,7 @@ Extensió: ${length}
 
 ${refBlock}
 ${researchNote}
+${categoryGuide}
 ${topic.kind === 'news' ? 'Estructura: què ha passat, per què importa a Sant Feliu, dates/detalls pràctics i, si escau, com afecta veïns i visitants.' : 'Estructura: útil i escanejable, amb subtítols, consells pràctics i context local que no trobaries en una guia genèrica.'}
 Respon només amb el JSON demanat.`;
 }

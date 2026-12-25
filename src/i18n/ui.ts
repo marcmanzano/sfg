@@ -1,6 +1,6 @@
 import type { Locale } from './locales';
 
-export const CATEGORIES = ['eat', 'events', 'stay', 'sea', 'live', 'guides', 'news'] as const;
+export const CATEGORIES = ['eat', 'events', 'stay', 'sea', 'routes', 'history', 'live', 'guides', 'news'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 type CategoryText = Record<Category, string>;
@@ -52,6 +52,8 @@ export interface UIStrings {
   language: string;
   menu: string;
   articles: string;
+  wikilocCta: string;
+  wikilocRouteCta: string;
 }
 
 export const UI: Record<Locale, UIStrings> = {
@@ -61,12 +63,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'Guia local · Actualitzada cada dia',
     heroTitle: 'Guíxols de debò, per a qui la visita i per a qui s’hi queda.',
     heroSub: 'Menjar, cales, agenda i notícies de la Costa Brava, explicats sense filtres turístics.',
-    nav: { eat: 'Menjar i beure', events: 'Agenda', stay: 'On dormir', sea: 'Mar i natura', live: 'Viure i treballar', guides: 'Guies', news: 'Notícies' },
+    nav: { eat: 'Menjar i beure', events: 'Agenda', stay: 'On dormir', sea: 'Mar i natura', routes: 'Rutes', history: 'Història', live: 'Viure i treballar', guides: 'Guies', news: 'Notícies' },
     catDesc: {
       eat: 'On mengen de debò els ganxons: arrossos, peix de llotja, vermuts i les millors terrasses vora mar.',
       events: 'Què passa al poble: festes, concerts, mercats i tradicions, dia a dia.',
       stay: 'Hotels, apartaments i càmpings, i quina zona del poble et va millor.',
       sea: 'Cales, camí de ronda, busseig, caiac i la Via Verda.',
+      routes: 'Senderisme, natura i rutes GPS a Wikiloc pel camí de ronda, el massís de l’Ardenya-Cadiretes, les Gavarres i la Via Verda.',
+      history: 'Dels ibers del Fortim i els megàlits de l’Ardenya al Monestir, la indústria del suro i el Carrilet: història documentada de Sant Feliu.',
       live: 'La vida pràctica per a nouvinguts i teletreballadors: habitatge, tràmits, escoles i coworkings.',
       guides: 'Guies de fons per encertar Sant Feliu a la primera.',
       news: 'Les notícies locals que importen, explicades sense soroll.',
@@ -110,6 +114,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'Idioma',
     menu: 'Menú',
     articles: 'articles',
+    wikilocCta: 'Explora rutes de Sant Feliu a Wikiloc',
+    wikilocRouteCta: 'Busca el track GPS a Wikiloc',
   },
   es: {
     tagline: 'Sant Feliu de Guíxols como un ganxó',
@@ -117,12 +123,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'Guía local · Actualizada cada día',
     heroTitle: 'El Guíxols de verdad, para quien lo visita y para quien se queda.',
     heroSub: 'Comida, calas, agenda y noticias de la Costa Brava, contadas sin filtros turísticos.',
-    nav: { eat: 'Comer y beber', events: 'Agenda', stay: 'Dónde dormir', sea: 'Mar y naturaleza', live: 'Vivir y trabajar', guides: 'Guías', news: 'Noticias' },
+    nav: { eat: 'Comer y beber', events: 'Agenda', stay: 'Dónde dormir', sea: 'Mar y naturaleza', routes: 'Rutas', history: 'Historia', live: 'Vivir y trabajar', guides: 'Guías', news: 'Noticias' },
     catDesc: {
       eat: 'Donde comen de verdad los ganxons: arroces, pescado de lonja, vermuts y las mejores terrazas junto al mar.',
       events: 'Qué pasa en el pueblo: fiestas, conciertos, mercados y tradiciones, día a día.',
       stay: 'Hoteles, apartamentos y campings, y qué zona del pueblo te conviene.',
       sea: 'Calas, camino de ronda, buceo, kayak y la Vía Verde.',
+      routes: 'Senderismo, naturaleza y rutas GPS en Wikiloc por el camino de ronda, el macizo de l’Ardenya-Cadiretes, les Gavarres y la Vía Verde.',
+      history: 'De los íberos del Fortim y los megalitos de l’Ardenya al Monasterio, la industria del corcho y el Carrilet: historia documentada de Sant Feliu.',
       live: 'La vida práctica para recién llegados y teletrabajadores: vivienda, trámites, colegios y coworkings.',
       guides: 'Guías de fondo para acertar con Sant Feliu a la primera.',
       news: 'Las noticias locales que importan, explicadas sin ruido.',
@@ -166,6 +174,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'Idioma',
     menu: 'Menú',
     articles: 'artículos',
+    wikilocCta: 'Explorar rutas de Sant Feliu en Wikiloc',
+    wikilocRouteCta: 'Buscar el track GPS en Wikiloc',
   },
   en: {
     tagline: 'Sant Feliu de Guíxols like a local',
@@ -173,12 +183,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'Local guide · Updated daily',
     heroTitle: 'The real Guíxols, for those who visit and those who stay.',
     heroSub: 'Food, coves, events and local news from the Costa Brava, without the tourist filter.',
-    nav: { eat: 'Eat & Drink', events: 'Events', stay: 'Stay', sea: 'Sea & Nature', live: 'Live & Work', guides: 'Guides', news: 'News' },
+    nav: { eat: 'Eat & Drink', events: 'Events', stay: 'Stay', sea: 'Sea & Nature', routes: 'Trails', history: 'History', live: 'Live & Work', guides: 'Guides', news: 'News' },
     catDesc: {
       eat: 'Where locals actually eat: rice dishes, fish straight from the auction, vermouth and the best terraces by the sea.',
       events: 'What’s on in town: festivals, concerts, markets and traditions, day by day.',
       stay: 'Hotels, apartments and campsites, and which part of town suits you.',
       sea: 'Coves, the coastal path, diving, kayaking and the Vía Verde greenway.',
+      routes: 'Hiking, nature and Wikiloc GPS trails along the coastal path, l’Ardenya-Cadiretes massif, Les Gavarres and the Carrilet Greenway.',
+      history: 'From the Iberian hillfort at El Fortim and l’Ardenya megaliths to the Monastery, the cork industry and the Carrilet railway.',
       live: 'Practical life for newcomers and remote workers: housing, paperwork, schools and coworking.',
       guides: 'Evergreen guides to get Sant Feliu right the first time.',
       news: 'Local news that matters, explained without the noise.',
@@ -222,6 +234,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'Language',
     menu: 'Menu',
     articles: 'articles',
+    wikilocCta: 'Browse Sant Feliu trails on Wikiloc',
+    wikilocRouteCta: 'Find GPS tracks on Wikiloc',
   },
   fr: {
     tagline: 'Sant Feliu de Guíxols comme un ganxó',
@@ -229,12 +243,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'Guide local · Mis à jour chaque jour',
     heroTitle: 'Le vrai Guíxols, pour ceux qui passent et ceux qui restent.',
     heroSub: 'Cuisine, criques, agenda et actualités de la Costa Brava, sans filtre touristique.',
-    nav: { eat: 'Manger & boire', events: 'Agenda', stay: 'Où dormir', sea: 'Mer & nature', live: 'Vivre & travailler', guides: 'Guides', news: 'Actualités' },
+    nav: { eat: 'Manger & boire', events: 'Agenda', stay: 'Où dormir', sea: 'Mer & nature', routes: 'Randonnées', history: 'Histoire', live: 'Vivre & travailler', guides: 'Guides', news: 'Actualités' },
     catDesc: {
       eat: 'Là où mangent vraiment les ganxons : riz, poisson de la criée, vermouths et les meilleures terrasses face à la mer.',
       events: 'Ce qui se passe en ville : fêtes, concerts, marchés et traditions, jour après jour.',
       stay: 'Hôtels, appartements et campings, et le quartier qui vous correspond.',
       sea: 'Criques, sentier côtier, plongée, kayak et la Via Verde.',
+      routes: 'Randonnée, nature et traces GPS sur Wikiloc le long du sentier côtier, du massif de l’Ardenya-Cadiretes, des Gavarres et de la Voie Verte.',
+      history: 'Des Ibères du Fortim et des mégalithes de l’Ardenya au Monastère, à l’industrie du liège et au Carrilet : l’histoire documentée de Sant Feliu.',
       live: 'La vie pratique pour les nouveaux arrivants et les télétravailleurs : logement, démarches, écoles et coworkings.',
       guides: 'Des guides de fond pour réussir Sant Feliu du premier coup.',
       news: 'L’actualité locale qui compte, expliquée sans bruit.',
@@ -278,6 +294,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'Langue',
     menu: 'Menu',
     articles: 'articles',
+    wikilocCta: 'Explorer les sentiers sur Wikiloc',
+    wikilocRouteCta: 'Chercher la trace GPS sur Wikiloc',
   },
   de: {
     tagline: 'Sant Feliu de Guíxols wie ein Einheimischer',
@@ -285,12 +303,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'Lokaler Guide · Täglich aktualisiert',
     heroTitle: 'Das echte Guíxols – für alle, die zu Besuch kommen, und alle, die bleiben.',
     heroSub: 'Essen, Buchten, Termine und lokale Nachrichten von der Costa Brava – ohne Touristenfilter.',
-    nav: { eat: 'Essen & Trinken', events: 'Veranstaltungen', stay: 'Übernachten', sea: 'Meer & Natur', live: 'Leben & Arbeiten', guides: 'Guides', news: 'Nachrichten' },
+    nav: { eat: 'Essen & Trinken', events: 'Veranstaltungen', stay: 'Übernachten', sea: 'Meer & Natur', routes: 'Wanderrouten', history: 'Geschichte', live: 'Leben & Arbeiten', guides: 'Guides', news: 'Nachrichten' },
     catDesc: {
       eat: 'Wo die Einheimischen wirklich essen: Reisgerichte, Fisch frisch von der Auktion, Wermut und die schönsten Terrassen am Meer.',
       events: 'Was im Ort los ist: Feste, Konzerte, Märkte und Traditionen, Tag für Tag.',
       stay: 'Hotels, Ferienwohnungen und Campingplätze – und welches Viertel zu dir passt.',
       sea: 'Buchten, Küstenpfad, Tauchen, Kajak und die Via Verde.',
+      routes: 'Wandern, Natur und Wikiloc-GPS-Touren entlang des Küstenpfads, im Ardenya-Cadiretes-Massiv, in den Gavarres und auf der Via Verde.',
+      history: 'Von den Iberern am Fortim und den Megalithen der Ardenya über das Kloster bis zur Korkindustrie und dem Carrilet.',
       live: 'Praktisches für Zugezogene und Remote-Worker: Wohnen, Behördengänge, Schulen und Coworking.',
       guides: 'Ausführliche Guides, damit Sant Feliu beim ersten Mal gelingt.',
       news: 'Lokale Nachrichten, die zählen – ohne Lärm erklärt.',
@@ -334,6 +354,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'Sprache',
     menu: 'Menü',
     articles: 'Artikel',
+    wikilocCta: 'Wanderrouten auf Wikiloc entdecken',
+    wikilocRouteCta: 'GPS-Track auf Wikiloc suchen',
   },
   'nl-be': {
     tagline: 'Sant Feliu de Guíxols zoals een local',
@@ -341,12 +363,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'Lokale gids · Elke dag bijgewerkt',
     heroTitle: 'Het echte Guíxols, voor wie op bezoek komt en voor wie blijft.',
     heroSub: 'Eten, baaien, activiteiten en lokaal nieuws van de Costa Brava, zonder toeristische filter.',
-    nav: { eat: 'Eten & drinken', events: 'Agenda', stay: 'Overnachten', sea: 'Zee & natuur', live: 'Wonen & werken', guides: 'Gidsen', news: 'Nieuws' },
+    nav: { eat: 'Eten & drinken', events: 'Agenda', stay: 'Overnachten', sea: 'Zee & natuur', routes: 'Wandelroutes', history: 'Geschiedenis', live: 'Wonen & werken', guides: 'Gidsen', news: 'Nieuws' },
     catDesc: {
       eat: 'Waar de inwoners echt gaan eten: rijstgerechten, vis van de vismijn, vermout en de plezantste terrassen aan zee.',
       events: 'Wat er te doen is in het dorp: feesten, concerten, markten en tradities, dag na dag.',
       stay: 'Hotels, appartementen en campings, en welke wijk het best bij je past.',
       sea: 'Baaien, het kustpad, duiken, kajakken en de Via Verde.',
+      routes: 'Wandelen, natuur en Wikiloc-gps-routes langs het kustpad, het Ardenya-Cadiretes-massief, Les Gavarres en de Via Verde.',
+      history: 'Van de Iberiërs op El Fortim en de megalieten van l’Ardenya tot het Klooster, de kurkindustrie en de Carrilet-spoorlijn.',
       live: 'Het praktische leven voor nieuwkomers en thuiswerkers: wonen, administratie, scholen en coworking.',
       guides: 'Uitgebreide gidsen om Sant Feliu meteen goed te doen.',
       news: 'Het lokale nieuws dat ertoe doet, helder uitgelegd.',
@@ -390,6 +414,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'Taal',
     menu: 'Menu',
     articles: 'artikels',
+    wikilocCta: 'Bekijk wandelroutes op Wikiloc',
+    wikilocRouteCta: 'Zoek de gps-track op Wikiloc',
   },
   nl: {
     tagline: 'Sant Feliu de Guíxols als een local',
@@ -397,12 +423,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'Lokale gids · Dagelijks bijgewerkt',
     heroTitle: 'Het echte Guíxols, voor wie op bezoek komt en voor wie blijft.',
     heroSub: 'Eten, baaien, evenementen en lokaal nieuws van de Costa Brava, zonder toeristenfilter.',
-    nav: { eat: 'Eten & drinken', events: 'Evenementen', stay: 'Overnachten', sea: 'Zee & natuur', live: 'Wonen & werken', guides: 'Gidsen', news: 'Nieuws' },
+    nav: { eat: 'Eten & drinken', events: 'Evenementen', stay: 'Overnachten', sea: 'Zee & natuur', routes: 'Wandelroutes', history: 'Geschiedenis', live: 'Wonen & werken', guides: 'Gidsen', news: 'Nieuws' },
     catDesc: {
       eat: 'Waar de inwoners echt eten: rijstgerechten, vis van de visafslag, vermout en de leukste terrassen aan zee.',
       events: 'Wat er in het dorp gebeurt: feesten, concerten, markten en tradities, dag voor dag.',
       stay: 'Hotels, appartementen en campings, en welke wijk het beste bij je past.',
       sea: 'Baaien, het kustpad, duiken, kajakken en de Via Verde.',
+      routes: 'Wandelen, natuur en Wikiloc-gps-routes langs het kustpad, het Ardenya-Cadiretes-massief, Les Gavarres en de Via Verde.',
+      history: 'Van de Iberiërs op El Fortim en de megalieten van l’Ardenya tot het Klooster, de kurkindustrie en de Carrilet-spoorlijn.',
       live: 'Praktisch leven voor nieuwkomers en remote workers: wonen, papierwerk, scholen en coworking.',
       guides: 'Uitgebreide gidsen om Sant Feliu meteen goed te doen.',
       news: 'Lokaal nieuws dat ertoe doet, zonder ruis uitgelegd.',
@@ -446,6 +474,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'Taal',
     menu: 'Menu',
     articles: 'artikelen',
+    wikilocCta: 'Bekijk wandelroutes op Wikiloc',
+    wikilocRouteCta: 'Zoek de gps-track op Wikiloc',
   },
   it: {
     tagline: 'Sant Feliu de Guíxols come un ganxó',
@@ -453,12 +483,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'Guida locale · Aggiornata ogni giorno',
     heroTitle: 'La vera Guíxols, per chi la visita e per chi ci resta.',
     heroSub: 'Cibo, calette, eventi e notizie locali della Costa Brava, senza filtri turistici.',
-    nav: { eat: 'Mangiare & bere', events: 'Eventi', stay: 'Dove dormire', sea: 'Mare & natura', live: 'Vivere & lavorare', guides: 'Guide', news: 'Notizie' },
+    nav: { eat: 'Mangiare & bere', events: 'Eventi', stay: 'Dove dormire', sea: 'Mare & natura', routes: 'Sentieri', history: 'Storia', live: 'Vivere & lavorare', guides: 'Guide', news: 'Notizie' },
     catDesc: {
       eat: 'Dove mangiano davvero i ganxons: risi, pesce dell’asta, vermut e le terrazze più belle sul mare.',
       events: 'Cosa succede in paese: feste, concerti, mercati e tradizioni, giorno per giorno.',
       stay: 'Hotel, appartamenti e campeggi, e la zona del paese più adatta a te.',
       sea: 'Calette, sentiero costiero, immersioni, kayak e la Via Verde.',
+      routes: 'Escursionismo, natura e tracce GPS su Wikiloc lungo il sentiero costiero, il massiccio dell’Ardenya-Cadiretes, Les Gavarres e la Via Verde.',
+      history: 'Dagli Iberi del Fortim e dai megaliti dell’Ardenya al Monastero, all’industria del sughero e al trenino Carrilet.',
       live: 'La vita pratica per nuovi arrivati e lavoratori da remoto: casa, pratiche, scuole e coworking.',
       guides: 'Guide approfondite per azzeccare Sant Feliu al primo colpo.',
       news: 'Le notizie locali che contano, spiegate senza rumore.',
@@ -502,6 +534,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'Lingua',
     menu: 'Menu',
     articles: 'articoli',
+    wikilocCta: 'Esplora i sentieri su Wikiloc',
+    wikilocRouteCta: 'Cerca la traccia GPS su Wikiloc',
   },
   ar: {
     tagline: 'سانت فيليو دي غيكسولس كما يعيشها أهلها',
@@ -509,12 +543,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'دليل محلي · يُحدَّث يوميًا',
     heroTitle: 'غيكسولس الحقيقية، لمن يزورها ولمن يبقى فيها.',
     heroSub: 'الطعام والخلجان والفعاليات والأخبار المحلية من كوستا برافا، بلا فلتر سياحي.',
-    nav: { eat: 'طعام وشراب', events: 'فعاليات', stay: 'الإقامة', sea: 'البحر والطبيعة', live: 'العيش والعمل', guides: 'أدلة', news: 'أخبار' },
+    nav: { eat: 'طعام وشراب', events: 'فعاليات', stay: 'الإقامة', sea: 'البحر والطبيعة', routes: 'مسارات', history: 'التاريخ', live: 'العيش والعمل', guides: 'أدلة', news: 'أخبار' },
     catDesc: {
       eat: 'حيث يأكل أهل البلدة فعلًا: أطباق الأرز، السمك الطازج من المزاد، الفيرموت وأجمل الشرفات على البحر.',
       events: 'ماذا يحدث في البلدة: مهرجانات وحفلات وأسواق وتقاليد، يومًا بيوم.',
       stay: 'فنادق وشقق ومخيمات، وأي حي يناسبك أكثر.',
       sea: 'الخلجان، الممر الساحلي، الغوص، التجديف بالكاياك و«الطريق الأخضر».',
+      routes: 'المشي في الطبيعة ومسارات GPS على Wikiloc عبر الممر الساحلي وجبال أردينيا-كاديريتس وغافاريس والطريق الأخضر.',
+      history: 'من الإيبيريين في فورتيم والآثار الميغاليثية في أردينيا إلى الدير وصناعة الفلين وسكة الكاريليت: تاريخ موثق لسانت فيليو.',
       live: 'الحياة العملية للقادمين الجدد والعاملين عن بُعد: السكن، المعاملات، المدارس ومساحات العمل المشتركة.',
       guides: 'أدلة شاملة لتستمتع بسانت فيليو من المرة الأولى.',
       news: 'الأخبار المحلية المهمة، بشرح واضح وبلا ضجيج.',
@@ -558,6 +594,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: 'اللغة',
     menu: 'القائمة',
     articles: 'مقالات',
+    wikilocCta: 'استكشف مسارات المشي على Wikiloc',
+    wikilocRouteCta: 'ابحث عن مسار GPS على Wikiloc',
   },
   zh: {
     tagline: '像本地人一样玩转圣费柳德吉肖尔斯',
@@ -565,12 +603,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: '本地指南 · 每日更新',
     heroTitle: '真实的吉肖尔斯，献给每一位到访者与留下来的人。',
     heroSub: '来自布拉瓦海岸的美食、海湾、活动和本地新闻，没有游客滤镜。',
-    nav: { eat: '美食饮品', events: '活动', stay: '住宿', sea: '海洋与自然', live: '生活与工作', guides: '指南', news: '新闻' },
+    nav: { eat: '美食饮品', events: '活动', stay: '住宿', sea: '海洋与自然', routes: '徒步路线', history: '历史', live: '生活与工作', guides: '指南', news: '新闻' },
     catDesc: {
       eat: '本地人真正去吃的地方：海鲜饭、渔港直送的鲜鱼、开胃酒和最美的海景露台。',
       events: '小镇正在发生什么：节庆、音乐会、市集和传统活动，每日更新。',
       stay: '酒店、公寓和露营地，以及哪个街区最适合你。',
       sea: '海湾、海岸步道、潜水、皮划艇和绿色骑行道。',
+      routes: '自然徒步与 Wikiloc GPS 路线：海岸步道、阿尔德尼亚-卡迪雷特斯山脉、加瓦雷斯山与绿色通道。',
+      history: '从福尔蒂姆的伊比利亚人遗址和阿尔德尼亚巨石遗迹，到修道院、软木工业与小火车：有据可查的本地历史。',
       live: '新移民和远程工作者的实用生活信息：住房、手续、学校和共享办公。',
       guides: '深度指南，让你第一次来就玩对圣费柳。',
       news: '值得关注的本地新闻，清晰解读，不添噪音。',
@@ -614,6 +654,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: '语言',
     menu: '菜单',
     articles: '篇文章',
+    wikilocCta: '在 Wikiloc 浏览徒步路线',
+    wikilocRouteCta: '在 Wikiloc 查找 GPS 轨迹',
   },
   ja: {
     tagline: '地元目線のサン・フェリウ・デ・ギホルス',
@@ -621,12 +663,14 @@ export const UI: Record<Locale, UIStrings> = {
     kicker: 'ローカルガイド・毎日更新',
     heroTitle: '訪れる人にも、暮らす人にも。本当のギホルスを。',
     heroSub: 'コスタ・ブラバのグルメ、入り江、イベント、地元ニュースを観光フィルターなしでお届けします。',
-    nav: { eat: 'グルメ', events: 'イベント', stay: '宿泊', sea: '海と自然', live: '暮らしと仕事', guides: 'ガイド', news: 'ニュース' },
+    nav: { eat: 'グルメ', events: 'イベント', stay: '宿泊', sea: '海と自然', routes: 'ハイキング', history: '歴史', live: '暮らしと仕事', guides: 'ガイド', news: 'ニュース' },
     catDesc: {
       eat: '地元の人が本当に通う店：お米料理、競り市直送の魚、ベルモット、海辺の最高のテラス。',
       events: '町で今起きていること：お祭り、コンサート、市場、伝統行事を毎日お届け。',
       stay: 'ホテル、アパート、キャンプ場、そしてあなたに合うエリア選び。',
       sea: '入り江、海岸遊歩道、ダイビング、カヤック、ビア・ベルデ（自転車道）。',
+      routes: '海岸遊歩道、アルデニャ・カディレテス山塊、ガバレス山地、緑道を巡る自然散策とWikilocのGPSルート。',
+      history: 'フォルティムのイベリア人遺跡やアルデニャの巨石遺跡から、修道院、コルク産業、カリレット鉄道まで史料に基づく歴史。',
       live: '移住者やリモートワーカーのための実用情報：住まい、手続き、学校、コワーキング。',
       guides: '初めてでもサン・フェリウを満喫できる、じっくり読めるガイド。',
       news: '本当に大切な地元ニュースを、わかりやすく解説。',
@@ -670,6 +714,8 @@ export const UI: Record<Locale, UIStrings> = {
     language: '言語',
     menu: 'メニュー',
     articles: '件の記事',
+    wikilocCta: 'Wikilocでハイキングルートを見る',
+    wikilocRouteCta: 'WikilocでGPSトラックを探す',
   },
 };
 

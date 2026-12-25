@@ -112,14 +112,34 @@ async function fetchWikipediaDocs(query) {
 }
 
 const OFFICIAL_BY_CATEGORY = {
-  eat: { title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' },
-  stay: { title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' },
-  sea: { title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' },
-  guides: { title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' },
-  events: { title: 'Agenda oficial — Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/iniciweb/agenda' },
-  live: { title: 'Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/' },
-  news: { title: 'Notícies oficials — Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/noticies' },
+  eat: [{ title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' }],
+  stay: [{ title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' }],
+  sea: [{ title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' }],
+  guides: [{ title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' }],
+  history: [
+    { title: 'Museu d’Història de Sant Feliu de Guíxols', url: 'https://museu.guixols.cat/' },
+    { title: 'Associació Ardenya, Patrimoni i Natura', url: 'https://ardenya.cat/' },
+  ],
+  routes: [
+    { title: 'Ardenya-Cadiretes: rutes i natura — Natura Local', url: 'https://naturalocal.net/ca/destins/girona/ardenya-cadiretes' },
+    { title: 'Guíxols Actiu — Turisme de Sant Feliu de Guíxols', url: 'https://visitguixols.com/ca/visitanos/actiu' },
+    { title: 'Rutes de senderisme a Sant Feliu de Guíxols — Wikiloc', url: 'https://ca.wikiloc.com/rutes/senderisme/espanya/catalunya/sant-feliu-de-guixols' },
+  ],
+  events: [{ title: 'Agenda oficial — Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/iniciweb/agenda' }],
+  live: [{ title: 'Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/' }],
+  news: [{ title: 'Notícies oficials — Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/noticies' }],
 };
+
+// Extra verified pages injected when a history/routes topic matches specific landmarks.
+const TOPIC_REFERENCES = [
+  { match: /ib[èe]r|fortim|indiget/i, title: 'Els ibers a Sant Feliu de Guíxols — Museu d’Història (PDF)', url: 'https://museu.guixols.cat/publicacions/files/IBERS_CAT.pdf', wiki: 'Punta dels Guíxols' },
+  { match: /ardenya|megal[íi]t|puig gros/i, wiki: "Massís de l'Ardenya" },
+  { match: /salvament/i, title: 'Caseta del Salvament Marítim — Patrimoni Cultural (Generalitat de Catalunya)', url: 'https://patrimoni.gencat.cat/ca/coleccio/caseta-del-salvament-maritim', wiki: 'El Salvament (Sant Feliu de Guíxols)' },
+  { match: /carrilet/i, wiki: 'Línia Sant Feliu de Guíxols - Girona' },
+  { match: /monestir|porta ferrada/i, wiki: 'Monestir de Sant Feliu de Guíxols' },
+  { match: /casino|const[àa]ncia/i, wiki: 'Nou Casino de la Constància' },
+  { match: /pedralta/i, wiki: 'Pedralta' },
+];
 
 /**
  * Gather verified public reference texts + URLs for a topic before Gemini writes.
@@ -132,8 +152,9 @@ export async function gatherReferenceDocs({ topic, sourceItems = [] }) {
     docs.push({ title: `${s.title} — ${s.source}`, url: s.link, excerpt });
   }
   if (docs.length === 0) {
-    // Strip punctuation/filler to build a crisp Wikipedia search query.
     const raw = String(topic.evergreenTopic || topic.workingTitle || '');
+    const matchedRefs = TOPIC_REFERENCES.filter((r) => r.match.test(raw));
+    const pinnedWiki = matchedRefs.map((r) => r.wiki).filter(Boolean);
     const clean = raw
       .replace(/Sant Feliu de Guíxols|Sant Feliu/gi, '')
       .replace(/[:(),’'“”?!—–-]/g, ' ')
@@ -141,11 +162,16 @@ export async function gatherReferenceDocs({ topic, sourceItems = [] }) {
       .filter((w) => w.length > 3)
       .slice(0, 5)
       .join(' ');
-    const wiki = await fetchWikipediaDocs(clean || 'Sant Feliu de Guíxols');
+    const wiki = await fetchWikipediaDocs(pinnedWiki[0] || clean || 'Sant Feliu de Guíxols');
     docs.push(...wiki);
-    const official = OFFICIAL_BY_CATEGORY[topic.category];
-    if (official) {
-      docs.push({ ...official, excerpt: '' });
+    for (const ref of matchedRefs) {
+      if (!ref.url) continue;
+      const excerpt = ref.url.endsWith('.pdf') ? '' : await fetchPageExcerpt(ref.url);
+      docs.push({ title: ref.title, url: ref.url, excerpt });
+    }
+    for (const official of OFFICIAL_BY_CATEGORY[topic.category] ?? []) {
+      const excerpt = official.url.includes('naturalocal.net') ? await fetchPageExcerpt(official.url) : '';
+      docs.push({ ...official, excerpt });
     }
   }
   return docs;

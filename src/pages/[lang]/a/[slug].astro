@@ -85,6 +85,25 @@ const jsonLd = {
       </div>
 
       {
+        data.category === 'routes' && (
+          <div class="wikiloc-box">
+            <a
+              class="wikiloc-link"
+              href={`https://www.wikiloc.com/wikiloc/map.do?q=${encodeURIComponent(`Sant Feliu de Guíxols ${data.tags?.[0] ?? ''}`.trim())}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor" />
+              </svg>
+              <span>{ui.wikilocRouteCta}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        )
+      }
+
+      {
         data.sources.length > 0 && (
           <section class="sources" aria-labelledby="sources-title">
             <h2 id="sources-title">{ui.sources}</h2>
@@ -210,6 +229,25 @@ const jsonLd = {
     color: var(--accent-ink);
     font-size: 0.94rem;
     margin-bottom: 1.5rem;
+  }
+  .wikiloc-box {
+    margin-top: 2rem;
+  }
+  .wikiloc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background 0.18s, transform 0.18s var(--ease);
+  }
+  .wikiloc-link:hover {
+    background: var(--accent);
+    transform: translateY(-1px);
   }
   .sources {
     margin-top: 2.75rem;

@@ -17,6 +17,16 @@ const ui = t(locale);
 const articles = await getByCategory(locale, category);
 const [lead, ...rest] = articles;
 const idx = String(CATEGORIES.indexOf(category) + 1).padStart(2, '0');
+const wikilocByLocale: Partial<Record<Locale, string>> = {
+  ca: 'https://ca.wikiloc.com/rutes/senderisme/espanya/catalunya/sant-feliu-de-guixols',
+  es: 'https://es.wikiloc.com/rutas/senderismo/espana/cataluna/sant-feliu-de-guixols',
+  fr: 'https://fr.wikiloc.com/itineraires/randonnee/espagne/catalogne/sant-feliu-de-guixols',
+  de: 'https://de.wikiloc.com/routen/wandern/spanien/katalonien/sant-feliu-de-guixols',
+  it: 'https://it.wikiloc.com/percorsi/escursionismo/spagna/catalogna/sant-feliu-de-guixols',
+  nl: 'https://nl.wikiloc.com/routes/wandelen/spanje/catalonie/sant-feliu-de-guixols',
+  'nl-be': 'https://nl.wikiloc.com/routes/wandelen/spanje/catalonie/sant-feliu-de-guixols',
+};
+const wikilocUrl = wikilocByLocale[locale] ?? 'https://www.wikiloc.com/trails/hiking/spain/catalonia/sant-feliu-de-guixols';
 ---
 
 <BaseLayout locale={locale} title={ui.nav[category]} description={ui.catDesc[category]} altPath={`${category}/`} image={photos[category].image}>
@@ -25,7 +35,20 @@ const idx = String(CATEGORIES.indexOf(category) + 1).padStart(2, '0');
       <span class="section-kicker">{idx} · {ui.explore}</span>
       <h1>{ui.nav[category]}</h1>
       <p>{ui.catDesc[category]}</p>
-      <span class="count">{articles.length} {ui.articles}</span>
+      <div class="cat-actions">
+        <span class="count">{articles.length} {ui.articles}</span>
+        {
+          category === 'routes' && (
+            <a class="wikiloc-btn" href={wikilocUrl} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor" />
+              </svg>
+              <span>{ui.wikilocCta}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+      </div>
     </div>
     <figure class="cat-media">
       <img src={photos[category].image} alt={photos[category].caption} width="1400" height="933" fetchpriority="high" />
@@ -78,11 +101,18 @@ const idx = String(CATEGORIES.indexOf(category) + 1).padStart(2, '0');
     line-height: 1.58;
   }
 
+  .cat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+  }
+
   .count {
     display: inline-flex;
     align-items: center;
-    margin-top: 1.15rem;
-    padding: 0.3rem 0.75rem;
+    padding: 0.34rem 0.78rem;
     border-radius: 999px;
     background: var(--surface);
     border: 1px solid var(--line);
@@ -90,6 +120,24 @@ const idx = String(CATEGORIES.indexOf(category) + 1).padStart(2, '0');
     font-weight: 600;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  .wikiloc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.9rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: background 0.18s, transform 0.18s var(--ease);
+  }
+
+  .wikiloc-btn:hover {
+    background: var(--accent);
+    transform: translateY(-1px);
   }
 
   .cat-media {

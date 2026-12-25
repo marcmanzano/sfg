@@ -21,6 +21,8 @@ export const SITE_PHOTOS = {
   sea: { file: '169 Cala del Vigatà i Sant Elm (Sant Feliu de Guíxols).JPG', out: 'images/categories/sea.webp', width: 1400, caption: 'Cala del Vigatà i turó de Sant Elm' },
   live: { file: 'SFG.passeig.guixols.jpg', out: 'images/categories/live.webp', width: 1400, caption: 'Passeig del Mar i Casino La Constància' },
   guides: { file: 'MONESTIR DE SANT FELIU DE GUÍXOLS.JPG', out: 'images/categories/guides.webp', width: 1400, caption: 'Monestir de Sant Feliu de Guíxols i la Porta Ferrada' },
+  history: { file: '181 Edifici del Salvament, dalt del Fortim (Sant Feliu de Guíxols).jpg', out: 'images/categories/history.webp', width: 1400, caption: 'El Fortim (punta dels Guíxols) i l’edifici del Salvament Marítim' },
+  routes: { file: 'Pel Camí de Ronda.jpg', out: 'images/categories/routes.webp', width: 1400, caption: 'Camí de Ronda de Sant Feliu de Guíxols' },
   news: { file: 'Sant Feliu de Guíxols - Ajuntament 1.jpg', out: 'images/categories/news.webp', width: 1400, caption: 'Ajuntament de Sant Feliu de Guíxols' },
 };
 
