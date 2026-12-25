@@ -10,34 +10,53 @@ const { locale } = Astro.props;
 const ui = t(locale);
 ---
 
-<section class="live" aria-labelledby="live-title" data-intl={LOCALE_META[locale].intl} data-lat={SITE.lat} data-lon={SITE.lon}>
-  <h2 id="live-title"><span class="pulse" aria-hidden="true"></span>{ui.alive}</h2>
-  <dl>
-    <div>
-      <dt>{ui.localTime}</dt>
-      <dd data-k="time">--:--</dd>
-    </div>
-    <div>
-      <dt>{ui.air}</dt>
-      <dd data-k="air">—</dd>
-    </div>
-    <div>
-      <dt>{ui.sea}</dt>
-      <dd data-k="sea">—</dd>
-    </div>
-    <div>
-      <dt>{ui.wind}</dt>
-      <dd data-k="wind">—</dd>
-    </div>
-    <div>
-      <dt>{ui.sunset}</dt>
-      <dd data-k="sunset">—</dd>
-    </div>
-  </dl>
+<section class="live-bar" aria-labelledby="live-title" data-intl={LOCALE_META[locale].intl} data-lat={SITE.lat} data-lon={SITE.lon}>
+  <span id="live-title" class="pill pill-live">
+    <span class="dot-live" aria-hidden="true"></span>
+    {ui.alive}
+  </span>
+
+  <ul class="pills" role="list">
+    <li class="pill">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span class="val" data-k="time">--:--</span>
+    </li>
+    <li class="pill">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+        <path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span class="lbl">{ui.air}</span>
+      <span class="val" data-k="air">—</span>
+    </li>
+    <li class="pill">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+        <path d="M3 10c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2M3 16c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span class="lbl">{ui.sea}</span>
+      <span class="val" data-k="sea">—</span>
+    </li>
+    <li class="pill">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+        <path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 14h15a2.5 2.5 0 1 1-2.5 2.5M3 19h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span class="lbl">{ui.wind}</span>
+      <span class="val" data-k="wind">—</span>
+    </li>
+    <li class="pill">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+        <path d="M12 10V4m-5.6 8.4L4.8 10.8M17.6 12.4l1.6-1.6M4 18h16M7 18a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span class="lbl">{ui.sunset}</span>
+      <span class="val" data-k="sunset">—</span>
+    </li>
+  </ul>
 </section>
 
 <script>
-  const root = document.querySelector<HTMLElement>('.live');
+  const root = document.querySelector<HTMLElement>('.live-bar');
   if (root) {
     const intl = root.dataset.intl || 'ca-ES';
     const lat = root.dataset.lat;
@@ -53,7 +72,6 @@ const ui = t(locale);
     setInterval(tick, 15000);
 
     const weather = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m&daily=sunset&timezone=Europe%2FMadrid&forecast_days=1`;
-    // A point just offshore so the marine model returns sea data.
     const marine = `https://marine-api.open-meteo.com/v1/marine?latitude=41.770&longitude=3.045&current=sea_surface_temperature&timezone=Europe%2FMadrid`;
 
     fetch(weather)
@@ -84,77 +102,64 @@ const ui = t(locale);
 </script>
 
 <style>
-  .live {
-    position: relative;
-    margin-top: -3.2rem;
-    z-index: 2;
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-l);
-    box-shadow: var(--shadow-m);
-    padding: 1.1rem 1.4rem;
+  .live-bar {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
     flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-block: 0.25rem;
   }
-  h2 {
-    font-size: 1.05rem;
+
+  .pills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    color: var(--sea-900);
-    white-space: nowrap;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    box-shadow: var(--shadow-s);
   }
-  .pulse {
-    width: 9px;
-    height: 9px;
+
+  .pill svg {
+    color: var(--accent);
+    flex: none;
+  }
+
+  .pill-live {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .dot-live {
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--pine-600);
-    box-shadow: 0 0 0 0 hsl(152 32% 30% / 0.5);
-    animation: pulse 2.2s infinite;
+    background: var(--accent);
+    flex: none;
   }
-  @keyframes pulse {
-    70% {
-      box-shadow: 0 0 0 9px hsl(152 32% 30% / 0);
-    }
-    100% {
-      box-shadow: 0 0 0 0 hsl(152 32% 30% / 0);
-    }
-  }
-  dl {
-    margin: 0;
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-  dl div {
-    padding-inline-start: 1rem;
-    border-inline-start: 1px solid var(--line);
-  }
-  dt {
-    font-size: 0.75rem;
+
+  .lbl {
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
   }
-  dd {
-    margin: 0.1rem 0 0;
-    font-family: 'Fraunces', Georgia, serif;
-    font-size: 1.35rem;
+
+  .val {
+    color: var(--ink);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--ink);
-  }
-  @media (max-width: 860px) {
-    dl {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 480px) {
-    dl {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 </style>

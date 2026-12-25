@@ -10,7 +10,7 @@ const { persona, size = 44 } = Astro.props;
 
 <span
   class="avatar"
-  style={`--h:${persona.hue};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.38)}px`}
+  style={`--h:${persona.hue};width:${size}px;height:${size}px;font-size:${Math.round(size * 0.36)}px`}
   aria-hidden="true">{persona.initials}</span
 >
 
@@ -20,10 +20,11 @@ const { persona, size = 44 } = Astro.props;
     place-items: center;
     flex: none;
     border-radius: 50%;
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 600;
-    color: hsl(var(--h) 45% 96%);
-    background: radial-gradient(circle at 30% 25%, hsl(var(--h) 55% 52%), hsl(var(--h) 55% 30%));
-    box-shadow: inset 0 0 0 2px hsl(0 0% 100% / 0.25);
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: hsl(var(--h) 45% 24%);
+    background: hsl(var(--h) 38% 90%);
+    border: 1px solid hsl(var(--h) 30% 80%);
   }
 </style>

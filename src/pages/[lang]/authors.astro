@@ -47,18 +47,21 @@ const counts = Object.fromEntries(PERSONAS.map((p) => [p.id, all.filter((a) => a
 <style>
   .head {
     max-width: 680px;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
   }
   h1 {
     font-size: clamp(2rem, 4.4vw, 3rem);
+    font-weight: 800;
   }
   .head p {
     margin-top: 0.8rem;
     color: var(--ink-soft);
-    font-size: 1.1rem;
+    font-size: 1.06rem;
   }
   .head a {
-    color: var(--sea-600);
+    color: var(--accent);
     font-weight: 600;
   }
   .people {
@@ -67,41 +70,43 @@ const counts = Object.fromEntries(PERSONAS.map((p) => [p.id, all.filter((a) => a
     padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-    gap: 1.25rem;
+    gap: 1.15rem;
   }
   .person {
     display: flex;
     gap: 1.2rem;
-    padding: 1.5rem;
-    background: white;
+    padding: 1.4rem;
+    background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: var(--radius-l);
+    border-radius: var(--radius-m);
     box-shadow: var(--shadow-s);
-    scroll-margin-top: 140px;
+    scroll-margin-top: 120px;
   }
   .person:target {
-    box-shadow: 0 0 0 3px var(--terra-500), var(--shadow-m);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-m);
   }
   h2 {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
   }
   .role {
     margin-top: 0.25rem;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--muted);
   }
   .tag {
-    color: var(--sea-600);
+    color: var(--accent-ink);
     font-weight: 600;
   }
   .bio {
     margin-top: 0.7rem;
     color: var(--ink-soft);
+    font-size: 0.96rem;
   }
   .count {
-    margin-top: 0.7rem;
-    font-size: 0.85rem;
+    margin-top: 0.75rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    color: var(--terra-600);
+    color: var(--muted);
   }
 </style>

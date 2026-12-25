@@ -15,7 +15,7 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="wrap cols">
     <div class="about">
-      <a href={paths.home(locale)} class="word">Ganxons</a>
+      <a href={paths.home(locale)} class="word" dir="ltr">ganxons<span class="dot" aria-hidden="true">.</span></a>
       <p class="claim">{ui.footerClaim}</p>
       <p class="tag">{ui.tagline}</p>
     </div>
@@ -44,22 +44,25 @@ const year = new Date().getFullYear();
     </div>
   </div>
   <div class="wrap bottom">
-    <span>© {year} {SITE.name} · {SITE.town}</span>
+    <span dir="ltr">© {year} {SITE.name} · {SITE.town}</span>
   </div>
 </footer>
 
 <style>
   .site-footer {
     margin-top: 4rem;
-    background: var(--sea-950);
-    color: hsl(40 30% 88%);
-    padding-top: 3.5rem;
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    padding-top: 3rem;
   }
+
   .cols {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
-    gap: 2.5rem;
+    gap: 2.25rem;
   }
+
   @media (max-width: 760px) {
     .cols {
       grid-template-columns: 1fr 1fr;
@@ -68,53 +71,65 @@ const year = new Date().getFullYear();
       grid-column: 1 / -1;
     }
   }
+
   .word {
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 700;
-    font-size: 1.8rem;
-    color: var(--sand-50);
-    letter-spacing: -0.02em;
-  }
-  .claim {
-    margin-top: 0.8rem;
-    max-width: 36ch;
-    color: hsl(40 25% 80%);
-  }
-  .tag {
-    margin-top: 0.6rem;
     font-family: var(--font-display);
-    font-style: italic;
-    color: var(--sea-400);
+    font-weight: 800;
+    font-size: 1.65rem;
+    color: var(--ink);
+    letter-spacing: -0.04em;
   }
+
+  .dot {
+    color: var(--accent);
+  }
+
+  .claim {
+    margin-top: 0.7rem;
+    max-width: 38ch;
+    color: var(--ink-soft);
+    font-size: 0.94rem;
+  }
+
+  .tag {
+    margin-top: 0.45rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
   h2 {
     font-family: var(--font-body);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: hsl(40 20% 65%);
-    margin-bottom: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
   }
+
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.45rem;
+    gap: 0.42rem;
   }
+
   a:not(.word) {
-    color: hsl(40 30% 88%);
-    font-size: 0.95rem;
-    transition: color 0.2s;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    transition: color 0.16s;
   }
-  a:hover {
-    color: var(--terra-500);
+
+  a:not(.word):hover {
+    color: var(--accent);
   }
+
   .bottom {
-    margin-top: 3rem;
-    padding-block: 1.25rem;
-    border-top: 1px solid hsl(206 30% 22%);
+    margin-top: 2.5rem;
+    padding-block: 1.15rem;
+    border-top: 1px solid var(--line);
     font-size: 0.82rem;
-    color: hsl(40 15% 60%);
+    color: var(--muted);
   }
 </style>

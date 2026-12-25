@@ -16,21 +16,24 @@ const category = Astro.params.category as Category;
 const ui = t(locale);
 const articles = await getByCategory(locale, category);
 const [lead, ...rest] = articles;
+const idx = String(CATEGORIES.indexOf(category) + 1).padStart(2, '0');
 ---
 
-<BaseLayout locale={locale} title={ui.nav[category]} description={ui.catDesc[category]} altPath={`${category}/`} image={`/images/categories/${category}.webp`}>
-  <section class="cat-hero">
-    <img src={photos[category].image} alt={photos[category].caption} width="1400" height="933" />
-    <div class="shade"></div>
-    <PhotoCredit locale={locale} photo={category} />
-    <div class="wrap copy reveal">
+<BaseLayout locale={locale} title={ui.nav[category]} description={ui.catDesc[category]} altPath={`${category}/`} image={photos[category].image}>
+  <section class="wrap cat-hero reveal">
+    <div class="copy">
+      <span class="section-kicker">{idx} · {ui.explore}</span>
       <h1>{ui.nav[category]}</h1>
       <p>{ui.catDesc[category]}</p>
       <span class="count">{articles.length} {ui.articles}</span>
     </div>
+    <figure class="cat-media">
+      <img src={photos[category].image} alt={photos[category].caption} width="1400" height="933" fetchpriority="high" />
+      <PhotoCredit locale={locale} photo={category} />
+    </figure>
   </section>
 
-  <div class="wrap section">
+  <div class="wrap content">
     {lead && <ArticleCard locale={locale} article={lead} variant="feature" eager />}
     {
       rest.length > 0 && (
@@ -47,54 +50,85 @@ const [lead, ...rest] = articles;
 
 <style>
   .cat-hero {
-    position: relative;
-    min-height: 300px;
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-    background: var(--sea-900);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+    border-bottom: 1px solid var(--line);
   }
-  .cat-hero img {
-    position: absolute;
-    inset: 0;
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 4.8vw, 3.4rem);
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .copy p {
+    margin-top: 0.75rem;
+    max-width: 48ch;
+    color: var(--ink-soft);
+    font-size: 1.06rem;
+    line-height: 1.58;
+  }
+
+  .count {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 1.15rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cat-media {
+    position: relative;
+    margin: 0;
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-s);
+  }
+
+  .cat-media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, hsl(206 58% 10% / 0.1), hsl(206 58% 10% / 0.8));
+
+  .content {
+    padding-block: clamp(2rem, 4vw, 3rem);
   }
-  .copy {
-    position: relative;
-    padding-block: 3rem 2.2rem;
-    color: var(--sand-50);
-  }
-  h1 {
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
-  }
-  .copy p {
-    margin-top: 0.6rem;
-    max-width: 58ch;
-    color: hsl(40 35% 92%);
-    font-size: 1.1rem;
-  }
-  .count {
-    display: inline-block;
-    margin-top: 1rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--sand-200);
-  }
+
   .rest {
-    margin-top: 3rem;
+    margin-top: 2rem;
   }
+
   .empty {
     text-align: center;
     color: var(--muted);
-    padding-block: 3rem;
+    padding: 3rem 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+  }
+
+  @media (max-width: 820px) {
+    .cat-hero {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
