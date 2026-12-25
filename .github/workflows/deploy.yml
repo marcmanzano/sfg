@@ -72,7 +72,10 @@ jobs:
             done
           fi
 
-      - run: npm run build
+      - name: Build site
+        env:
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: npm run build
 
       - uses: actions/configure-pages@v6
 

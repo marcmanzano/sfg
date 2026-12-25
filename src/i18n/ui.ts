@@ -54,6 +54,10 @@ export interface UIStrings {
   articles: string;
   wikilocCta: string;
   wikilocRouteCta: string;
+  cookieText: string;
+  cookieAccept: string;
+  cookieReject: string;
+  cookieSettings: string;
 }
 
 export const UI: Record<Locale, UIStrings> = {
@@ -116,6 +120,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'articles',
     wikilocCta: 'Explora rutes de Sant Feliu a Wikiloc',
     wikilocRouteCta: 'Busca el track GPS a Wikiloc',
+    cookieText: 'Fem servir galetes analítiques (Google Analytics) només si ens dones permís, per saber què interessa més als lectors.',
+    cookieAccept: 'Accepta',
+    cookieReject: 'Rebutja',
+    cookieSettings: 'Galetes',
   },
   es: {
     tagline: 'Sant Feliu de Guíxols como un ganxó',
@@ -176,6 +184,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'artículos',
     wikilocCta: 'Explorar rutas de Sant Feliu en Wikiloc',
     wikilocRouteCta: 'Buscar el track GPS en Wikiloc',
+    cookieText: 'Usamos cookies analíticas (Google Analytics) solo si nos das permiso, para entender qué contenidos son más útiles.',
+    cookieAccept: 'Aceptar',
+    cookieReject: 'Rechazar',
+    cookieSettings: 'Cookies',
   },
   en: {
     tagline: 'Sant Feliu de Guíxols like a local',
@@ -236,6 +248,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'articles',
     wikilocCta: 'Browse Sant Feliu trails on Wikiloc',
     wikilocRouteCta: 'Find GPS tracks on Wikiloc',
+    cookieText: 'We only use analytics cookies (Google Analytics) with your permission to understand which guides help visitors most.',
+    cookieAccept: 'Accept',
+    cookieReject: 'Reject',
+    cookieSettings: 'Cookie preferences',
   },
   fr: {
     tagline: 'Sant Feliu de Guíxols comme un ganxó',
@@ -296,6 +312,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'articles',
     wikilocCta: 'Explorer les sentiers sur Wikiloc',
     wikilocRouteCta: 'Chercher la trace GPS sur Wikiloc',
+    cookieText: 'Nous utilisons des cookies analytiques (Google Analytics) uniquement avec votre accord pour mesurer l’audience du site.',
+    cookieAccept: 'Accepter',
+    cookieReject: 'Refuser',
+    cookieSettings: 'Cookies',
   },
   de: {
     tagline: 'Sant Feliu de Guíxols wie ein Einheimischer',
@@ -356,6 +376,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'Artikel',
     wikilocCta: 'Wanderrouten auf Wikiloc entdecken',
     wikilocRouteCta: 'GPS-Track auf Wikiloc suchen',
+    cookieText: 'Wir verwenden Analyse-Cookies (Google Analytics) nur mit Ihrer Einwilligung, um zu verstehen, welche Inhalte am hilfreichsten sind.',
+    cookieAccept: 'Akzeptieren',
+    cookieReject: 'Ablehnen',
+    cookieSettings: 'Cookies',
   },
   'nl-be': {
     tagline: 'Sant Feliu de Guíxols zoals een local',
@@ -416,6 +440,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'artikels',
     wikilocCta: 'Bekijk wandelroutes op Wikiloc',
     wikilocRouteCta: 'Zoek de gps-track op Wikiloc',
+    cookieText: 'We gebruiken analytische cookies (Google Analytics) alleen met jouw toestemming om te zien welke artikels het nuttigst zijn.',
+    cookieAccept: 'Accepteren',
+    cookieReject: 'Weigeren',
+    cookieSettings: 'Cookies',
   },
   nl: {
     tagline: 'Sant Feliu de Guíxols als een local',
@@ -476,6 +504,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'artikelen',
     wikilocCta: 'Bekijk wandelroutes op Wikiloc',
     wikilocRouteCta: 'Zoek de gps-track op Wikiloc',
+    cookieText: 'We gebruiken analytische cookies (Google Analytics) alleen met jouw toestemming om te zien welke artikelen het nuttigst zijn.',
+    cookieAccept: 'Accepteren',
+    cookieReject: 'Weigeren',
+    cookieSettings: 'Cookies',
   },
   it: {
     tagline: 'Sant Feliu de Guíxols come un ganxó',
@@ -536,6 +568,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'articoli',
     wikilocCta: 'Esplora i sentieri su Wikiloc',
     wikilocRouteCta: 'Cerca la traccia GPS su Wikiloc',
+    cookieText: 'Usiamo cookie analitici (Google Analytics) solo con il tuo consenso per capire quali guide sono più utili.',
+    cookieAccept: 'Accetta',
+    cookieReject: 'Rifiuta',
+    cookieSettings: 'Cookie',
   },
   ar: {
     tagline: 'سانت فيليو دي غيكسولس كما يعيشها أهلها',
@@ -596,6 +632,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: 'مقالات',
     wikilocCta: 'استكشف مسارات المشي على Wikiloc',
     wikilocRouteCta: 'ابحث عن مسار GPS على Wikiloc',
+    cookieText: 'نستخدم ملفات تعريف الارتباط التحليلية (Google Analytics) فقط بموافقتك لفهم المحتوى الأكثر فائدة للزوار.',
+    cookieAccept: 'قبول',
+    cookieReject: 'رفض',
+    cookieSettings: 'إعدادات ملفات تعريف الارتباط',
   },
   zh: {
     tagline: '像本地人一样玩转圣费柳德吉肖尔斯',
@@ -656,6 +696,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: '篇文章',
     wikilocCta: '在 Wikiloc 浏览徒步路线',
     wikilocRouteCta: '在 Wikiloc 查找 GPS 轨迹',
+    cookieText: '仅在获得您同意后，我们才会使用分析 Cookie（Google Analytics）来了解哪些内容最受读者欢迎。',
+    cookieAccept: '同意',
+    cookieReject: '拒绝',
+    cookieSettings: 'Cookie 设置',
   },
   ja: {
     tagline: '地元目線のサン・フェリウ・デ・ギホルス',
@@ -716,6 +760,10 @@ export const UI: Record<Locale, UIStrings> = {
     articles: '件の記事',
     wikilocCta: 'Wikilocでハイキングルートを見る',
     wikilocRouteCta: 'WikilocでGPSトラックを探す',
+    cookieText: '読者に役立つ記事を把握するため、同意いただいた場合のみ分析Cookie（Google Analytics）を使用します。',
+    cookieAccept: '同意する',
+    cookieReject: '拒否する',
+    cookieSettings: 'Cookie設定',
   },
 };
 

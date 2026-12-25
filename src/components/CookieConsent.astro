@@ -1,0 +1,224 @@
+---
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import { paths } from '../lib/content';
+import { SITE } from '../site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = t(locale);
+const gaId = SITE.gaMeasurementId;
+---
+
+{
+  gaId && (
+    <>
+      <aside
+        id="cookie-banner"
+        class="cookie-banner"
+        role="dialog"
+        aria-live="polite"
+        aria-label={ui.cookieSettings}
+        hidden
+      >
+        <div class="cookie-inner">
+          <p class="cookie-copy">
+            {ui.cookieText}{' '}
+            <a href={paths.page(locale, 'privacy')} class="cookie-link">
+              {ui.privacy}
+            </a>
+          </p>
+          <div class="cookie-actions">
+            <button type="button" class="cookie-btn cookie-reject" data-cookie-choice="denied">
+              {ui.cookieReject}
+            </button>
+            <button type="button" class="cookie-btn cookie-accept" data-cookie-choice="granted">
+              {ui.cookieAccept}
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <script is:inline define:vars={{ gaId }}>
+        (() => {
+          const STORAGE_KEY = 'ganxons_ga_consent_v1';
+          const banner = document.getElementById('cookie-banner');
+          let gaLoaded = false;
+
+          function clearAnalyticsCookies() {
+            const host = location.hostname;
+            const parts = host.split('.');
+            const domains = [host, '.' + host];
+            if (parts.length >= 2) domains.push('.' + parts.slice(-2).join('.'));
+            document.cookie.split(';').forEach((entry) => {
+              const name = entry.split('=')[0].trim();
+              if (!/^(_ga|_gid|_gat)/.test(name)) return;
+              document.cookie = `${name}=; Max-Age=0; path=/`;
+              domains.forEach((d) => {
+                document.cookie = `${name}=; Max-Age=0; path=/; domain=${d}`;
+              });
+            });
+          }
+
+          function loadGa() {
+            if (gaLoaded || !gaId) return;
+            gaLoaded = true;
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+            window.gtag('consent', 'default', {
+              analytics_storage: 'granted',
+              ad_storage: 'denied',
+              ad_user_data: 'denied',
+              ad_personalization: 'denied',
+            });
+            window.gtag('js', new Date());
+            window.gtag('config', gaId, { anonymize_ip: true });
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+            document.head.appendChild(script);
+          }
+
+          function applyChoice(choice) {
+            try {
+              localStorage.setItem(STORAGE_KEY, choice);
+            } catch {}
+            if (banner) banner.hidden = true;
+            if (choice === 'granted') {
+              if (gaLoaded && typeof window.gtag === 'function') {
+                window.gtag('consent', 'update', { analytics_storage: 'granted' });
+              } else {
+                loadGa();
+              }
+            } else {
+              window['ga-disable-' + gaId] = true;
+              if (typeof window.gtag === 'function') {
+                window.gtag('consent', 'update', { analytics_storage: 'denied' });
+              }
+              clearAnalyticsCookies();
+            }
+          }
+
+          window.openCookiePreferences = () => {
+            if (banner) {
+              banner.hidden = false;
+              banner.querySelector('button')?.focus();
+            }
+          };
+
+          banner?.querySelectorAll('[data-cookie-choice]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const choice = btn.getAttribute('data-cookie-choice');
+              if (choice === 'granted' || choice === 'denied') applyChoice(choice);
+            });
+          });
+
+          let saved = null;
+          try {
+            saved = localStorage.getItem(STORAGE_KEY);
+          } catch {}
+
+          if (saved === 'granted') {
+            loadGa();
+          } else if (saved === 'denied') {
+            window['ga-disable-' + gaId] = true;
+          } else if (banner) {
+            banner.hidden = false;
+          }
+        })();
+      </script>
+    </>
+  )
+}
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    inset-inline: 1rem;
+    inset-block-end: 1rem;
+    z-index: 60;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .cookie-banner[hidden] {
+    display: none;
+  }
+
+  .cookie-inner {
+    pointer-events: auto;
+    width: min(100%, 44rem);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 18px 42px -20px rgba(18, 18, 16, 0.28);
+    padding: 1rem 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.25rem;
+  }
+
+  .cookie-copy {
+    margin: 0;
+    flex: 1 1 18rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .cookie-link {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 500;
+  }
+
+  .cookie-link:hover {
+    color: var(--accent);
+  }
+
+  .cookie-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  .cookie-btn {
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+  }
+
+  .cookie-reject {
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+  }
+
+  .cookie-reject:hover {
+    border-color: var(--ink);
+  }
+
+  .cookie-accept {
+    background: var(--ink);
+    color: #fff;
+    border: 1px solid var(--ink);
+  }
+
+  .cookie-accept:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+</style>
