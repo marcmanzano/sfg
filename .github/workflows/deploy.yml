@@ -65,8 +65,11 @@ jobs:
             echo "No content changes."
           else
             git commit -m "content: update $(date -u +%F)"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              if [ "$attempt" -eq 3 ]; then exit 1; fi
+              sleep 3
+            done
           fi
 
       - run: npm run build
