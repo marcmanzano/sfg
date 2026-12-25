@@ -187,7 +187,7 @@ async function writeNewArticles(state, report) {
         prompt: articlePrompt({ topic, sourceItems, referenceDocs, useSearch: CONFIG.useSearch, today }),
         schema: ARTICLE_SCHEMA,
         search: CONFIG.useSearch,
-        thinkingLevel: 'low',
+        thinkingLevel: CONFIG.writerThinkingLevel,
         temperature: 0.6,
       });
       const a = res.json;

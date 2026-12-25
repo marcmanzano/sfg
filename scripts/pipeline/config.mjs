@@ -22,6 +22,7 @@ export const CONFIG = {
   // planning and translation use Flash-Lite, which has a higher free daily limit.
   writerModel: env.GEMINI_MODEL || 'gemini-helium',
   liteModel: env.GEMINI_LITE_MODEL || 'gemini-3.5-flash-lite',
+  writerThinkingLevel: env.GEMINI_THINKING_LEVEL || 'medium',
   // Minimum milliseconds between calls to each model (free tier is ~5 RPM
   // for Flash and ~15 RPM for Flash-Lite).
   writerIntervalMs: int(env.GEMINI_WRITER_INTERVAL_MS, 13000),

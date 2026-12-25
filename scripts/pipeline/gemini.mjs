@@ -74,8 +74,9 @@ export async function generate({ model, system, prompt, schema, search = false, 
       });
     } catch (err) {
       if (thinking && thinking !== 'minimal' && /timeout|abort/i.test(err.message)) {
-        console.warn(`  ⚠ timeout with thinking=${thinking}, lowering to minimal and retrying…`);
-        thinking = 'minimal';
+        const next = thinking === 'high' ? 'medium' : thinking === 'medium' ? 'low' : 'minimal';
+        console.warn(`  ⚠ timeout with thinking=${thinking}, lowering to ${next} and retrying…`);
+        thinking = next;
       } else {
         console.warn(`  ⚠ network error (${err.message}), retrying…`);
       }

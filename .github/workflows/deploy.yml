@@ -47,6 +47,7 @@ jobs:
           GEMINI_LITE_MODEL: ${{ vars.GEMINI_LITE_MODEL }}
           ARTICLES_PER_DAY: ${{ vars.ARTICLES_PER_DAY }}
           GEMINI_USE_SEARCH: ${{ vars.GEMINI_USE_SEARCH }}
+          GEMINI_THINKING_LEVEL: ${{ vars.GEMINI_THINKING_LEVEL }}
         run: |
           case "${{ inputs.mode || 'daily' }}" in
             seed) node scripts/pipeline/daily.mjs --seed ;;
