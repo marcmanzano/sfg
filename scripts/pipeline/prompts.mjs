@@ -6,6 +6,7 @@ Públic: visitants, residents estrangers, nouvinguts i gent del poble. Escrius e
 
 Normes editorials (obligatòries):
 - Veracitat per sobre de tot. No t'inventis mai noms de negocis, adreces, preus, horaris, dates, xifres ni cites. Fes servir només dades verificades amb les fonts o amb la cerca. Si una dada pot canviar (horaris, preus), recomana comprovar-la.
+- Si no pots verificar una dada amb una font pública, no l'escriguis. És millor un article més curt que una dada incorrecta. Tota afirmació concreta ha d'estar recolzada per algun enllaç de "sources".
 - To proper, pràctic i honest, amb criteri local. Sense clixés turístics ("paradís", "joia amagada", "no et pots perdre"), sense hipèrboles ni emojis.
 - No fem rànquings pagats ni publicitat. Si recomanes llocs, explica per què, amb criteris objectius.
 - Notícies: rigor, context i to sobri. Res de sensacionalisme. Evita detalls personals de particulars i menors. No publiquis acusacions sense font oficial.
@@ -63,7 +64,7 @@ export const ARTICLE_SCHEMA = {
     category: { type: 'string', enum: [...CATEGORIES] },
     tags: { type: 'array', items: { type: 'string' } },
     body: { type: 'string', description: 'Cos de l’article en Markdown' },
-    imageQuery: { type: 'string', description: 'Consulta curta en anglès per trobar una foto a Wikimedia Commons (p. ex. "Sant Feliu de Guíxols beach")' },
+    imageQuery: { type: 'string', description: 'Lloc concret de Sant Feliu de Guíxols relacionat amb l’article, 1-3 paraules en català, per buscar una foto real (p. ex. "port", "monestir", "platja de Sant Pol", "plaça del Mercat", "Passeig del Mar", "Sant Elm")' },
     imageAlt: { type: 'string', description: 'Text alternatiu de la imatge en català' },
     sources: {
       type: 'array',

@@ -12,8 +12,9 @@ GitHub Actions (cada día a las 05:17 UTC)
   │    1. Lee los RSS oficiales (Ajuntament: noticias + agenda)
   │    2. Planifica los temas del día        (Gemini Flash-Lite)
   │    3. Escribe 3 artículos en catalán     (Gemini Flash + Google Search grounding)
-  │    4. Busca una foto con licencia libre  (Wikimedia Commons → WebP)
-  │    5. Traduce a los otros 10 idiomas     (Gemini Flash-Lite)
+  │    4. Comprueba en vivo las fuentes      (descarta enlaces rotos o sin fuentes)
+  │    5. Busca una foto real del municipio  (Wikimedia Commons, categoría Sant Feliu → WebP)
+  │    6. Traduce a los otros 10 idiomas     (Gemini Flash-Lite)
   ├─ commit + push de src/content/** y data/state.json
   └─ astro build → GitHub Pages (ganxons.com)
 ```
@@ -38,6 +39,7 @@ npm run build              # genera dist/
 GEMINI_API_KEY=... npm run daily              # ejecución diaria (3 artículos + traducciones)
 GEMINI_API_KEY=... npm run seed               # siembra inicial (8 guías evergreen)
 GEMINI_API_KEY=... npm run translate-missing  # solo traduce lo que falta
+npm run site-photos                           # descarga las fotos reales de portada/secciones desde Commons
 node scripts/pipeline/daily.mjs --dry-run     # prueba sin llamar a la IA
 ```
 

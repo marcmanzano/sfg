@@ -1,0 +1,66 @@
+{
+  "hero": {
+    "image": "/images/hero.webp",
+    "caption": "Passeig del Mar i platja de Sant Feliu de Guíxols",
+    "author": "Gordito1869",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sant_Feliu_de_Gu%C3%ADxols_Strand_1.JPG"
+  },
+  "eat": {
+    "image": "/images/categories/eat.webp",
+    "caption": "Mercat a la plaça del Mercat",
+    "author": "Toniher",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Pla%C3%A7a_del_Mercat_de_Sant_Feliu_de_Gu%C3%ADxols.jpg"
+  },
+  "events": {
+    "image": "/images/categories/events.webp",
+    "caption": "Festa de Sant Antoni Abat al Passeig del Mar",
+    "author": "Esparrek",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sant_Antoni_Abat_al_Passeig_de_Sant_Feliu.JPG"
+  },
+  "stay": {
+    "image": "/images/categories/stay.webp",
+    "caption": "Platja de Sant Pol",
+    "author": "Jorge Franganillo",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Pol_-_panoramio.jpg"
+  },
+  "sea": {
+    "image": "/images/categories/sea.webp",
+    "caption": "Cala del Vigatà i turó de Sant Elm",
+    "author": "Enric",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:169_Cala_del_Vigat%C3%A0_i_Sant_Elm_(Sant_Feliu_de_Gu%C3%ADxols).JPG"
+  },
+  "live": {
+    "image": "/images/categories/live.webp",
+    "caption": "Passeig del Mar i Casino La Constància",
+    "author": "Vilallonga",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "url": "https://commons.wikimedia.org/wiki/File:SFG.passeig.guixols.jpg"
+  },
+  "guides": {
+    "image": "/images/categories/guides.webp",
+    "caption": "Monestir de Sant Feliu de Guíxols i la Porta Ferrada",
+    "author": "Isa-bel-car",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:MONESTIR_DE_SANT_FELIU_DE_GU%C3%8DXOLS.JPG"
+  },
+  "news": {
+    "image": "/images/categories/news.webp",
+    "caption": "Ajuntament de Sant Feliu de Guíxols",
+    "author": "Josep Maria Viñolas Esteva",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sant_Feliu_de_Gu%C3%ADxols_-_Ajuntament_1.jpg"
+  }
+}

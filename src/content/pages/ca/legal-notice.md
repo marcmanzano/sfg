@@ -34,7 +34,7 @@ Els enllaços a webs de tercers es faciliten com a referència. Ganxons no contr
 
 ## Propietat intel·lectual
 
-Els textos i el disseny del web són propietat del titular, llevat que s’indiqui el contrari. Les fotografies de Wikimedia Commons es fan servir d’acord amb les seves llicències lliures, i se n’indica l’autoria a cada article.
+Els textos i el disseny del web són propietat del titular, llevat que s’indiqui el contrari. Les fotografies de Wikimedia Commons es fan servir d’acord amb les seves llicències lliures, i se n’indica l’autoria al costat de cada imatge.
 
 ## Correccions
 

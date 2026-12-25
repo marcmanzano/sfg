@@ -17,7 +17,8 @@ updated: 2026-12-25
 
 - **Models de llenguatge:** fem servir els models Gemini de Google per investigar, redactar, estructurar i traduir els articles.
 - **Cerca verificada:** els articles es redacten amb l’ajuda de la cerca de Google (*grounding*) per contrastar dades actuals.
-- **Imatges:** les fotografies s’obtenen automàticament de Wikimedia Commons, només amb llicències lliures i indicant-ne sempre l’autoria. Quan no se’n troba cap d’adequada, fem servir il·lustracions genèriques de cada secció, creades amb IA.
+- **Imatges:** només fem servir fotografies reals de Sant Feliu de Guíxols, de Wikimedia Commons, amb llicències lliures i indicant-ne sempre l’autoria i el lloc. No publiquem mai imatges generades amb IA. Quan no trobem una foto adequada per a un article, fem servir una foto real de Sant Feliu de la seva secció.
+- **Verificació:** cada article ha de tenir almenys una font pública que hem comprovat que existeix. Si no se’n pot verificar cap, l’article no es publica.
 
 ## 2. Com es crea el contingut
 

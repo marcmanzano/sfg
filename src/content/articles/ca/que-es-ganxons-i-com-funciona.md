@@ -5,7 +5,9 @@ category: guides
 date: 2026-12-25T09:00:00.000Z
 author: laia
 image: /images/hero.webp
-imageAlt: 'Platja de Sant Feliu de Guíxols amb el Passeig del Mar i el monestir al fons, a l’hora daurada'
+imageAlt: 'Passeig del Mar i platja de Sant Feliu de Guíxols'
+imageCredit: 'Passeig del Mar i platja de Sant Feliu de Guíxols · Gordito1869 · CC BY 3.0 · Wikimedia Commons'
+imageCreditUrl: 'https://commons.wikimedia.org/wiki/File:Sant_Feliu_de_Gu%C3%ADxols_Strand_1.JPG'
 featured: true
 aiGenerated: true
 tags:

@@ -1,27 +1,33 @@
-// Finds a freely licensed photo on Wikimedia Commons for an article and
-// stores it locally as WebP with proper attribution. Falls back to the
-// category illustration when nothing suitable is found.
-import { mkdir } from 'node:fs/promises';
+// Finds a REAL, freely licensed photo of Sant Feliu de Guíxols on Wikimedia
+// Commons for an article and stores it locally as WebP with attribution.
+//
+// Only files inside the Commons category tree "Sant Feliu de Guíxols" are
+// accepted (deepcat search), so photos always show the actual town. Nothing
+// is ever generated with AI. If no suitable photo exists, the article uses the
+// curated real photo of its category (src/data/photos.json).
+import { mkdir, readFile } from 'node:fs/promises';
 import sharp from 'sharp';
-import { CONFIG, IMAGES_DIR } from './config.mjs';
+import { CONFIG, IMAGES_DIR, ROOT } from './config.mjs';
 
 const API = 'https://commons.wikimedia.org/w/api.php';
 const ALLOWED_LICENSES = /^(cc0|public domain|pd|cc by(-sa)? [1-4]\.0|cc by(-sa)? 2\.5|cc by(-sa)? 2\.0)/i;
+// Places just outside the municipality that live in the same Commons tree,
+// and photos of identifiable people (press conferences, portraits).
+const EXCLUDE = /s'?agar[oó]|gavina|platja d'aro|roda de premsa|regidor|alcald|director|gerent|presentaci|retrat|portrait/i;
 
 const stripHtml = (s = '') => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-async function search(query) {
+async function search(terms) {
   const params = new URLSearchParams({
     action: 'query',
     format: 'json',
     generator: 'search',
     gsrnamespace: '6',
-    gsrsearch: `${query} filetype:bitmap`,
-    gsrlimit: '15',
+    gsrsearch: `deepcat:"Sant Feliu de Guíxols" ${terms} filetype:bitmap`,
+    gsrlimit: '20',
     prop: 'imageinfo',
     iiprop: 'url|size|mime|extmetadata',
     iiurlwidth: '1600',
-    origin: '*',
   });
   const res = await fetch(`${API}?${params}`, { headers: { 'user-agent': CONFIG.userAgent }, signal: AbortSignal.timeout(20000) });
   if (!res.ok) return [];
@@ -32,15 +38,29 @@ async function search(query) {
     .filter((p) => p.info);
 }
 
+let sitePhotos;
+async function categoryPhoto(category) {
+  sitePhotos ??= JSON.parse(await readFile(`${ROOT}src/data/photos.json`, 'utf8'));
+  const p = sitePhotos[category] ?? sitePhotos.hero;
+  return {
+    image: p.image,
+    imageCredit: `${p.caption} · ${p.author} · ${p.license} · Wikimedia Commons`,
+    imageCreditUrl: p.url,
+  };
+}
+
 /**
- * @returns {Promise<{ image: string, imageCredit?: string, imageCreditUrl?: string }>}
+ * @param {{ slug: string, queries: string[], category: string, usedImages: Set<string> }} o
+ * @returns {Promise<{ image: string, imageCredit: string, imageCreditUrl: string }>}
  */
 export async function findImage({ slug, queries, category, usedImages }) {
   try {
+    sitePhotos ??= JSON.parse(await readFile(`${ROOT}src/data/photos.json`, 'utf8'));
+    const siteUrls = new Set(Object.values(sitePhotos).map((p) => p.url));
     for (const q of queries.filter(Boolean)) {
       const results = await search(q);
       for (const { title, info } of results) {
-        if (usedImages.has(title)) continue;
+        if (usedImages.has(title) || EXCLUDE.test(title) || siteUrls.has(info.descriptionurl)) continue;
         if (info.mime !== 'image/jpeg') continue;
         if (info.width < 1200 || info.width < info.height * 1.2) continue;
         const meta = info.extmetadata ?? {};
@@ -52,11 +72,12 @@ export async function findImage({ slug, queries, category, usedImages }) {
         if (!imgRes.ok) continue;
         const buffer = Buffer.from(await imgRes.arrayBuffer());
         await mkdir(IMAGES_DIR, { recursive: true });
-        await sharp(buffer).resize({ width: 1400, withoutEnlargement: true }).webp({ quality: 78 }).toFile(`${IMAGES_DIR}/${slug}.webp`);
+        await sharp(buffer).rotate().resize({ width: 1400, withoutEnlargement: true }).webp({ quality: 78 }).toFile(`${IMAGES_DIR}/${slug}.webp`);
         usedImages.add(title);
+        const what = title.replace(/^File:/, '').replace(/\.[a-z]+$/i, '');
         return {
           image: `/images/articles/${slug}.webp`,
-          imageCredit: `${artist.slice(0, 80)} · ${license} · Wikimedia Commons`,
+          imageCredit: `${what} · ${artist.slice(0, 80)} · ${license} · Wikimedia Commons`,
           imageCreditUrl: info.descriptionurl,
         };
       }
@@ -64,5 +85,5 @@ export async function findImage({ slug, queries, category, usedImages }) {
   } catch (err) {
     console.warn(`  ⚠ image search failed: ${err.message}`);
   }
-  return { image: `/images/categories/${category}.webp` };
+  return categoryPhoto(category);
 }

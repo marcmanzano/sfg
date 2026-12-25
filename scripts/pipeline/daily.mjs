@@ -57,16 +57,60 @@ function cleanBody(body) {
     .trim();
 }
 
-function cleanSources(list, fallback) {
+const GROUNDING_REDIRECT = /vertexaisearch|grounding-api-redirect/;
+
+/** Resolve a Google grounding redirect to the real page URL (or null). */
+async function resolveRedirect(url) {
+  try {
+    const res = await fetch(url, { redirect: 'manual', headers: { 'user-agent': CONFIG.userAgent }, signal: AbortSignal.timeout(10000) });
+    const loc = res.headers.get('location');
+    return loc && /^https?:\/\//.test(loc) && !GROUNDING_REDIRECT.test(loc) ? loc : null;
+  } catch {
+    return null;
+  }
+}
+
+/** True if the page really exists. Bot-blocking statuses only pass for URLs Google actually found. */
+async function urlExists(url, fromSearch) {
+  for (const method of ['HEAD', 'GET']) {
+    try {
+      const res = await fetch(url, { method, redirect: 'follow', headers: { 'user-agent': CONFIG.userAgent, accept: 'text/html,*/*' }, signal: AbortSignal.timeout(12000) });
+      if (res.status < 400) return true;
+      if (fromSearch && [401, 403, 429].includes(res.status)) return true;
+      if (res.status === 404 || res.status === 410) return false;
+    } catch {
+      /* try next method */
+    }
+  }
+  return false;
+}
+
+/**
+ * Merge model-cited sources, feed items and Google Search grounding chunks,
+ * keeping only links that verifiably exist.
+ */
+async function verifiedSources(modelSources, feedSources, groundingSources) {
   const seen = new Set();
   const out = [];
-  for (const s of [...(list ?? []), ...fallback]) {
-    const url = String(s?.url ?? '').trim();
-    if (!/^https?:\/\//.test(url) || /vertexaisearch|grounding-api-redirect/.test(url) || seen.has(url)) continue;
+  const candidates = [
+    ...feedSources.map((s) => ({ ...s, fromSearch: true })),
+    ...(modelSources ?? []).map((s) => ({ ...s, fromSearch: false })),
+    ...(groundingSources ?? []).map((s) => ({ ...s, fromSearch: true })),
+  ];
+  for (const s of candidates) {
+    if (out.length >= 8) break;
+    let url = String(s?.url ?? '').trim();
+    if (!/^https?:\/\//.test(url)) continue;
+    if (GROUNDING_REDIRECT.test(url)) url = await resolveRedirect(url);
+    if (!url || seen.has(url)) continue;
     seen.add(url);
+    if (!(await urlExists(url, s.fromSearch))) {
+      console.warn(`  ⚠ dropped unverifiable source: ${url}`);
+      continue;
+    }
     out.push({ title: String(s.title || new URL(url).hostname).slice(0, 160), url });
   }
-  return out.slice(0, 8);
+  return out;
 }
 
 async function recentSourceTitles(limit = 150) {
@@ -132,22 +176,27 @@ async function writeNewArticles(state, report) {
       if (!a.title || wordCount(body) < 150) throw new Error(`article too short (${wordCount(body)} words)`);
 
       const category = ARTICLE_SCHEMA.properties.category.enum.includes(a.category) ? a.category : topic.category;
-      const slug = await uniqueSlug(a.slug || a.title);
-      console.log(`  ✓ ${wordCount(body)} words → ${slug}`);
 
-      console.log(`④ Finding a photo…`);
+      console.log(`  Verifying sources…`);
+      const sources = await verifiedSources(
+        a.sources,
+        sourceItems.map((s) => ({ title: `${s.title} — ${s.source}`, url: s.link })),
+        res.groundingSources,
+      );
+      if (sources.length === 0) throw new Error('no verifiable sources — article discarded');
+
+      const slug = await uniqueSlug(a.slug || a.title);
+      console.log(`  ✓ ${wordCount(body)} words, ${sources.length} verified sources → ${slug}`);
+
+      console.log(`④ Finding a real photo…`);
       const img = await findImage({
         slug,
         category,
         usedImages: state.usedImages,
-        queries: [a.imageQuery && `${a.imageQuery} Sant Feliu de Guíxols`, a.imageQuery, 'Sant Feliu de Guíxols'],
+        queries: [a.imageQuery],
       });
       console.log(`  ✓ ${img.image}`);
 
-      const sources = cleanSources(
-        a.sources,
-        sourceItems.map((s) => ({ title: `${s.title} — ${s.source}`, url: s.link })),
-      );
       await writeEntry(
         articlePath(SOURCE_LOCALE, slug),
         {

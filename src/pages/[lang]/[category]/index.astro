@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
+import PhotoCredit from '../../../components/PhotoCredit.astro';
+import photos from '../../../data/photos.json';
 import { LOCALES, type Locale } from '../../../i18n/locales';
 import { CATEGORIES, t, type Category } from '../../../i18n/ui';
 import { getByCategory } from '../../../lib/content';
@@ -18,8 +20,9 @@ const [lead, ...rest] = articles;
 
 <BaseLayout locale={locale} title={ui.nav[category]} description={ui.catDesc[category]} altPath={`${category}/`} image={`/images/categories/${category}.webp`}>
   <section class="cat-hero">
-    <img src={`/images/categories/${category}.webp`} alt="" width="1600" height="1067" />
+    <img src={photos[category].image} alt={photos[category].caption} width="1400" height="933" />
     <div class="shade"></div>
+    <PhotoCredit locale={locale} photo={category} />
     <div class="wrap copy reveal">
       <h1>{ui.nav[category]}</h1>
       <p>{ui.catDesc[category]}</p>

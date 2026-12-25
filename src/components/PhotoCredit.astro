@@ -1,0 +1,43 @@
+---
+// Attribution for the curated real photos (Wikimedia Commons, free licences).
+import photos from '../data/photos.json';
+import { t } from '../i18n/ui';
+import type { Locale } from '../i18n/locales';
+
+interface Props {
+  locale: Locale;
+  photo: keyof typeof photos;
+}
+const { locale, photo } = Astro.props;
+const p = photos[photo];
+const ui = t(locale);
+---
+
+<p class="photo-credit">
+  <span lang="ca">{p.caption}</span> · {ui.photo}:
+  <a href={p.url} rel="noopener nofollow" target="_blank">{p.author}</a>, {p.license}
+</p>
+
+<style>
+  .photo-credit {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    bottom: 0.6rem;
+    z-index: 2;
+    max-width: min(90%, 46ch);
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: hsl(206 58% 8% / 0.55);
+    color: hsl(0 0% 100% / 0.86);
+    font-size: 0.7rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .photo-credit a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

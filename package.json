@@ -12,7 +12,7 @@
     "daily": "node scripts/pipeline/daily.mjs",
     "translate-missing": "node scripts/pipeline/daily.mjs --only-translate",
     "seed": "node scripts/pipeline/daily.mjs --seed",
-    "optimize-images": "node scripts/optimize-images.mjs"
+    "site-photos": "node scripts/site-photos.mjs"
   },
   "engines": {
     "node": ">=22"
