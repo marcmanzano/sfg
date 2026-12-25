@@ -45,7 +45,7 @@ const ui = t(locale);
       <span class="lbl">{ui.wind}</span>
       <span class="val" data-k="wind">—</span>
     </li>
-    <li class="pill">
+    <li class="pill pill-sunset">
       <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
         <path d="M12 10V4m-5.6 8.4L4.8 10.8M17.6 12.4l1.6-1.6M4 18h16M7 18a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
       </svg>
@@ -140,7 +140,7 @@ const ui = t(locale);
   .pill-live {
     background: var(--ink);
     border-color: var(--ink);
-    color: var(--bg);
+    color: var(--cream);
     font-weight: 600;
     letter-spacing: 0.01em;
   }
@@ -149,8 +149,21 @@ const ui = t(locale);
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--sage);
     flex: none;
+  }
+
+  .pill-sunset {
+    background: var(--ochre-soft);
+    border-color: rgb(242 204 143 / 0.75);
+  }
+
+  .pill-sunset svg {
+    color: var(--ochre-ink);
+  }
+
+  .pill-sunset .lbl {
+    color: var(--ochre-ink);
   }
 
   .lbl {

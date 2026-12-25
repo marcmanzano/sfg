@@ -1,21 +1,32 @@
-/* Ganxons design system — Swiss-editorial palette (bone, ink, tomato red)
-   paired with a clean, rounded, modern magazine layout. */
+/* Ganxons design system — Mediterranean Coolors palette on clean bone canvas
+   (#F7F7F4 bg, #FFFFFF cards, #3D405B navy ink/footer, #E07A5F terracotta,
+   #81B29A sage, #F2CC8F ochre, #F4F1DE warm cream on dark surfaces). */
 
 :root {
   --bg: #f7f7f4;
   --bg-subtle: #efefe9;
   --surface: #ffffff;
-  --ink: #121210;
-  --ink-soft: #3d3e39;
-  --muted: #6e6f68;
+  --cream: #f4f1de;
+  --ink: #3d405b;
+  --ink-soft: #4e526f;
+  --muted: #6e718a;
   --line: #e2e2da;
   --line-strong: #c9c9be;
 
-  --accent: #dc3a1e;
-  --accent-hover: #b82b12;
-  --accent-soft: #fbece9;
-  --accent-ink: #a6250f;
-  --live-green: #1d7a4a;
+  --accent: #e07a5f;
+  --accent-hover: #c86146;
+  --accent-soft: #f9e5de;
+  --accent-ink: #ad462c;
+
+  --sage: #81b29a;
+  --sage-soft: #e3f0e9;
+  --sage-ink: #2c5e48;
+
+  --ochre: #f2cc8f;
+  --ochre-soft: #fbf1db;
+  --ochre-ink: #7a5416;
+
+  --live-green: #81b29a;
 
   --font-display: 'Inter Tight', 'Inter', 'Helvetica Neue', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Inter', 'Helvetica Neue', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -25,8 +36,8 @@
   --radius-m: 16px;
   --radius-l: 24px;
 
-  --shadow-s: 0 1px 2px rgb(18 18 16 / 0.04), 0 2px 6px rgb(18 18 16 / 0.03);
-  --shadow-m: 0 4px 12px rgb(18 18 16 / 0.06), 0 14px 32px rgb(18 18 16 / 0.06);
+  --shadow-s: 0 1px 2px rgb(61 64 91 / 0.05), 0 2px 6px rgb(61 64 91 / 0.04);
+  --shadow-m: 0 4px 12px rgb(61 64 91 / 0.08), 0 14px 32px rgb(61 64 91 / 0.08);
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --wrap: min(1220px, 100% - 2.5rem);
@@ -209,6 +220,20 @@ html[dir='rtl'] .arrow {
   border-radius: 999px;
 }
 
+.chip[data-cat='sea'],
+.chip[data-cat='routes'],
+.chip[data-cat='live'] {
+  color: var(--sage-ink);
+  background: var(--sage-soft);
+}
+
+.chip[data-cat='history'],
+.chip[data-cat='guides'],
+.chip[data-cat='stay'] {
+  color: var(--ochre-ink);
+  background: var(--ochre-soft);
+}
+
 html[lang='ar'] .chip,
 html[lang='zh-Hans'] .chip,
 html[lang='ja'] .chip {
@@ -281,7 +306,7 @@ html[lang='ja'] .chip {
   color: var(--accent-ink);
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
-  text-decoration-color: hsl(9 78% 50% / 0.35);
+  text-decoration-color: rgb(224 122 95 / 0.42);
   text-underline-offset: 3px;
   transition: color 0.15s, text-decoration-color 0.15s;
 }

@@ -48,7 +48,7 @@ const jsonLd = {
 <BaseLayout locale={locale} title={data.title} description={data.description} image={imageUrl(data.image)} altPath={`a/${slug}/`} canonical={canonical} type="article" jsonLd={jsonLd}>
   <article class="article">
     <header class="wrap narrow head reveal">
-      <a class="chip" href={paths.category(locale, data.category)}>{ui.nav[data.category]}</a>
+      <a class="chip" data-cat={data.category} href={paths.category(locale, data.category)}>{ui.nav[data.category]}</a>
       <h1 lang={contentLang} dir={LOCALE_META[lang].dir}>{data.title}</h1>
       <p class="lede" lang={contentLang} dir={LOCALE_META[lang].dir}>{data.description}</p>
       <div class="byline">

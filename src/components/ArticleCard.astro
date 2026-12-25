@@ -24,7 +24,7 @@ const langAttrs = article.isFallback ? { lang: LOCALE_META[article.lang].hreflan
   </a>
   <div class="body">
     <div class="top">
-      <span class="chip">{ui.nav[data.category]}</span>
+      <span class="chip" data-cat={data.category}>{ui.nav[data.category]}</span>
       <time class="date" datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
     </div>
     <h3 {...langAttrs}><a href={href}>{data.title}</a></h3>
