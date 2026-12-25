@@ -1,0 +1,87 @@
+name: Daily content & deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Every day at 05:17 UTC (06:17 / 07:17 in Sant Feliu).
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Content generation mode'
+        type: choice
+        default: daily
+        options: [daily, seed, translate-only, none]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ganxons-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Generate content with AI
+        id: generate
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'none')
+        continue-on-error: true # never block the deploy if the AI step fails
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_LITE_MODEL: ${{ vars.GEMINI_LITE_MODEL }}
+          ARTICLES_PER_DAY: ${{ vars.ARTICLES_PER_DAY }}
+          GEMINI_USE_SEARCH: ${{ vars.GEMINI_USE_SEARCH }}
+        run: |
+          case "${{ inputs.mode || 'daily' }}" in
+            seed) node scripts/pipeline/daily.mjs --seed ;;
+            translate-only) node scripts/pipeline/daily.mjs --only-translate ;;
+            *) node scripts/pipeline/daily.mjs ;;
+          esac
+
+      - name: Commit new content
+        if: steps.generate.outcome != 'skipped'
+        run: |
+          git config user.name "ganxons-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in src/content public/images/articles data; do if [ -e "$p" ]; then git add -A -- "$p"; fi; done
+          if git diff --cached --quiet; then
+            echo "No content changes."
+          else
+            git commit -m "content: update $(date -u +%F)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - run: npm run build
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { t } from '../i18n/ui';
+
+const ui = t('en');
+---
+
+<BaseLayout locale="en" title={ui.notFoundTitle}>
+  <section class="wrap nf">
+    <p class="code">404</p>
+    <h1>{ui.notFoundTitle}</h1>
+    <p>{ui.notFoundText}</p>
+    <p class="langs"><a href="/ca/">Català</a> · <a href="/es/">Español</a> · <a href="/en/">English</a> · <a href="/fr/">Français</a> · <a href="/de/">Deutsch</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    padding-block: 6rem;
+    text-align: center;
+  }
+  .code {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    color: var(--sea-400);
+    line-height: 1;
+  }
+  h1 {
+    margin-top: 0.5rem;
+    font-size: 2.4rem;
+  }
+  .nf p {
+    margin-top: 0.8rem;
+    color: var(--ink-soft);
+  }
+  .langs a {
+    color: var(--sea-600);
+    font-weight: 600;
+  }
+</style>

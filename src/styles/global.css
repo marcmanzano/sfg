@@ -1,0 +1,298 @@
+/* Ganxons design system — Mediterranean editorial: sea blues, sand paper, terracotta. */
+
+:root {
+  --sea-950: hsl(206 58% 10%);
+  --sea-900: hsl(205 55% 15%);
+  --sea-800: hsl(204 55% 21%);
+  --sea-600: hsl(200 58% 34%);
+  --sea-400: hsl(193 55% 52%);
+  --sea-100: hsl(195 45% 92%);
+  --sand-50: hsl(42 50% 97.5%);
+  --sand-100: hsl(40 42% 94%);
+  --sand-200: hsl(37 32% 87%);
+  --sand-300: hsl(35 24% 76%);
+  --terra-500: hsl(14 70% 52%);
+  --terra-600: hsl(12 66% 44%);
+  --terra-100: hsl(18 80% 94%);
+  --pine-600: hsl(152 32% 30%);
+  --ink: hsl(208 30% 12%);
+  --ink-soft: hsl(208 14% 32%);
+  --muted: hsl(208 9% 46%);
+  --line: hsl(36 20% 82%);
+
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --shadow-s: 0 1px 2px hsl(206 40% 15% / 0.06), 0 2px 8px hsl(206 40% 15% / 0.05);
+  --shadow-m: 0 2px 4px hsl(206 40% 15% / 0.06), 0 12px 32px hsl(206 40% 15% / 0.1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wrap: min(1200px, 100% - 2.5rem);
+}
+
+html[lang='ar'] {
+  --font-display: 'Noto Kufi Arabic', 'Noto Sans Arabic', sans-serif;
+  --font-body: 'Noto Sans Arabic', system-ui, sans-serif;
+}
+html[lang='zh-Hans'] {
+  --font-display: 'Noto Serif SC', 'Songti SC', serif;
+  --font-body: 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+}
+html[lang='ja'] {
+  --font-display: 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+  --font-body: 'Noto Sans JP', 'Hiragino Sans', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--sand-50);
+  /* Subtle paper grain */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.18 0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin: 0;
+  font-optical-sizing: auto;
+}
+
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3,
+html[lang='zh-Hans'] h1,
+html[lang='zh-Hans'] h2,
+html[lang='zh-Hans'] h3,
+html[lang='ja'] h1,
+html[lang='ja'] h2,
+html[lang='ja'] h3 {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--terra-500);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.wrap {
+  width: var(--wrap);
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Section headings */
+.section {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+.section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+.section-head h2 {
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+}
+.section-head p {
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+.link-arrow {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--sea-600);
+  white-space: nowrap;
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  transition: gap 0.25s var(--ease), color 0.2s;
+}
+.link-arrow:hover {
+  gap: 0.6rem;
+  color: var(--terra-600);
+}
+/* Directional arrows flip in right-to-left languages */
+.arrow {
+  display: inline-block;
+}
+html[dir='rtl'] .arrow {
+  transform: scaleX(-1);
+}
+
+/* Category chip */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--terra-600);
+}
+html[lang='ar'] .chip,
+html[lang='zh-Hans'] .chip,
+html[lang='ja'] .chip {
+  letter-spacing: 0;
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  align-items: center;
+}
+.meta .dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Grids */
+.grid {
+  display: grid;
+  gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+.grid-3 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.grid-4 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+/* Reveal on load */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal 0.7s var(--ease) both;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+}
+
+/* Long-form prose */
+.prose {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+.prose h2 {
+  font-size: 1.6rem;
+  color: var(--ink);
+  margin-top: 2em;
+}
+.prose h3 {
+  font-size: 1.25rem;
+  color: var(--ink);
+  margin-top: 1.6em;
+}
+.prose a {
+  color: var(--sea-600);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  color: var(--terra-600);
+}
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.3em;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose li::marker {
+  color: var(--terra-500);
+}
+.prose strong {
+  color: var(--ink);
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding: 0.25em 1.2em;
+  border-inline-start: 3px solid var(--sand-300);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.prose th,
+.prose td {
+  text-align: start;
+  padding: 0.6em 0.75em;
+  border-bottom: 1px solid var(--line);
+}
+.prose th {
+  color: var(--ink);
+  background: var(--sand-100);
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}

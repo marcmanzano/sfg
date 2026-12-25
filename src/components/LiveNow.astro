@@ -1,0 +1,160 @@
+---
+import { LOCALE_META, type Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import { SITE } from '../site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const ui = t(locale);
+---
+
+<section class="live" aria-labelledby="live-title" data-intl={LOCALE_META[locale].intl} data-lat={SITE.lat} data-lon={SITE.lon}>
+  <h2 id="live-title"><span class="pulse" aria-hidden="true"></span>{ui.alive}</h2>
+  <dl>
+    <div>
+      <dt>{ui.localTime}</dt>
+      <dd data-k="time">--:--</dd>
+    </div>
+    <div>
+      <dt>{ui.air}</dt>
+      <dd data-k="air">—</dd>
+    </div>
+    <div>
+      <dt>{ui.sea}</dt>
+      <dd data-k="sea">—</dd>
+    </div>
+    <div>
+      <dt>{ui.wind}</dt>
+      <dd data-k="wind">—</dd>
+    </div>
+    <div>
+      <dt>{ui.sunset}</dt>
+      <dd data-k="sunset">—</dd>
+    </div>
+  </dl>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.live');
+  if (root) {
+    const intl = root.dataset.intl || 'ca-ES';
+    const lat = root.dataset.lat;
+    const lon = root.dataset.lon;
+    const set = (k: string, v: string) => {
+      const el = root.querySelector(`[data-k="${k}"]`);
+      if (el) el.textContent = v;
+    };
+    const timeFmt = new Intl.DateTimeFormat(intl, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+    const num = new Intl.NumberFormat(intl, { maximumFractionDigits: 0 });
+    const tick = () => set('time', timeFmt.format(new Date()));
+    tick();
+    setInterval(tick, 15000);
+
+    const weather = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m&daily=sunset&timezone=Europe%2FMadrid&forecast_days=1`;
+    // A point just offshore so the marine model returns sea data.
+    const marine = `https://marine-api.open-meteo.com/v1/marine?latitude=41.770&longitude=3.045&current=sea_surface_temperature&timezone=Europe%2FMadrid`;
+
+    fetch(weather)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.current) {
+          set('air', `${num.format(d.current.temperature_2m)}°C`);
+          set('wind', `${num.format(d.current.wind_speed_10m)} km/h`);
+        }
+        const sunset = d?.daily?.sunset?.[0];
+        if (sunset) {
+          const [, hm] = String(sunset).split('T');
+          const [h, m] = hm.split(':').map(Number);
+          const dt = new Date();
+          dt.setHours(h, m, 0, 0);
+          set('sunset', new Intl.DateTimeFormat(intl, { hour: '2-digit', minute: '2-digit' }).format(dt));
+        }
+      })
+      .catch(() => {});
+    fetch(marine)
+      .then((r) => r.json())
+      .then((d) => {
+        const v = d?.current?.sea_surface_temperature;
+        if (typeof v === 'number') set('sea', `${num.format(v)}°C`);
+      })
+      .catch(() => {});
+  }
+</script>
+
+<style>
+  .live {
+    position: relative;
+    margin-top: -3.2rem;
+    z-index: 2;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-m);
+    padding: 1.1rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  h2 {
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--sea-900);
+    white-space: nowrap;
+  }
+  .pulse {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--pine-600);
+    box-shadow: 0 0 0 0 hsl(152 32% 30% / 0.5);
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    70% {
+      box-shadow: 0 0 0 9px hsl(152 32% 30% / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 hsl(152 32% 30% / 0);
+    }
+  }
+  dl {
+    margin: 0;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  dl div {
+    padding-inline-start: 1rem;
+    border-inline-start: 1px solid var(--line);
+  }
+  dt {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  dd {
+    margin: 0.1rem 0 0;
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  @media (max-width: 860px) {
+    dl {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

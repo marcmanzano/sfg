@@ -1,0 +1,133 @@
+---
+import { LOCALE_META, type Locale } from '../i18n/locales';
+import { t, fmt } from '../i18n/ui';
+import { formatDate, imageUrl, paths, readingMinutes, type LocalizedArticle } from '../lib/content';
+
+interface Props {
+  locale: Locale;
+  article: LocalizedArticle;
+  variant?: 'default' | 'feature' | 'compact';
+  eager?: boolean;
+}
+const { locale, article, variant = 'default', eager = false } = Astro.props;
+const ui = t(locale);
+const { data, body } = article.entry;
+const href = paths.article(locale, article.slug);
+const mins = readingMinutes(body, article.lang);
+// Fallback content keeps its own language and writing direction.
+const langAttrs = article.isFallback ? { lang: LOCALE_META[article.lang].hreflang, dir: LOCALE_META[article.lang].dir } : {};
+---
+
+<article class={`card ${variant}`}>
+  <a href={href} class="media" tabindex="-1" aria-hidden="true">
+    <img src={imageUrl(data.image)} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" width="1200" height="800" />
+  </a>
+  <div class="body">
+    <span class="chip">{ui.nav[data.category]}</span>
+    <h3><a href={href} {...langAttrs}>{data.title}</a></h3>
+    {variant !== 'compact' && <p class="desc" {...langAttrs}>{data.description}</p>}
+    <p class="meta">
+      <time datetime={data.date.toISOString()}>{formatDate(data.date, locale)}</time>
+      <span class="dot"></span>
+      <span>{fmt(ui.minRead, { n: mins })}</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .media {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    aspect-ratio: 3 / 2;
+    background: var(--sand-200);
+    box-shadow: var(--shadow-s);
+  }
+  .media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease), filter 0.4s;
+  }
+  .card:hover .media img {
+    transform: scale(1.045);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  h3 {
+    font-size: 1.3rem;
+  }
+  h3 a {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 0.4s var(--ease);
+  }
+  .card:hover h3 a {
+    background-size: 100% 1px;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .desc {
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .feature {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+  }
+  .feature .media {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-l);
+  }
+  .feature h3 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+  }
+  .feature .desc {
+    font-size: 1.08rem;
+    -webkit-line-clamp: 4;
+  }
+  @media (max-width: 760px) {
+    .feature {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .compact {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 1rem;
+    align-items: center;
+  }
+  .compact .media {
+    aspect-ratio: 1;
+    border-radius: var(--radius-s);
+  }
+  .compact h3 {
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+  .compact .body {
+    gap: 0.3rem;
+  }
+</style>

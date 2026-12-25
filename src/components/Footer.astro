@@ -1,0 +1,120 @@
+---
+import type { Locale } from '../i18n/locales';
+import { CATEGORIES, t } from '../i18n/ui';
+import { paths } from '../lib/content';
+import { SITE } from '../site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const ui = t(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div class="about">
+      <a href={paths.home(locale)} class="word">Ganxons</a>
+      <p class="claim">{ui.footerClaim}</p>
+      <p class="tag">{ui.tagline}</p>
+    </div>
+    <div>
+      <h2>{ui.explore}</h2>
+      <ul role="list">
+        {
+          CATEGORIES.map((c) => (
+            <li>
+              <a href={paths.category(locale, c)}>{ui.nav[c]}</a>
+            </li>
+          ))
+        }
+        <li><a href={paths.authors(locale)}>{ui.authors}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>{ui.legal}</h2>
+      <ul role="list">
+        <li><a href={paths.page(locale, 'legal-notice')}>{ui.legalNotice}</a></li>
+        <li><a href={paths.page(locale, 'privacy')}>{ui.privacy}</a></li>
+        <li><a href={paths.page(locale, 'ai-disclosure')}>{ui.aiDisclosure}</a></li>
+        <li><a href={paths.rss(locale)}>RSS</a></li>
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap bottom">
+    <span>© {year} {SITE.name} · {SITE.town}</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    background: var(--sea-950);
+    color: hsl(40 30% 88%);
+    padding-top: 3.5rem;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2.5rem;
+  }
+  @media (max-width: 760px) {
+    .cols {
+      grid-template-columns: 1fr 1fr;
+    }
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+  .word {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 1.8rem;
+    color: var(--sand-50);
+    letter-spacing: -0.02em;
+  }
+  .claim {
+    margin-top: 0.8rem;
+    max-width: 36ch;
+    color: hsl(40 25% 80%);
+  }
+  .tag {
+    margin-top: 0.6rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--sea-400);
+  }
+  h2 {
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: hsl(40 20% 65%);
+    margin-bottom: 0.9rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  a:not(.word) {
+    color: hsl(40 30% 88%);
+    font-size: 0.95rem;
+    transition: color 0.2s;
+  }
+  a:hover {
+    color: var(--terra-500);
+  }
+  .bottom {
+    margin-top: 3rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid hsl(206 30% 22%);
+    font-size: 0.82rem;
+    color: hsl(40 15% 60%);
+  }
+</style>

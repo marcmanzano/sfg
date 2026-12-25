@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import { LOCALES, type Locale } from '../../../i18n/locales';
+import { CATEGORIES, t, type Category } from '../../../i18n/ui';
+import { getByCategory } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return LOCALES.flatMap((lang) => CATEGORIES.map((category) => ({ params: { lang, category } })));
+}
+
+const locale = Astro.params.lang as Locale;
+const category = Astro.params.category as Category;
+const ui = t(locale);
+const articles = await getByCategory(locale, category);
+const [lead, ...rest] = articles;
+---
+
+<BaseLayout locale={locale} title={ui.nav[category]} description={ui.catDesc[category]} altPath={`${category}/`} image={`/images/categories/${category}.webp`}>
+  <section class="cat-hero">
+    <img src={`/images/categories/${category}.webp`} alt="" width="1600" height="1067" />
+    <div class="shade"></div>
+    <div class="wrap copy reveal">
+      <h1>{ui.nav[category]}</h1>
+      <p>{ui.catDesc[category]}</p>
+      <span class="count">{articles.length} {ui.articles}</span>
+    </div>
+  </section>
+
+  <div class="wrap section">
+    {lead && <ArticleCard locale={locale} article={lead} variant="feature" eager />}
+    {
+      rest.length > 0 && (
+        <div class="grid grid-3 rest">
+          {rest.map((a) => (
+            <ArticleCard locale={locale} article={a} />
+          ))}
+        </div>
+      )
+    }
+    {articles.length === 0 && <p class="empty">{ui.noArticles}</p>}
+  </div>
+</BaseLayout>
+
+<style>
+  .cat-hero {
+    position: relative;
+    min-height: 300px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background: var(--sea-900);
+  }
+  .cat-hero img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, hsl(206 58% 10% / 0.1), hsl(206 58% 10% / 0.8));
+  }
+  .copy {
+    position: relative;
+    padding-block: 3rem 2.2rem;
+    color: var(--sand-50);
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+  }
+  .copy p {
+    margin-top: 0.6rem;
+    max-width: 58ch;
+    color: hsl(40 35% 92%);
+    font-size: 1.1rem;
+  }
+  .count {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--sand-200);
+  }
+  .rest {
+    margin-top: 3rem;
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding-block: 3rem;
+  }
+</style>

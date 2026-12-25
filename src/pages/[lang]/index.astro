@@ -1,0 +1,271 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import LiveNow from '../../components/LiveNow.astro';
+import { LOCALES, type Locale } from '../../i18n/locales';
+import { CATEGORIES, t } from '../../i18n/ui';
+import { getArticles, paths } from '../../lib/content';
+import { SITE } from '../../site';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const ui = t(locale);
+const all = await getArticles(locale);
+
+const guides = all
+  .filter((a) => a.entry.data.category === 'guides')
+  .sort((a, b) => Number(b.entry.data.featured) - Number(a.entry.data.featured))
+  .slice(0, 6);
+const stories = all.filter((a) => a.entry.data.category !== 'guides');
+const [lead, ...restLatest] = stories;
+const latest = restLatest.slice(0, 3);
+const weekAgo = Date.now() - 7 * 864e5;
+const usedSlugs = new Set([lead?.slug, ...latest.map((a) => a.slug)]);
+const highlights = stories
+  .filter((a) => !usedSlugs.has(a.slug))
+  .sort((a, b) => {
+    // Featured and recent first.
+    const sa = Number(a.entry.data.featured) * 2 + Number(a.entry.data.date.getTime() > weekAgo);
+    const sb = Number(b.entry.data.featured) * 2 + Number(b.entry.data.date.getTime() > weekAgo);
+    return sb - sa || b.entry.data.date.getTime() - a.entry.data.date.getTime();
+  })
+  .slice(0, 8);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: `${SITE.url}/${locale}/`,
+  inLanguage: locale,
+  description: ui.metaDescription,
+};
+---
+
+<BaseLayout locale={locale} jsonLd={jsonLd}>
+  <section class="hero">
+    <img src="/images/hero.webp" alt="" class="hero-img" fetchpriority="high" width="1600" height="900" />
+    <div class="hero-shade"></div>
+    <div class="wrap hero-copy reveal">
+      <p class="kicker">{ui.kicker}</p>
+      <h1>{ui.heroTitle}</h1>
+      <p class="sub">{ui.heroSub}</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <LiveNow locale={locale} />
+  </div>
+
+  {
+    guides.length > 0 && (
+      <section class="section wrap" aria-labelledby="start-here">
+        <div class="section-head">
+          <div>
+            <h2 id="start-here">{ui.startHere}</h2>
+            <p>{ui.startHereSub}</p>
+          </div>
+          <a class="link-arrow" href={paths.category(locale, 'guides')}>
+            {ui.seeAll} <span class="arrow">→</span>
+          </a>
+        </div>
+        <div class="grid grid-3">
+          {guides.map((a, i) => (
+            <ArticleCard locale={locale} article={a} eager={i < 3} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    lead && (
+      <section class="section wrap" aria-labelledby="latest">
+        <div class="section-head">
+          <div>
+            <h2 id="latest">{ui.latest}</h2>
+            <p>{ui.latestSub}</p>
+          </div>
+        </div>
+        <ArticleCard locale={locale} article={lead} variant="feature" />
+        {latest.length > 0 && (
+          <div class="grid grid-3 latest-row">
+            {latest.map((a) => (
+              <ArticleCard locale={locale} article={a} />
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  <section class="section tiles-band" aria-labelledby="explore">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="explore">{ui.explore}</h2>
+      </div>
+      <ul class="tiles" role="list">
+        {
+          CATEGORIES.map((c) => (
+            <li>
+              <a href={paths.category(locale, c)} class="tile">
+                <img src={`/images/categories/${c}.webp`} alt="" loading="lazy" width="600" height="400" />
+                <span class="tile-label">{ui.nav[c]}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    highlights.length > 0 && (
+      <section class="section wrap" aria-labelledby="featured">
+        <div class="section-head">
+          <div>
+            <h2 id="featured">{ui.featured}</h2>
+            <p>{ui.featuredSub}</p>
+          </div>
+        </div>
+        <div class="grid grid-4">
+          {highlights.map((a) => (
+            <ArticleCard locale={locale} article={a} variant="compact" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {all.length === 0 && <p class="wrap empty">{ui.noArticles}</p>}
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: clamp(420px, 68vh, 640px);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    background: var(--sea-900);
+  }
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 60%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-img {
+      animation: drift 24s ease-in-out infinite alternate;
+    }
+    @keyframes drift {
+      to {
+        transform: scale(1.06) translateY(-1%);
+      }
+    }
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, hsl(206 58% 10% / 0) 30%, hsl(206 58% 10% / 0.78) 100%),
+      linear-gradient(90deg, hsl(206 58% 10% / 0.55), transparent 70%);
+  }
+  :global(html[dir='rtl']) .hero-shade {
+    background:
+      linear-gradient(180deg, hsl(206 58% 10% / 0) 30%, hsl(206 58% 10% / 0.78) 100%),
+      linear-gradient(270deg, hsl(206 58% 10% / 0.55), transparent 70%);
+  }
+  .hero-copy {
+    position: relative;
+    padding-bottom: 5.5rem;
+    color: var(--sand-50);
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sand-100);
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--terra-500);
+    margin-bottom: 1.1rem;
+  }
+  h1 {
+    font-size: clamp(2.2rem, 5.6vw, 4.1rem);
+    max-width: 18ch;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    text-shadow: 0 2px 30px hsl(206 58% 10% / 0.35);
+  }
+  .sub {
+    margin-top: 1rem;
+    max-width: 52ch;
+    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+    color: hsl(40 35% 92%);
+  }
+  .latest-row {
+    margin-top: 2.5rem;
+  }
+  .tiles-band {
+    background: var(--sand-100);
+    border-block: 1px solid var(--line);
+  }
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    gap: 1rem;
+  }
+  .tile {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-m);
+    overflow: hidden;
+    box-shadow: var(--shadow-s);
+    isolation: isolate;
+  }
+  .tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    transition: transform 0.8s var(--ease);
+  }
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, transparent 40%, hsl(206 58% 10% / 0.8));
+  }
+  .tile:hover img {
+    transform: scale(1.07);
+  }
+  .tile-label {
+    position: absolute;
+    inset-inline: 0.9rem;
+    bottom: 0.85rem;
+    color: white;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1.2;
+  }
+  .empty {
+    padding-block: 4rem;
+    text-align: center;
+    color: var(--muted);
+  }
+</style>

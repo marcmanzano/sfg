@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Avatar from '../../components/Avatar.astro';
+import { LOCALES, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
+import { PERSONAS } from '../../data/personas';
+import { getArticles, paths } from '../../lib/content';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const ui = t(locale);
+const all = await getArticles(locale);
+const counts = Object.fromEntries(PERSONAS.map((p) => [p.id, all.filter((a) => a.entry.data.author === p.id).length]));
+---
+
+<BaseLayout locale={locale} title={ui.authorsTitle} description={ui.authorsSub} altPath="authors/">
+  <section class="wrap section">
+    <header class="head reveal">
+      <h1>{ui.authorsTitle}</h1>
+      <p>{ui.authorsSub} <a href={paths.page(locale, 'ai-disclosure')}>{ui.aiDisclosure} <span class="arrow">→</span></a></p>
+    </header>
+    <ul class="people" role="list">
+      {
+        PERSONAS.map((p) => (
+          <li id={p.id} class="person">
+            <Avatar persona={p} size={72} />
+            <div>
+              <h2>{p.name}</h2>
+              <p class="role">
+                <span class="tag">{ui.aiPersona}</span> · {p.categories.map((c) => ui.nav[c]).join(' · ')}
+              </p>
+              <p class="bio">{p.bio[locale]}</p>
+              <p class="count">
+                {counts[p.id]} {ui.articles}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .head {
+    max-width: 680px;
+    margin-bottom: 2.5rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.4vw, 3rem);
+  }
+  .head p {
+    margin-top: 0.8rem;
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+  }
+  .head a {
+    color: var(--sea-600);
+    font-weight: 600;
+  }
+  .people {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 1.25rem;
+  }
+  .person {
+    display: flex;
+    gap: 1.2rem;
+    padding: 1.5rem;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-s);
+    scroll-margin-top: 140px;
+  }
+  .person:target {
+    box-shadow: 0 0 0 3px var(--terra-500), var(--shadow-m);
+  }
+  h2 {
+    font-size: 1.4rem;
+  }
+  .role {
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .tag {
+    color: var(--sea-600);
+    font-weight: 600;
+  }
+  .bio {
+    margin-top: 0.7rem;
+    color: var(--ink-soft);
+  }
+  .count {
+    margin-top: 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--terra-600);
+  }
+</style>

@@ -1,0 +1,30 @@
+{
+  "name": "ganxons",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ganxons — Sant Feliu de Guíxols com un ganxó. Web local multilingüe actualitzada cada dia amb IA.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "daily": "node scripts/pipeline/daily.mjs",
+    "translate-missing": "node scripts/pipeline/daily.mjs --only-translate",
+    "seed": "node scripts/pipeline/daily.mjs --seed",
+    "optimize-images": "node scripts/optimize-images.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "fast-xml-parser": "^5.12.2",
+    "gray-matter": "^4.0.3",
+    "sharp": "^0.35.6"
+  }
+}

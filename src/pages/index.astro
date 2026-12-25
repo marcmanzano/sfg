@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import { LOCALES, LOCALE_META } from '../i18n/locales';
+import { UI } from '../i18n/ui';
+import { SITE } from '../site';
+
+// Root: detect the browser language and redirect to the matching locale.
+// Without JS, visitors get a language picker.
+const map = Object.fromEntries(LOCALES.map((l) => [l, l]));
+---
+
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{SITE.name} — Sant Feliu de Guíxols</title>
+    <meta name="description" content={UI.en.metaDescription} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {LOCALES.map((l) => <link rel="alternate" hreflang={LOCALE_META[l].hreflang} href={`${SITE.url}/${l}/`} />)}
+    <link rel="alternate" hreflang="x-default" href={`${SITE.url}/en/`} />
+    <script is:inline define:vars={{ map }}>
+      (function () {
+        var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+        var pick = null;
+        for (var i = 0; i < langs.length && !pick; i++) {
+          var tag = String(langs[i]).toLowerCase();
+          if (tag === 'nl-be') pick = 'nl-be';
+          else if (tag.indexOf('nl') === 0) pick = 'nl';
+          else if (tag.indexOf('zh') === 0) pick = 'zh';
+          else if (map[tag.split('-')[0]]) pick = tag.split('-')[0];
+        }
+        location.replace('/' + (pick || 'en') + '/');
+      })();
+    </script>
+    <style>
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: center;
+        max-width: 520px;
+      }
+      a {
+        display: inline-block;
+        padding: 0.5rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: white;
+      }
+      h1 {
+        font-size: 2.5rem;
+        color: var(--sea-900);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Ganxons</h1>
+      <p>Sant Feliu de Guíxols</p>
+      <ul>
+        {
+          LOCALES.map((l) => (
+            <li>
+              <a href={`/${l}/`} hreflang={LOCALE_META[l].hreflang}>
+                {LOCALE_META[l].name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </main>
+  </body>
+</html>

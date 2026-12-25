@@ -1,0 +1,289 @@
+#!/usr/bin/env node
+// Ganxons daily content pipeline.
+//
+//   node scripts/pipeline/daily.mjs                 # normal daily run
+//   node scripts/pipeline/daily.mjs --seed          # bootstrap evergreen guides
+//   node scripts/pipeline/daily.mjs --only-translate# only fill missing translations
+//   node scripts/pipeline/daily.mjs --count 5       # override articles per run
+//   node scripts/pipeline/daily.mjs --dry-run       # fetch feeds and print, no AI calls
+//
+// Steps: 1) gather news from public feeds, 2) let the AI pick today's topics
+// (news + evergreen), 3) research and write each article in Catalan with
+// Google Search grounding, 4) attach a free-licensed photo, 5) translate every
+// article and static page into all other locales, 6) persist state.
+
+import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { ARTICLES_DIR, CONFIG, EVERGREEN, LOCALES, PAGES_DIR, SOURCE_LOCALE, personaFor } from './config.mjs';
+import { generate, QuotaExhaustedError } from './gemini.mjs';
+import { fetchFeedItems } from './sources.mjs';
+import { findImage } from './images.mjs';
+import { articlePath, listMarkdown, loadState, pagePath, readEntry, saveState, slugify, writeEntry } from './store.mjs';
+import {
+  ARTICLE_SCHEMA,
+  EDITORIAL_SYSTEM,
+  PLAN_SCHEMA,
+  TRANSLATION_SCHEMA,
+  articlePrompt,
+  planPrompt,
+  translationPrompt,
+  translationSystem,
+} from './prompts.mjs';
+
+const args = process.argv.slice(2);
+const flag = (name) => args.includes(`--${name}`);
+const opt = (name) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+
+const SEED = flag('seed');
+const ONLY_TRANSLATE = flag('only-translate');
+const DRY_RUN = flag('dry-run');
+const COUNT = Number(opt('count') ?? (SEED ? CONFIG.seedArticles : CONFIG.articlesPerDay));
+const today = new Intl.DateTimeFormat('ca-ES', { dateStyle: 'full', timeZone: 'Europe/Madrid' }).format(new Date());
+
+const wordCount = (s) => s.split(/\s+/).filter(Boolean).length;
+const sourceHash = (src) =>
+  createHash('sha1')
+    .update(`${src.data.title}\n${src.data.description ?? ''}\n${src.body}`)
+    .digest('hex')
+    .slice(0, 12);
+
+function cleanBody(body) {
+  return body
+    .replace(/^\s*#\s+.+\n+/, '') // drop a leading H1 if the model added one
+    .replace(/\n#{1}\s/g, '\n## ')
+    .trim();
+}
+
+function cleanSources(list, fallback) {
+  const seen = new Set();
+  const out = [];
+  for (const s of [...(list ?? []), ...fallback]) {
+    const url = String(s?.url ?? '').trim();
+    if (!/^https?:\/\//.test(url) || /vertexaisearch|grounding-api-redirect/.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    out.push({ title: String(s.title || new URL(url).hostname).slice(0, 160), url });
+  }
+  return out.slice(0, 8);
+}
+
+async function recentSourceTitles(limit = 150) {
+  const slugs = await listMarkdown(`${ARTICLES_DIR}/${SOURCE_LOCALE}`);
+  const entries = await Promise.all(slugs.map(async (slug) => ({ slug, ...(await readEntry(articlePath(SOURCE_LOCALE, slug))) })));
+  return entries
+    .sort((a, b) => new Date(b.data.date) - new Date(a.data.date))
+    .slice(0, limit)
+    .map((e) => e.data.title);
+}
+
+async function uniqueSlug(base) {
+  let slug = slugify(base) || `article-${Date.now()}`;
+  let n = 2;
+  while (existsSync(articlePath(SOURCE_LOCALE, slug))) slug = `${slugify(base)}-${n++}`;
+  return slug;
+}
+
+async function writeNewArticles(state, report) {
+  console.log(`\n① Gathering sources…`);
+  const candidates = SEED ? [] : (await fetchFeedItems()).filter((c) => c.link && !state.seenLinks.has(c.link));
+  console.log(`  ${candidates.length} unseen candidate items`);
+
+  const evergreen = EVERGREEN.filter((e) => !state.evergreenDone.has(e.topic));
+  const pool = SEED ? [...evergreen.filter((e) => e.category === 'guides'), ...evergreen.filter((e) => e.category !== 'guides')] : evergreen;
+  if (DRY_RUN) {
+    candidates.forEach((c) => console.log(`  - ${c.title} (${c.link})`));
+    console.log(`  ${evergreen.length} evergreen topics remaining`);
+    return;
+  }
+
+  console.log(`\n② Planning ${COUNT} topics…`);
+  const recentTitles = await recentSourceTitles();
+  let topics;
+  if (SEED) {
+    topics = pool.slice(0, COUNT).map((e) => ({ kind: 'evergreen', category: e.category, workingTitle: e.topic, angle: 'Guia pràctica i útil amb context local', links: [], evergreenTopic: e.topic }));
+  } else {
+    const plan = await generate({
+      model: CONFIG.liteModel,
+      system: EDITORIAL_SYSTEM,
+      prompt: planPrompt({ candidates: candidates.slice(0, 40), recentTitles, evergreen: pool.slice(0, 40), count: COUNT, today }),
+      schema: PLAN_SCHEMA,
+      temperature: 0.4,
+    });
+    topics = (plan.json?.topics ?? []).slice(0, COUNT);
+  }
+  topics.forEach((t) => console.log(`  • [${t.kind}/${t.category}] ${t.workingTitle}`));
+
+  for (const topic of topics) {
+    console.log(`\n③ Writing: ${topic.workingTitle}`);
+    const sourceItems = candidates.filter((c) => (topic.links ?? []).includes(c.link));
+    try {
+      const res = await generate({
+        model: CONFIG.writerModel,
+        system: EDITORIAL_SYSTEM,
+        prompt: articlePrompt({ topic, sourceItems, today }),
+        schema: ARTICLE_SCHEMA,
+        search: true,
+        temperature: 0.6,
+      });
+      const a = res.json;
+      const body = cleanBody(String(a.body ?? ''));
+      if (!a.title || wordCount(body) < 150) throw new Error(`article too short (${wordCount(body)} words)`);
+
+      const category = ARTICLE_SCHEMA.properties.category.enum.includes(a.category) ? a.category : topic.category;
+      const slug = await uniqueSlug(a.slug || a.title);
+      console.log(`  ✓ ${wordCount(body)} words → ${slug}`);
+
+      console.log(`④ Finding a photo…`);
+      const img = await findImage({
+        slug,
+        category,
+        usedImages: state.usedImages,
+        queries: [a.imageQuery && `${a.imageQuery} Sant Feliu de Guíxols`, a.imageQuery, 'Sant Feliu de Guíxols'],
+      });
+      console.log(`  ✓ ${img.image}`);
+
+      const sources = cleanSources(
+        a.sources,
+        sourceItems.map((s) => ({ title: `${s.title} — ${s.source}`, url: s.link })),
+      );
+      await writeEntry(
+        articlePath(SOURCE_LOCALE, slug),
+        {
+          title: String(a.title).trim(),
+          description: String(a.description ?? '').trim(),
+          category,
+          date: new Date().toISOString(),
+          author: personaFor(category),
+          image: img.image,
+          imageAlt: String(a.imageAlt ?? '').trim(),
+          imageCredit: img.imageCredit,
+          imageCreditUrl: img.imageCreditUrl,
+          sources,
+          tags: (a.tags ?? []).slice(0, 6),
+          featured: topic.kind === 'evergreen' && category === 'guides',
+          aiGenerated: true,
+        },
+        body,
+      );
+      sourceItems.forEach((s) => state.seenLinks.add(s.link));
+      if (topic.evergreenTopic) state.evergreenDone.add(topic.evergreenTopic);
+      report.written.push(slug);
+    } catch (err) {
+      if (err instanceof QuotaExhaustedError) throw err;
+      console.warn(`  ✗ failed: ${err.message}`);
+      report.errors.push(`write "${topic.workingTitle}": ${err.message}`);
+    }
+  }
+  // Mark all candidates we considered today as seen so they aren't re-planned forever.
+  candidates.forEach((c) => state.seenLinks.add(c.link));
+}
+
+async function translateOne(locale, src) {
+  const res = await generate({
+    model: CONFIG.liteModel,
+    system: translationSystem(locale),
+    prompt: translationPrompt({ title: src.data.title, description: src.data.description ?? '', body: src.body, imageAlt: src.data.imageAlt ?? '' }),
+    schema: TRANSLATION_SCHEMA,
+    temperature: 0.2,
+  });
+  const tr = res.json;
+  if (!tr?.title || !tr?.body) throw new Error('incomplete translation');
+  const ratio = tr.body.length / Math.max(1, src.body.length);
+  if (ratio < 0.35) throw new Error(`translation looks truncated (ratio ${ratio.toFixed(2)})`);
+  return tr;
+}
+
+async function translateMissing(report) {
+  console.log(`\n⑤ Translating missing locales…`);
+  let budget = CONFIG.maxTranslationsPerRun;
+  const targets = LOCALES.filter((l) => l !== SOURCE_LOCALE);
+
+  // Articles, newest first.
+  const slugs = await listMarkdown(`${ARTICLES_DIR}/${SOURCE_LOCALE}`);
+  const sources = await Promise.all(slugs.map(async (slug) => ({ slug, ...(await readEntry(articlePath(SOURCE_LOCALE, slug))) })));
+  sources.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
+
+  // A translation is needed when the file is missing, or when it was produced
+  // by the AI from an older version of the Catalan source (hash mismatch).
+  const needsTranslation = async (path, hash) => {
+    if (!existsSync(path)) return true;
+    const { data } = await readEntry(path);
+    return Boolean(data.sourceHash) && data.sourceHash !== hash;
+  };
+
+  const jobs = [];
+  for (const src of sources) {
+    const hash = sourceHash(src);
+    for (const l of targets) {
+      const path = articlePath(l, src.slug);
+      if (await needsTranslation(path, hash)) jobs.push({ kind: 'article', locale: l, src, hash, path });
+    }
+  }
+
+  // Static pages (legal notice, privacy, AI disclosure).
+  for (const page of await listMarkdown(`${PAGES_DIR}/${SOURCE_LOCALE}`)) {
+    const src = { slug: page, ...(await readEntry(pagePath(SOURCE_LOCALE, page))) };
+    const hash = sourceHash(src);
+    for (const l of targets) {
+      const path = pagePath(l, page);
+      if (await needsTranslation(path, hash)) jobs.push({ kind: 'page', locale: l, src, hash, path });
+    }
+  }
+
+  console.log(`  ${jobs.length} missing translations (budget ${budget})`);
+  for (const job of jobs) {
+    if (budget-- <= 0) {
+      console.log('  … budget reached, the rest will be translated in the next run');
+      break;
+    }
+    try {
+      const tr = await translateOne(job.locale, job.src);
+      const data = { ...job.src.data, title: tr.title.trim(), description: (tr.description ?? '').trim() || undefined, sourceHash: job.hash };
+      if (job.kind === 'article') data.imageAlt = (tr.imageAlt ?? '').trim();
+      await writeEntry(job.path, data, cleanBody(tr.body));
+      report.translated++;
+      console.log(`  ✓ ${job.locale} ← ${job.src.slug}`);
+    } catch (err) {
+      if (err instanceof QuotaExhaustedError) throw err;
+      console.warn(`  ✗ ${job.locale} ← ${job.src.slug}: ${err.message}`);
+      report.errors.push(`translate ${job.locale}/${job.src.slug}: ${err.message}`);
+    }
+  }
+}
+
+async function main() {
+  if (!CONFIG.apiKey && !DRY_RUN) {
+    console.error('GEMINI_API_KEY is not set. Add it as a repository secret (Settings → Secrets and variables → Actions).');
+    process.exit(1);
+  }
+  console.log(`Ganxons pipeline — ${today}${SEED ? ' (seed)' : ''}${ONLY_TRANSLATE ? ' (translate only)' : ''}`);
+  console.log(`Models: writer=${CONFIG.writerModel} lite=${CONFIG.liteModel}`);
+
+  const state = await loadState();
+  const report = { date: new Date().toISOString(), written: [], translated: 0, errors: [] };
+  try {
+    if (!ONLY_TRANSLATE) await writeNewArticles(state, report);
+    if (!DRY_RUN) await translateMissing(report);
+  } catch (err) {
+    if (err instanceof QuotaExhaustedError) {
+      console.warn(`\n⚠ ${err.message}. Saving progress; the next run will continue.`);
+      report.errors.push(err.message);
+    } else {
+      throw err;
+    }
+  } finally {
+    if (!DRY_RUN) {
+      state.runs.push({ date: report.date, written: report.written.length, translated: report.translated, errors: report.errors.length });
+      await saveState(state);
+    }
+  }
+  console.log(`\n⑥ Done: ${report.written.length} new articles, ${report.translated} translations, ${report.errors.length} errors.`);
+  if (report.errors.length) report.errors.forEach((e) => console.log(`  - ${e}`));
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
