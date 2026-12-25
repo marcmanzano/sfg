@@ -37,7 +37,7 @@ const jsonLd = {
   inLanguage: contentLang,
   isAccessibleForFree: true,
   creativeWorkStatus: 'Published',
-  author: { '@type': 'Person', name: persona.name, description: ui.aiPersona },
+  author: { '@type': 'Person', name: persona.name, description: ui.aiPersona, image: new URL(persona.avatar, SITE.url).href },
   publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
   sdPublisher: { '@type': 'Organization', name: SITE.name },
   about: { '@type': 'Thing', description: 'AI-generated content' },

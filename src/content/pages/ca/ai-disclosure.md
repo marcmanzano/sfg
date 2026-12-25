@@ -17,7 +17,7 @@ updated: 2026-12-25
 
 - **Models de llenguatge:** fem servir els models Gemini de Google per investigar, redactar, estructurar i traduir els articles.
 - **Cerca verificada:** els articles es redacten amb l’ajuda de la cerca de Google (*grounding*) per contrastar dades actuals.
-- **Imatges:** només fem servir fotografies reals de Sant Feliu de Guíxols, de Wikimedia Commons, amb llicències lliures i indicant-ne sempre l’autoria i el lloc. No publiquem mai imatges generades amb IA. Quan no trobem una foto adequada per a un article, fem servir una foto real de Sant Feliu de la seva secció.
+- **Imatges d’articles i seccions:** només fem servir fotografies reals de Sant Feliu de Guíxols, de Wikimedia Commons, amb llicències lliures i indicant-ne sempre l’autoria i el lloc. No publiquem mai imatges generades amb IA de llocs ni paisatges. Quan no trobem una foto adequada per a un article, fem servir una foto real de Sant Feliu de la seva secció.
 - **Verificació:** cada article ha de tenir almenys una font pública que hem comprovat que existeix. Si no se’n pot verificar cap, l’article no es publica.
 
 ## 2. Com es crea el contingut
@@ -34,7 +34,7 @@ El responsable del web defineix les normes editorials i corregeix o retira el co
 
 ## 4. Persones editorials
 
-Els perfils d’autor de Ganxons són **persones editorials sintètiques**, creades per organitzar el contingut per temes i mantenir-hi un to coherent. **No són persones reals.** La responsabilitat del contingut és sempre humana: correspon al titular del web.
+Els perfils d’autor de Ganxons són **persones editorials sintètiques**, creades per organitzar el contingut per temes i mantenir-hi un to coherent. **No són persones reals**, i les seves fotografies de perfil són retrats generats amb IA. La responsabilitat del contingut és sempre humana: correspon al titular del web.
 
 ## 5. Limitacions
 

@@ -9,7 +9,7 @@ You are running the scheduled 48-hour audit and continuous-improvement council f
 
 ## Non-Negotiable Guardrails (NEVER violate)
 
-1. **Real Sant Feliu de Guíxols photos ONLY:** Never generate or publish AI images on the site. Every image must be a real, freely licensed photo of Sant Feliu de Guíxols from Wikimedia Commons (`Category:Sant Feliu de Guíxols` / `deepcat:"Sant Feliu de Guíxols"`) with proper attribution.
+1. **Real Sant Feliu de Guíxols photos ONLY (for places & articles):** Never generate or publish AI images of places, beaches, buildings, or articles. Every article/section photo must be a real, freely licensed photo of Sant Feliu de Guíxols from Wikimedia Commons (`Category:Sant Feliu de Guíxols` / `deepcat:"Sant Feliu de Guíxols"`) with proper attribution. *(Exception explicitly approved by the owner: the 4 synthetic editorial persona profile portraits in `public/images/authors/*.webp`, disclosed in `/legal/ai-disclosure/`.)*
 2. **Verified facts & live URLs ONLY:** Never invent places, opening hours, prices, archaeological dates, Wikiloc tracks, or URLs. Keep `scripts/pipeline/daily.mjs` strict source verification intact.
 3. **Distinct visual identity:** Keep the fresh, clean, modern Swiss-editorial aesthetic (`#f7f7f4` off-white canvas, `#121210` ink, `#dc3a1e` tomato red accent, `Inter Tight` + `Inter`, rounded real photos, crisp hairlines). Never make the site look like a copy of `malaga.is`.
 4. **All 11 languages + RTL:** Every UI addition or change MUST be translated across all 11 locales (`ca`, `es`, `en`, `fr`, `de`, `nl-be`, `nl`, `it`, `ar`, `zh`, `ja`) in `src/i18n/ui.ts`, preserving Arabic (`ar`) RTL layout and bidi isolation (`dir="ltr"`, `<bdi>`).

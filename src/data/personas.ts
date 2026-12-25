@@ -9,6 +9,8 @@ export interface Persona {
   id: string;
   name: string;
   initials: string;
+  /** AI-generated editorial persona portrait. */
+  avatar: string;
   /** Avatar background hue (HSL). */
   hue: number;
   categories: Category[];
@@ -20,6 +22,7 @@ export const PERSONAS: Persona[] = [
     id: 'martina',
     name: 'Martina Puig',
     initials: 'MP',
+    avatar: '/images/authors/martina.webp',
     hue: 14,
     categories: ['eat'],
     bio: {
@@ -40,6 +43,7 @@ export const PERSONAS: Persona[] = [
     id: 'jordi',
     name: 'Jordi Sureda',
     initials: 'JS',
+    avatar: '/images/authors/jordi.webp',
     hue: 205,
     categories: ['news', 'events'],
     bio: {
@@ -60,6 +64,7 @@ export const PERSONAS: Persona[] = [
     id: 'laia',
     name: 'Laia Bofill',
     initials: 'LB',
+    avatar: '/images/authors/laia.webp',
     hue: 152,
     categories: ['guides', 'history', 'stay'],
     bio: {
@@ -80,6 +85,7 @@ export const PERSONAS: Persona[] = [
     id: 'nil',
     name: 'Nil Carreras',
     initials: 'NC',
+    avatar: '/images/authors/nil.webp',
     hue: 190,
     categories: ['sea', 'routes', 'live'],
     bio: {
