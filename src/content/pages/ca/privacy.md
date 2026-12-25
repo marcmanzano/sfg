@@ -1,12 +1,12 @@
 ---
 title: Política de privacitat
-description: Quines dades es tracten quan visites ganxons.com i quins drets tens.
+description: Quines dades es tracten quan visites ganxons.com, com funcionen les galetes analítiques i quins drets tens.
 updated: 2026-12-25
 ---
 
 ## Resum
 
-Ganxons no té registre d’usuaris, formularis, publicitat ni eines d’analítica, i no instal·la galetes pròpies. Aquí t’expliquem quins serveis de tercers intervenen quan visites el web.
+Ganxons no té registre d’usuaris, formularis ni publicitat. Només fem servir galetes analítiques opcionals (**Google Analytics 4**) si ens dones el teu consentiment explícit a l’avís de galetes. Aquí t’expliquem quins serveis intervenen quan visites el web.
 
 ## Responsable del tractament
 
@@ -17,12 +17,20 @@ Marc Manzano — hola@ganxons.com
 - **Allotjament (GitHub Pages):** el servidor que allotja el web pot registrar la teva adreça IP i dades tècniques del navegador per motius de seguretat i funcionament. GitHub actua com a encarregat del tractament.
 - **Tipografies (Google Fonts):** el web carrega tipografies des dels servidors de Google, que reben la teva adreça IP.
 - **Dades del temps (Open-Meteo):** el mòdul «Guíxols ara» consulta des del teu navegador l’API pública d’Open-Meteo per mostrar la temperatura de l’aire i del mar, el vent i l’hora de la posta de sol. Open-Meteo rep la teva adreça IP.
+- **Analítica opcional (Google Analytics 4):** només si prems **Accepta** a l’avís de galetes, carreguem Google Analytics 4 (`G-CBTCTZK3TL`) de Google Ireland Limited / Google LLC per obtenir estadístiques agregades de lectura (pàgines visitades, idioma i dispositiu). No activem galetes publicitàries ni personalització d’anuncis. Si prems **Rebutja** o no respons, no es carrega cap script de Google Analytics ni s’instal·la cap galeta analítica.
 
-No fem perfils ni cedim dades a tercers amb finalitats comercials.
+## Galetes i com revocar el consentiment
+
+- Guardem la teva decisió («acceptat» o «rebutjat») a l’emmagatzematge local del navegador (`localStorage`) per no tornar-te a mostrar l’avís a cada pàgina.
+- Si acceptes l’analítica, Google Analytics pot instal·lar galetes com `_ga` i `_ga_*` per distingir visites.
+- Pots canviar o revocar la teva decisió en qualsevol moment prement **Galetes** al peu de pàgina: si ho rebutges, aturem la mesura i esborrem les galetes `_ga*`.
+
+No fem perfils comercials ni venem dades a tercers.
 
 ## Base jurídica
 
-L’interès legítim a oferir un web funcional, segur i ràpid (article 6.1.f del RGPD).
+- **Consentiment explícit** (article 6.1.a del RGPD i article 22.2 de la LSSI) per a les galetes analítiques de Google Analytics 4.
+- **Interès legítim** (article 6.1.f del RGPD) per oferir un web funcional, segur i ràpid.
 
 ## Correu electrònic
 
@@ -30,7 +38,7 @@ Si ens escrius, farem servir la teva adreça i el contingut del missatge només 
 
 ## Els teus drets
 
-Pots exercir els drets d’accés, rectificació, supressió, oposició, limitació i portabilitat escrivint a **hola@ganxons.com**. També pots presentar una reclamació davant l’Agència Espanyola de Protecció de Dades (aepd.es).
+Pots exercir els drets d’accés, rectificació, supressió, oposició, limitació i portabilitat —i retirar el consentiment en qualsevol moment— escrivint a **hola@ganxons.com**. També pots presentar una reclamació davant l’Agència Espanyola de Protecció de Dades (aepd.es).
 
 ## Canvis
 
