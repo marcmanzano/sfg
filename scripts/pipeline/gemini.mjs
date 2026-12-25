@@ -42,13 +42,15 @@ export function parseJson(text) {
  * @param {string} o.prompt   User prompt
  * @param {object} [o.schema] JSON schema for the response (enables JSON mode)
  * @param {boolean} [o.search] Enable Google Search grounding
+ * @param {string} [o.thinkingLevel] Reasoning effort ('minimal'|'low'|'medium'|'high')
  * @param {number} [o.temperature]
  * @returns {Promise<{ text: string, json?: any, groundingSources: {title:string, url:string}[] }>}
  */
-export async function generate({ model, system, prompt, schema, search = false, temperature = 0.7 }) {
+export async function generate({ model, system, prompt, schema, search = false, thinkingLevel, temperature = 0.7 }) {
   if (!CONFIG.apiKey) throw new Error('GEMINI_API_KEY is not set');
   let useSchema = !!schema;
   let useSearch = search && CONFIG.useSearch;
+  let thinking = thinkingLevel;
 
   for (let attempt = 1; attempt <= 6; attempt++) {
     await throttle(model);
@@ -58,6 +60,7 @@ export async function generate({ model, system, prompt, schema, search = false, 
       tools: useSearch ? [{ google_search: {} }] : undefined,
       generationConfig: {
         temperature,
+        ...(thinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
         ...(useSchema ? { responseMimeType: 'application/json', responseJsonSchema: schema } : {}),
       },
     };
@@ -70,7 +73,12 @@ export async function generate({ model, system, prompt, schema, search = false, 
         signal: AbortSignal.timeout(180_000),
       });
     } catch (err) {
-      console.warn(`  ⚠ network error (${err.message}), retrying…`);
+      if (thinking && thinking !== 'minimal' && /timeout|abort/i.test(err.message)) {
+        console.warn(`  ⚠ timeout with thinking=${thinking}, lowering to minimal and retrying…`);
+        thinking = 'minimal';
+      } else {
+        console.warn(`  ⚠ network error (${err.message}), retrying…`);
+      }
       await sleep(5000 * attempt);
       continue;
     }
@@ -130,12 +138,14 @@ export async function generate({ model, system, prompt, schema, search = false, 
       await sleep((retry + 2) * 1000);
       continue;
     }
-    if (res.status === 400 && (useSchema || useSearch)) {
-      // Some model/tool combinations reject schema+search together. Degrade
-      // gracefully: drop search first, then the schema (JSON via prompt).
+    if (res.status === 400 && (thinking || useSchema || useSearch)) {
+      // Some model/tool combinations reject thinkingConfig or schema+search.
+      // Degrade gracefully: drop thinkingConfig if mentioned, then search, then schema.
       console.warn(`  ⚠ 400 from API (${errMsg.slice(0, 160)}), degrading request…`);
-      if (useSearch && useSchema) useSearch = false;
-      else useSchema = false;
+      if (thinking && /thinking/i.test(errMsg)) thinking = undefined;
+      else if (useSearch && useSchema) useSearch = false;
+      else if (useSchema) useSchema = false;
+      else thinking = undefined;
       continue;
     }
     if (res.status >= 500) {

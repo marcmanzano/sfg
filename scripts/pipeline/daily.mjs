@@ -169,6 +169,7 @@ async function writeNewArticles(state, report) {
       system: EDITORIAL_SYSTEM,
       prompt: planPrompt({ candidates: candidates.slice(0, 40), recentTitles, evergreen: pool.slice(0, 40), count: COUNT, today }),
       schema: PLAN_SCHEMA,
+      thinkingLevel: 'minimal',
       temperature: 0.4,
     });
     topics = (plan.json?.topics ?? []).slice(0, COUNT);
@@ -186,6 +187,7 @@ async function writeNewArticles(state, report) {
         prompt: articlePrompt({ topic, sourceItems, referenceDocs, useSearch: CONFIG.useSearch, today }),
         schema: ARTICLE_SCHEMA,
         search: CONFIG.useSearch,
+        thinkingLevel: 'low',
         temperature: 0.6,
       });
       const a = res.json;
@@ -252,6 +254,7 @@ async function translateOne(locale, src) {
     system: translationSystem(locale),
     prompt: translationPrompt({ title: src.data.title, description: src.data.description ?? '', body: src.body, imageAlt: src.data.imageAlt ?? '' }),
     schema: TRANSLATION_SCHEMA,
+    thinkingLevel: 'minimal',
     temperature: 0.2,
   });
   const tr = res.json;
