@@ -1,4 +1,6 @@
-// Fetches candidate news items from public RSS feeds.
+// Fetches candidate news items from public RSS feeds and real public
+// reference context (official municipal pages + Catalan Wikipedia) so
+// every article stays grounded in verified facts even on Gemini Free Tier.
 import { XMLParser } from 'fast-xml-parser';
 import { CONFIG, FEEDS } from './config.mjs';
 
@@ -6,6 +8,8 @@ const parser = new XMLParser({ ignoreAttributes: false, cdataPropName: false });
 
 const stripHtml = (s = '') =>
   String(s)
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
@@ -40,4 +44,109 @@ export async function fetchFeedItems() {
     }
   }
   return items;
+}
+
+/** Extract clean readable text from an official article webpage. */
+async function fetchPageExcerpt(url) {
+  try {
+    const res = await fetch(url, { headers: { 'user-agent': CONFIG.userAgent }, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return '';
+    const html = await res.text();
+    const main = html.match(/<(?:main|article)[^>]*>([\s\S]*?)<\/(?:main|article)>/i)?.[1] ?? html;
+    return stripHtml(main).slice(0, 3200);
+  } catch {
+    return '';
+  }
+}
+
+/** Query Catalan Wikipedia for real encyclopedic background on a local topic. */
+async function fetchWikipediaDocs(query) {
+  const docs = [];
+  try {
+    const searchParams = new URLSearchParams({
+      action: 'query',
+      list: 'search',
+      srsearch: `${query} "Sant Feliu de Guíxols"`,
+      srlimit: '3',
+      format: 'json',
+    });
+    let res = await fetch(`https://ca.wikipedia.org/w/api.php?${searchParams}`, {
+      headers: { 'user-agent': CONFIG.userAgent },
+      signal: AbortSignal.timeout(15000),
+    });
+    let hits = res.ok ? (await res.json())?.query?.search ?? [] : [];
+    if (!hits.length) {
+      // Fall back to the main town entry so every guide has verified municipal context.
+      hits = [{ title: 'Sant Feliu de Guíxols' }];
+    }
+    const titles = hits.slice(0, 2).map((h) => h.title);
+    const infoParams = new URLSearchParams({
+      action: 'query',
+      prop: 'extracts|info',
+      exintro: '1',
+      explaintext: '1',
+      exchars: '2000',
+      inprop: 'url',
+      titles: titles.join('|'),
+      format: 'json',
+    });
+    res = await fetch(`https://ca.wikipedia.org/w/api.php?${infoParams}`, {
+      headers: { 'user-agent': CONFIG.userAgent },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (res.ok) {
+      const pages = Object.values((await res.json())?.query?.pages ?? {});
+      for (const p of pages) {
+        if (!p.fullurl || !p.extract) continue;
+        docs.push({
+          title: `${p.title} — Viquipèdia`,
+          url: p.fullurl,
+          excerpt: String(p.extract).trim().slice(0, 2000),
+        });
+      }
+    }
+  } catch (err) {
+    console.warn(`  ⚠ wikipedia lookup failed: ${err.message}`);
+  }
+  return docs;
+}
+
+const OFFICIAL_BY_CATEGORY = {
+  eat: { title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' },
+  stay: { title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' },
+  sea: { title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' },
+  guides: { title: 'Turisme de Sant Feliu de Guíxols — Visit Guíxols', url: 'https://visitguixols.com/ca' },
+  events: { title: 'Agenda oficial — Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/iniciweb/agenda' },
+  live: { title: 'Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/' },
+  news: { title: 'Notícies oficials — Ajuntament de Sant Feliu de Guíxols', url: 'https://www.guixols.cat/noticies' },
+};
+
+/**
+ * Gather verified public reference texts + URLs for a topic before Gemini writes.
+ * @returns {Promise<{ title: string, url: string, excerpt: string }[]>}
+ */
+export async function gatherReferenceDocs({ topic, sourceItems = [] }) {
+  const docs = [];
+  for (const s of sourceItems.slice(0, 3)) {
+    const excerpt = (await fetchPageExcerpt(s.link)) || s.summary;
+    docs.push({ title: `${s.title} — ${s.source}`, url: s.link, excerpt });
+  }
+  if (docs.length === 0) {
+    // Strip punctuation/filler to build a crisp Wikipedia search query.
+    const raw = String(topic.evergreenTopic || topic.workingTitle || '');
+    const clean = raw
+      .replace(/Sant Feliu de Guíxols|Sant Feliu/gi, '')
+      .replace(/[:(),’'“”?!—–-]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length > 3)
+      .slice(0, 5)
+      .join(' ');
+    const wiki = await fetchWikipediaDocs(clean || 'Sant Feliu de Guíxols');
+    docs.push(...wiki);
+    const official = OFFICIAL_BY_CATEGORY[topic.category];
+    if (official) {
+      docs.push({ ...official, excerpt: '' });
+    }
+  }
+  return docs;
 }

@@ -74,8 +74,18 @@ export const ARTICLE_SCHEMA = {
   required: ['title', 'description', 'slug', 'category', 'tags', 'body', 'imageQuery', 'imageAlt', 'sources'],
 };
 
-export function articlePrompt({ topic, sourceItems, today }) {
+export function articlePrompt({ topic, sourceItems, referenceDocs = [], useSearch = false, today }) {
   const length = topic.kind === 'news' ? '350-650 paraules' : '700-1100 paraules';
+  const refBlock = referenceDocs.length
+    ? `Fonts verificades disponibles (fes servir aquestes dades i cita aquests enllaços reals a "sources"):\n${referenceDocs
+        .map((d) => `- ${d.title} (${d.url})${d.excerpt ? `\n  Extracte: ${d.excerpt}` : ''}`)
+        .join('\n')}\n`
+    : sourceItems.length
+      ? `Fonts de partida:\n${sourceItems.map((s) => `- ${s.title} (${s.source}, ${s.date.slice(0, 10)}): ${s.summary} — ${s.link}`).join('\n')}\n`
+      : '';
+  const researchNote = useSearch
+    ? 'Investiga amb la cerca de Google per verificar i ampliar la informació (dades actuals de Sant Feliu de Guíxols). Inclou a "sources" els enllaços reals i públics que has fet servir (webs oficials, mitjans, entitats), no enllaços de redirecció.'
+    : 'Basa’t en les fonts verificades anteriors i en fets geogràfics, culturals i pràctics ben establerts de Sant Feliu de Guíxols. NO t’inventis mai URLs noves (posa a "sources" només les URLs reals proporcionades a dalt) ni preus, horaris o noms de negocis concrets que no puguis verificar: recomana consultar sempre la web oficial o confirmar-ho in situ.';
   return `Avui és ${today}. Escriu un article per a Ganxons.
 
 Categoria: ${topic.category}
@@ -83,8 +93,8 @@ Tema: ${topic.evergreenTopic || topic.workingTitle}
 Enfocament: ${topic.angle}
 Extensió: ${length}
 
-${sourceItems.length ? `Fonts de partida:\n${sourceItems.map((s) => `- ${s.title} (${s.source}, ${s.date.slice(0, 10)}): ${s.summary} — ${s.link}`).join('\n')}\n` : ''}
-Investiga amb la cerca de Google per verificar i ampliar la informació (dades actuals de Sant Feliu de Guíxols). Inclou a "sources" els enllaços reals i públics que has fet servir (webs oficials, mitjans, entitats), no enllaços de redirecció.
+${refBlock}
+${researchNote}
 ${topic.kind === 'news' ? 'Estructura: què ha passat, per què importa a Sant Feliu, dates/detalls pràctics i, si escau, com afecta veïns i visitants.' : 'Estructura: útil i escanejable, amb subtítols, consells pràctics i context local que no trobaries en una guia genèrica.'}
 Respon només amb el JSON demanat.`;
 }

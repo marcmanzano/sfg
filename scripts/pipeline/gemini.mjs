@@ -105,24 +105,41 @@ export async function generate({ model, system, prompt, schema, search = false, 
     }
 
     const errText = await res.text();
+    const errMsg = (() => {
+      try {
+        return JSON.parse(errText)?.error?.message || errText.slice(0, 180);
+      } catch {
+        return errText.slice(0, 180);
+      }
+    })().replace(/\s+/g, ' ');
+
     if (res.status === 429) {
-      // Daily quota exhausted vs. per-minute limit.
-      if (/per.?day|PerDay|daily/i.test(errText)) throw new QuotaExhaustedError(`Daily quota exhausted for ${model}`);
+      // On Free Tier, sending google_search triggers a generic 429 with no retryDelay.
+      if (useSearch && (!/"retryDelay"/.test(errText) || /search|grounding/i.test(errText))) {
+        console.warn(`  ⚠ 429 with google_search (${errMsg.slice(0, 120)}), retrying without Search grounding…`);
+        useSearch = false;
+        CONFIG.useSearch = false;
+        continue;
+      }
+      // Daily quota exhausted or zero quota limit.
+      if (/per.?day|PerDay|daily|"quotaValue":\s*"0"|limit:\s*0/i.test(errText)) {
+        throw new QuotaExhaustedError(`Daily quota exhausted for ${model}: ${errMsg.slice(0, 140)}`);
+      }
       const retry = Number(errText.match(/"retryDelay":\s*"(\d+)s"/)?.[1] ?? 20);
-      console.warn(`  ⏳ rate limited on ${model}, waiting ${retry}s…`);
+      console.warn(`  ⏳ rate limited on ${model}, waiting ${retry}s… (${errMsg.slice(0, 120)})`);
       await sleep((retry + 2) * 1000);
       continue;
     }
     if (res.status === 400 && (useSchema || useSearch)) {
       // Some model/tool combinations reject schema+search together. Degrade
       // gracefully: drop search first, then the schema (JSON via prompt).
-      console.warn(`  ⚠ 400 from API (${errText.slice(0, 160).replace(/\s+/g, ' ')}), degrading request…`);
+      console.warn(`  ⚠ 400 from API (${errMsg.slice(0, 160)}), degrading request…`);
       if (useSearch && useSchema) useSearch = false;
       else useSchema = false;
       continue;
     }
     if (res.status >= 500) {
-      console.warn(`  ⚠ ${res.status} from API, retrying…`);
+      console.warn(`  ⚠ ${res.status} from API (${errMsg.slice(0, 120)}), retrying…`);
       await sleep(8000 * attempt);
       continue;
     }

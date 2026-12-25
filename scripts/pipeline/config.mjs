@@ -18,16 +18,17 @@ const int = (v, d) => (v && !Number.isNaN(Number(v)) ? Number(v) : d);
 
 export const CONFIG = {
   apiKey: env.GEMINI_API_KEY || '',
-  // Free-tier friendly defaults (Google AI Studio). Writing uses the stronger
-  // Flash model with Google Search grounding; planning and translation use
-  // Flash-Lite, which has a higher free rate limit.
-  writerModel: env.GEMINI_MODEL || 'gemini-3.8-flash',
+  // Free-tier friendly defaults (Google AI Studio). Writing uses Gemini Helium;
+  // planning and translation use Flash-Lite, which has a higher free daily limit.
+  writerModel: env.GEMINI_MODEL || 'gemini-helium',
   liteModel: env.GEMINI_LITE_MODEL || 'gemini-3.5-flash-lite',
   // Minimum milliseconds between calls to each model (free tier is ~5 RPM
   // for Flash and ~15 RPM for Flash-Lite).
   writerIntervalMs: int(env.GEMINI_WRITER_INTERVAL_MS, 13000),
   liteIntervalMs: int(env.GEMINI_LITE_INTERVAL_MS, 4500),
-  useSearch: env.GEMINI_USE_SEARCH !== 'false',
+  // Grounding with Google Search is only available on Gemini's Paid Tier
+  // (sending it on Free Tier returns HTTP 429). Opt-in via GEMINI_USE_SEARCH=true.
+  useSearch: env.GEMINI_USE_SEARCH === 'true',
   articlesPerDay: int(env.ARTICLES_PER_DAY, 3),
   seedArticles: int(env.SEED_ARTICLES, 8),
   // Cap translations per run so a backlog never exhausts the daily quota.

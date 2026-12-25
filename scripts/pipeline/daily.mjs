@@ -16,7 +16,7 @@ import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { ARTICLES_DIR, CONFIG, EVERGREEN, LOCALES, PAGES_DIR, SOURCE_LOCALE, personaFor } from './config.mjs';
 import { generate, QuotaExhaustedError } from './gemini.mjs';
-import { fetchFeedItems } from './sources.mjs';
+import { fetchFeedItems, gatherReferenceDocs } from './sources.mjs';
 import { findImage } from './images.mjs';
 import { articlePath, listMarkdown, loadState, pagePath, readEntry, saveState, slugify, writeEntry } from './store.mjs';
 import {
@@ -135,7 +135,23 @@ async function writeNewArticles(state, report) {
   console.log(`  ${candidates.length} unseen candidate items`);
 
   const evergreen = EVERGREEN.filter((e) => !state.evergreenDone.has(e.topic));
-  const pool = SEED ? [...evergreen.filter((e) => e.category === 'guides'), ...evergreen.filter((e) => e.category !== 'guides')] : evergreen;
+  // For seed, cover every section first (1 per category), then add more guides.
+  const pool = SEED
+    ? (() => {
+        const picked = [];
+        const rest = [];
+        const seenCat = new Set();
+        for (const e of evergreen) {
+          if (!seenCat.has(e.category)) {
+            seenCat.add(e.category);
+            picked.push(e);
+          } else {
+            rest.push(e);
+          }
+        }
+        return [...picked, ...rest];
+      })()
+    : evergreen;
   if (DRY_RUN) {
     candidates.forEach((c) => console.log(`  - ${c.title} (${c.link})`));
     console.log(`  ${evergreen.length} evergreen topics remaining`);
@@ -163,12 +179,13 @@ async function writeNewArticles(state, report) {
     console.log(`\n③ Writing: ${topic.workingTitle}`);
     const sourceItems = candidates.filter((c) => (topic.links ?? []).includes(c.link));
     try {
+      const referenceDocs = await gatherReferenceDocs({ topic, sourceItems });
       const res = await generate({
         model: CONFIG.writerModel,
         system: EDITORIAL_SYSTEM,
-        prompt: articlePrompt({ topic, sourceItems, today }),
+        prompt: articlePrompt({ topic, sourceItems, referenceDocs, useSearch: CONFIG.useSearch, today }),
         schema: ARTICLE_SCHEMA,
-        search: true,
+        search: CONFIG.useSearch,
         temperature: 0.6,
       });
       const a = res.json;
@@ -180,7 +197,7 @@ async function writeNewArticles(state, report) {
       console.log(`  Verifying sources…`);
       const sources = await verifiedSources(
         a.sources,
-        sourceItems.map((s) => ({ title: `${s.title} — ${s.source}`, url: s.link })),
+        referenceDocs.map((d) => ({ title: d.title, url: d.url })),
         res.groundingSources,
       );
       if (sources.length === 0) throw new Error('no verifiable sources — article discarded');

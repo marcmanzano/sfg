@@ -11,7 +11,7 @@ GitHub Actions (cada día a las 05:17 UTC)
   ├─ scripts/pipeline/daily.mjs
   │    1. Lee los RSS oficiales (Ajuntament: noticias + agenda)
   │    2. Planifica los temas del día        (Gemini Flash-Lite)
-  │    3. Escribe 3 artículos en catalán     (Gemini Flash + Google Search grounding)
+  │    3. Escribe 3 artículos en catalán     (Gemini Helium + fuentes públicas verificadas)
   │    4. Comprueba en vivo las fuentes      (descarta enlaces rotos o sin fuentes)
   │    5. Busca una foto real del municipio  (Wikimedia Commons, categoría Sant Feliu → WebP)
   │    6. Traduce a los otros 10 idiomas     (Gemini Flash-Lite)
@@ -49,10 +49,10 @@ También puedes usar `node --env-file=.env scripts/pipeline/daily.mjs` con un `.
 
 1. **Clave de Gemini (gratis).** Créala en https://aistudio.google.com/apikey y añádela en GitHub → *Settings → Secrets and variables → Actions → New repository secret* con el nombre `GEMINI_API_KEY`.
 2. **Variables opcionales** (en la pestaña *Variables* de la misma pantalla):
-   - `GEMINI_MODEL`: por defecto `gemini-3.8-flash`.
+   - `GEMINI_MODEL`: por defecto `gemini-helium`.
    - `GEMINI_LITE_MODEL`: por defecto `gemini-3.5-flash-lite`.
    - `ARTICLES_PER_DAY`: por defecto `3`.
-   - `GEMINI_USE_SEARCH`: `false` para desactivar el grounding.
+   - `GEMINI_USE_SEARCH`: por defecto `false` (el plan gratuito no incluye Google Search grounding; ponlo a `true` si activas facturación).
 3. **GitHub Pages.** *Settings → Pages → Source: GitHub Actions*. En *Custom domain* pon `ganxons.com` y activa *Enforce HTTPS*.
 4. **DNS de ganxons.com** (en tu registrador):
    | Tipo | Nombre | Valor |
