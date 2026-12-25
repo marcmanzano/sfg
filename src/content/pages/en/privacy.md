@@ -1,37 +1,47 @@
 ---
 title: Privacy Policy
-description: What data is processed when you visit ganxons.com and what rights you have.
+description: >-
+  What data is processed when you visit ganxons.com, how analytical cookies work
+  and what rights you have.
 updated: 2026-12-25T00:00:00.000Z
-sourceHash: ba8fc3384145
+sourceHash: 94e74ebadb5f
 ---
 
 ## Summary
 
-Ganxons does not have user registration, forms, advertising or analytics tools, and does not install any of its own cookies. Here we explain which third-party services are involved when you visit the website.
+Ganxons has no user registration, forms or advertising. We only use optional analytical cookies (**Google Analytics 4**) if you give your explicit consent in the cookie banner. Here we explain which services are involved when you visit the website.
 
-## Data controller
+## Data Controller
 
 Marc Manzano — hola@ganxons.com
 
-## Data processed
+## Data Processed
 
-- **Hosting (GitHub Pages):** the server hosting the website may log your IP address and technical browser data for security and operational reasons. GitHub acts as the data processor.
-- **Fonts (Google Fonts):** the website loads fonts from Google's servers, which receive your IP address.
-- **Weather data (Open-Meteo):** the "Guíxols ara" module queries the public Open-Meteo API directly from your browser to display air and sea temperatures, wind and sunset time. Open-Meteo receives your IP address.
+- **Hosting (GitHub Pages):** the server hosting the website may record your IP address and technical browser data for security and operational reasons. GitHub acts as the data processor.
+- **Fonts (Google Fonts):** the website loads typefaces from Google servers, which receive your IP address.
+- **Weather Data (Open-Meteo):** the "Guíxols ara" module queries the public Open-Meteo API from your browser to display air and sea temperature, wind and sunset time. Open-Meteo receives your IP address.
+- **Optional Analytics (Google Analytics 4):** only if you click **Accept** on the cookie banner, we load Google Analytics 4 (`G-CBTCTZK3TL`) from Google Ireland Limited / Google LLC to obtain aggregated readership statistics (pages visited, language and device). We do not activate advertising cookies or ad personalisation. If you click **Reject** or do not respond, no Google Analytics script is loaded and no analytical cookies are installed.
 
-We do not create profiles or pass data on to third parties for commercial purposes.
+## Cookies and How to Revoke Consent
 
-## Legal basis
+- We save your decision ("accepted" or "rejected") in your browser's local storage (`localStorage`) so we do not have to show you the banner on every page.
+- If you accept analytics, Google Analytics may install cookies such as `_ga` and `_ga_*` to distinguish visits.
+- You can change or revoke your decision at any time by clicking **Cookies** in the footer: if you reject it, we stop measurement and delete the `_ga*` cookies.
 
-Legitimate interest in offering a functional, secure and fast website (Article 6.1.f of the GDPR).
+We do not create commercial profiles or sell data to third parties.
+
+## Legal Basis
+
+- **Explicit consent** (Article 6.1.a of the GDPR and Article 22.2 of the LSSI) for Google Analytics 4 analytical cookies.
+- **Legitimate interest** (Article 6.1.f of the GDPR) to provide a functional, secure and fast website.
 
 ## Email
 
 If you write to us, we will use your address and the content of your message solely to reply to you, and we will delete them when they are no longer necessary.
 
-## Your rights
+## Your Rights
 
-You can exercise your rights of access, rectification, erasure, objection, restriction and portability by writing to **hola@ganxons.com**. You can also lodge a complaint with the Spanish Data Protection Agency (aepd.es).
+You can exercise your rights of access, rectification, erasure, objection, restriction and portability—and withdraw your consent at any time—by writing to **hola@ganxons.com**. You can also lodge a complaint with the Spanish Data Protection Agency (aepd.es).
 
 ## Changes
 

@@ -1,13 +1,15 @@
 ---
 title: Política de privacidad
-description: Qué datos se tratan cuando visitas ganxons.com y qué derechos tienes.
+description: >-
+  Qué datos se tratan cuando visitas ganxons.com, cómo funcionan las cookies
+  analíticas y qué derechos tienes.
 updated: 2026-12-25T00:00:00.000Z
-sourceHash: ba8fc3384145
+sourceHash: 94e74ebadb5f
 ---
 
 ## Resumen
 
-Ganxons no tiene registro de usuarios, formularios, publicidad ni herramientas de analítica, y no instala cookies propias. Aquí te explicamos qué servicios de terceros intervienen cuando visitas la web.
+Ganxons no tiene registro de usuarios, formularios ni publicidad. Solo utilizamos cookies analíticas opcionales (**Google Analytics 4**) si nos das tu consentimiento explícito en el aviso de cookies. Aquí te explicamos qué servicios intervienen cuando visitas la web.
 
 ## Responsable del tratamiento
 
@@ -18,12 +20,20 @@ Marc Manzano — hola@ganxons.com
 - **Alojamiento (GitHub Pages):** el servidor que aloja la web puede registrar tu dirección IP y datos técnicos del navegador por motivos de seguridad y funcionamiento. GitHub actúa como encargado del tratamiento.
 - **Tipografías (Google Fonts):** la web carga tipografías desde los servidores de Google, que reciben tu dirección IP.
 - **Datos del tiempo (Open-Meteo):** el módulo «Guíxols ara» consulta desde tu navegador la API pública de Open-Meteo para mostrar la temperatura del aire y del mar, el viento y la hora de la puesta de sol. Open-Meteo recibe tu dirección IP.
+- **Analítica opcional (Google Analytics 4):** solo si pulsas **Acepta** en el aviso de cookies, cargamos Google Analytics 4 (`G-CBTCTZK3TL`) de Google Ireland Limited / Google LLC para obtener estadísticas agregadas de lectura (páginas visitadas, idioma y dispositivo). No activamos cookies publicitarias ni personalización de anuncios. Si pulsas **Rechaza** o no respondes, no se carga ningún script de Google Analytics ni se instala ninguna cookie analítica.
 
-No elaboramos perfiles ni cederemos datos a terceros con fines comerciales.
+## Cookies y cómo revocar el consentimiento
+
+- Guardamos tu decisión («aceptado» o «rechazado») en el almacenamiento local del navegador (`localStorage`) para no volverte a mostrar el aviso en cada página.
+- Si aceptas la analítica, Google Analytics puede instalar cookies como `_ga` y `_ga_*` para distinguir visitas.
+- Puedes cambiar o revocar tu decisión en cualquier momento pulsando **Galetes** en el pie de página: si lo rechazas, detenemos la medición y borramos las cookies `_ga*`.
+
+No elaboramos perfiles comerciales ni vendemos datos a terceros.
 
 ## Base jurídica
 
-El interés legítimo en ofrecer una web funcional, segura y rápida (artículo 6.1.f del RGPD).
+- **Consentimiento explícito** (artículo 6.1.a del RGPD y artículo 22.2 de la LSSI) para las cookies analíticas de Google Analytics 4.
+- **Interés legítimo** (artículo 6.1.f del RGPD) para ofrecer una web funcional, segura y rápida.
 
 ## Correo electrónico
 
@@ -31,7 +41,7 @@ Si nos escribes, utilizaremos tu dirección y el contenido del mensaje únicamen
 
 ## Tus derechos
 
-Pots ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a **hola@ganxons.com**. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (aepd.es).
+Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad —y retirar el consentimiento en cualquier momento— escribiendo a **hola@ganxons.com**. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (aepd.es).
 
 ## Cambios
 
