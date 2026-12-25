@@ -1,10 +1,10 @@
 ---
 title: Transparencia sobre el uso de la IA
 description: >-
-  Cómo empleamos la inteligencia artificial para crear el contenido de Ganxons,
+  Cómo utilizamos la inteligencia artificial para crear el contenido de Ganxons,
   de acuerdo con el artículo 50 del Reglamento europeo de IA.
 updated: 2026-12-25T00:00:00.000Z
-sourceHash: d576ecf648d2
+sourceHash: 17f7aa134723
 ---
 
 > «Este proyecto utiliza la inteligencia artificial como herramienta, no como sustituto del criterio, los valores o la responsabilidad.»
@@ -20,7 +20,7 @@ sourceHash: d576ecf648d2
 
 - **Modelos de lenguaje:** utilizamos los modelos Gemini de Google para investigar, redactar, estructurar y traducir los artículos.
 - **Búsqueda verificada:** los artículos se redactan con la ayuda de la búsqueda de Google (*grounding*) para contrastar datos actuales.
-- **Imágenes:** solo utilizamos fotografías reales de Sant Feliu de Guíxols, de Wikimedia Commons, con licencias libres e indicando siempre la autoría y el lugar. No publicamos nunca imágenes generadas con IA. Cuando no encontramos una foto adecuada para un artículo, utilizamos una foto real de Sant Feliu de su sección.
+- **Imágenes de artículos y secciones:** solo utilizamos fotografías reales de Sant Feliu de Guíxols, de Wikimedia Commons, con licencias libres e indicando siempre su autoría y el lugar. No publicamos nunca imágenes generadas con IA de lugares ni paisajes. Cuando no encontramos una foto adecuada para un artículo, utilizamos una foto real de Sant Feliu de su sección.
 - **Verificación:** cada artículo debe tener al menos una fuente pública que hemos comprobado que existe. Si no se puede verificar ninguna, el artículo no se publica.
 
 ## 2. Cómo se crea el contenido
@@ -37,7 +37,7 @@ El responsable de la web define las normas editoriales y corrige o retira el con
 
 ## 4. Personas editoriales
 
-Los perfiles de autor de Ganxons son **personas editoriales sintéticas**, creadas para organizar el contenido por temas y mantener un tono coherente. **No son personas reales.** La responsabilidad del contenido es siempre humana: corresponde al titular de la web.
+Los perfiles de autor de Ganxons son **personas editoriales sintéticas**, creadas para organizar el contenido por temas y mantener un tono coherente. **No son personas reales**, y sus fotografías de perfil son retratos generados con IA. La responsabilidad del contenido es siempre humana: corresponde al titular de la web.
 
 ## 5. Limitaciones
 
@@ -49,7 +49,7 @@ Te recomendamos que compruebes directamente con los establecimientos y organizad
 
 ## 6. Marcado legible por máquinas
 
-Cada artículo incluye datos estructurados (schema.org) que lo identifican como contenido generado con IA, para que los buscadores y otros sistemas puedan detectarlo automáticamente.
+Cada artículo incluye datos estructurados (schema.org) que lo identifican como contenido generado con IA, para que buscadores y otros sistemas lo puedan detectar automáticamente.
 
 ## 7. Marco legal
 
