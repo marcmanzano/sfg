@@ -1,17 +1,17 @@
-/* Ganxons design system — Mediterranean Coolors palette on clean bone canvas
-   (#F7F7F4 bg, #FFFFFF cards, #3D405B navy ink/footer, #E07A5F terracotta,
+/* Ganxons design system — Mediterranean Coolors accents on crisp neutral canvas
+   (#FAFAFA bg, #FFFFFF cards, #3D405B navy ink/footer, #E07A5F terracotta,
    #81B29A sage, #F2CC8F ochre, #F4F1DE warm cream on dark surfaces). */
 
 :root {
-  --bg: #f7f7f4;
-  --bg-subtle: #efefe9;
+  --bg: #fafafa;
+  --bg-subtle: #f1f2f5;
   --surface: #ffffff;
   --cream: #f4f1de;
   --ink: #3d405b;
   --ink-soft: #4e526f;
   --muted: #6e718a;
-  --line: #e2e2da;
-  --line-strong: #c9c9be;
+  --line: #e4e5ea;
+  --line-strong: #cdd0d9;
 
   --accent: #e07a5f;
   --accent-hover: #c86146;
