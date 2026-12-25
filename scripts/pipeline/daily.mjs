@@ -333,14 +333,29 @@ async function main() {
   const state = await loadState();
   const report = { date: new Date().toISOString(), written: [], translated: 0, errors: [] };
   try {
-    if (!ONLY_TRANSLATE) await writeNewArticles(state, report);
-    if (!DRY_RUN) await translateMissing(report);
-  } catch (err) {
-    if (err instanceof QuotaExhaustedError) {
-      console.warn(`\n⚠ ${err.message}. Saving progress; the next run will continue.`);
-      report.errors.push(err.message);
-    } else {
-      throw err;
+    if (!ONLY_TRANSLATE) {
+      try {
+        await writeNewArticles(state, report);
+      } catch (err) {
+        if (err instanceof QuotaExhaustedError) {
+          console.warn(`\n⚠ ${err.message}. Continuing to translations with ${CONFIG.liteModel}…`);
+          report.errors.push(err.message);
+        } else {
+          throw err;
+        }
+      }
+    }
+    if (!DRY_RUN) {
+      try {
+        await translateMissing(report);
+      } catch (err) {
+        if (err instanceof QuotaExhaustedError) {
+          console.warn(`\n⚠ ${err.message}. Saving progress; the next run will continue.`);
+          report.errors.push(err.message);
+        } else {
+          throw err;
+        }
+      }
     }
   } finally {
     if (!DRY_RUN) {
