@@ -51,6 +51,8 @@ const rootJsonLd = {
     <meta property="og:image" content={`${SITE.url}/images/hero.webp`} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(rootJsonLd)} />
+    <meta name="color-scheme" content="only light" />
+    <meta name="darkreader-lock" />
     <script is:inline>
       (function () {
         var saved = null;
@@ -63,7 +65,9 @@ const rootJsonLd = {
             : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light';
-        document.documentElement.dataset.theme = theme;
+        var scheme = theme === 'dark' ? 'only dark' : 'only light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = scheme;
       })();
     </script>
     <script is:inline define:vars={{ map }}>

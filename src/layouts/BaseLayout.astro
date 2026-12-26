@@ -68,6 +68,8 @@ const fontHref = `https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="darkreader-lock" />
     <meta name="theme-color" content="#ffffff" />
     <script is:inline>
       (function () {
@@ -81,7 +83,11 @@ const fontHref = `https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;
             : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light';
-        document.documentElement.dataset.theme = theme;
+        var scheme = theme === 'dark' ? 'only dark' : 'only light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = scheme;
+        var csMeta = document.querySelector('meta[name="color-scheme"]');
+        if (csMeta) csMeta.setAttribute('content', scheme);
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'dark' ? '#141621' : '#ffffff');
       })();

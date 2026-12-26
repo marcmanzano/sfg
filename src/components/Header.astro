@@ -166,9 +166,15 @@ const current = Astro.url.pathname;
   const THEME_KEY = 'ganxons_theme';
   const themeBtn = document.getElementById('theme-toggle') as HTMLButtonElement | null;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const colorSchemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
 
   function applyTheme(theme: 'light' | 'dark', persist = false) {
-    document.documentElement.dataset.theme = theme;
+    const scheme = theme === 'dark' ? 'only dark' : 'only light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = scheme;
+    if (colorSchemeMeta) {
+      colorSchemeMeta.setAttribute('content', scheme);
+    }
     if (themeColorMeta) {
       themeColorMeta.setAttribute('content', theme === 'dark' ? '#141621' : '#ffffff');
     }
@@ -187,11 +193,11 @@ const current = Astro.url.pathname;
     }
   }
 
-  const initialTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  const initialTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   applyTheme(initialTheme, false);
 
   themeBtn?.addEventListener('click', () => {
-    const currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
   });
 
@@ -357,7 +363,13 @@ const current = Astro.url.pathname;
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     transition: border-color 0.18s, background 0.18s, color 0.18s, transform 0.18s var(--ease);
+  }
+
+  .icon-btn svg {
+    pointer-events: none;
   }
 
   .icon-btn:hover {
