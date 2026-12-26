@@ -1,0 +1,711 @@
+---
+import type { Locale } from '../i18n/locales';
+import { CATEGORIES, t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const ui = t(locale);
+const indexUrl = `/${locale}/search.json`;
+---
+
+<div
+  id="search-modal"
+  class="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label={ui.search}
+  data-index-url={indexUrl}
+  data-no-results={ui.searchNoResults}
+  data-count-tpl={ui.searchCount}
+  data-recent-label={ui.searchRecent}
+  hidden
+>
+  <div class="search-backdrop" data-search-close></div>
+  <div class="search-panel">
+    <div class="search-head">
+      <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        class="search-input"
+        placeholder={ui.searchPlaceholder}
+        aria-label={ui.search}
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" id="search-clear" class="search-clear" aria-label={ui.close} hidden>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button type="button" id="search-close" class="search-close" aria-label={ui.close} data-search-close>
+        <span aria-hidden="true">Esc</span>
+      </button>
+    </div>
+
+    <div class="search-cats" role="tablist" aria-label={ui.explore}>
+      <button type="button" class="cat-pill" data-cat-filter="all" aria-selected="true">
+        {ui.searchAll}
+      </button>
+      {
+        CATEGORIES.map((c) => (
+          <button type="button" class="cat-pill" data-cat-filter={c} data-cat={c} aria-selected="false">
+            <span class="cat-dot" aria-hidden="true" />
+            {ui.nav[c]}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="search-meta">
+      <span id="search-status">{ui.searchRecent}</span>
+      <span class="search-keys" aria-hidden="true">↑↓ · ↵ · Esc</span>
+    </div>
+
+    <div id="search-results" class="search-results" role="listbox" aria-label={ui.search}></div>
+  </div>
+</div>
+
+<script>
+  interface SearchItem {
+    url: string;
+    title: string;
+    description: string;
+    category: string;
+    categoryLabel: string;
+    date: string;
+    image: string;
+    tags: string[];
+    text: string;
+    _titleNorm?: string;
+    _descNorm?: string;
+    _tagsNorm?: string;
+    _catNorm?: string;
+    _textNorm?: string;
+  }
+
+  const modal = document.getElementById('search-modal') as HTMLElement | null;
+  const input = document.getElementById('search-input') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('search-clear') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('search-status') as HTMLElement | null;
+  const resultsEl = document.getElementById('search-results') as HTMLElement | null;
+  const catButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]'));
+
+  if (modal && input && resultsEl && statusEl) {
+    const indexUrl = modal.dataset.indexUrl || '/ca/search.json';
+    const noResultsTpl = modal.dataset.noResults || 'No results for «{q}».';
+    const countTpl = modal.dataset.countTpl || '{n}';
+    const recentLabel = modal.dataset.recentLabel || '';
+
+    let items: SearchItem[] | null = null;
+    let loading: Promise<SearchItem[]> | null = null;
+    let activeCat = 'all';
+    let selectedIndex = -1;
+    let lastFocus: HTMLElement | null = null;
+
+    function norm(str: string): string {
+      return str
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function escapeHtml(str: string): string {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function highlight(text: string, tokens: string[]): string {
+      if (!tokens.length || !text) return escapeHtml(text);
+      const normText = norm(text);
+      const ranges: [number, number][] = [];
+      for (const tok of tokens) {
+        if (!tok) continue;
+        let pos = 0;
+        while ((pos = normText.indexOf(tok, pos)) !== -1) {
+          ranges.push([pos, pos + tok.length]);
+          pos += tok.length;
+        }
+      }
+      if (!ranges.length) return escapeHtml(text);
+      // Map normalized indices back safely when lengths match (common case)
+      if (normText.length !== text.length) return escapeHtml(text);
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged: [number, number][] = [];
+      for (const r of ranges) {
+        const last = merged[merged.length - 1];
+        if (last && r[0] <= last[1]) {
+          last[1] = Math.max(last[1], r[1]);
+        } else {
+          merged.push([r[0], r[1]]);
+        }
+      }
+      let out = '';
+      let cursor = 0;
+      for (const [start, end] of merged) {
+        out += escapeHtml(text.slice(cursor, start));
+        out += `<mark>${escapeHtml(text.slice(start, end))}</mark>`;
+        cursor = end;
+      }
+      out += escapeHtml(text.slice(cursor));
+      return out;
+    }
+
+    function centerAround(raw: string, normRaw: string, idx: number): string {
+      if (normRaw.length !== raw.length) return raw;
+      const start = Math.max(0, idx - 36);
+      const end = Math.min(raw.length, idx + 120);
+      const prefix = start > 0 ? '…' : '';
+      const suffix = end < raw.length ? '…' : '';
+      return prefix + raw.slice(start, end).trim() + suffix;
+    }
+
+    function pickSnippet(item: SearchItem, tokens: string[]): string {
+      if (!tokens.length) return item.description;
+      const descNorm = item._descNorm || '';
+      for (const tok of tokens) {
+        const idx = descNorm.indexOf(tok);
+        if (idx !== -1) {
+          return idx > 55 ? centerAround(item.description, descNorm, idx) : item.description;
+        }
+      }
+      const textNorm = item._textNorm || '';
+      for (const tok of tokens) {
+        const idx = textNorm.indexOf(tok);
+        if (idx !== -1) return centerAround(item.text, textNorm, idx);
+      }
+      return item.description;
+    }
+
+    function loadIndex(): Promise<SearchItem[]> {
+      if (items) return Promise.resolve(items);
+      if (!loading) {
+        loading = fetch(indexUrl)
+          .then((r) => {
+            if (!r.ok) throw new Error(String(r.status));
+            return r.json();
+          })
+          .then((data: SearchItem[]) => {
+            items = data.map((it) => ({
+              ...it,
+              _titleNorm: norm(it.title),
+              _descNorm: norm(it.description),
+              _tagsNorm: norm((it.tags || []).join(' ')),
+              _catNorm: norm(it.categoryLabel),
+              _textNorm: norm(it.text || ''),
+            }));
+            return items;
+          })
+          .catch(() => {
+            loading = null;
+            return [];
+          });
+      }
+      return loading;
+    }
+
+    function updateSelection() {
+      const links = Array.from(resultsEl!.querySelectorAll<HTMLAnchorElement>('.search-item'));
+      links.forEach((el, i) => {
+        const active = i === selectedIndex;
+        el.setAttribute('aria-selected', String(active));
+        if (active) el.scrollIntoView({ block: 'nearest' });
+      });
+    }
+
+    function render() {
+      if (!items) return;
+      const rawQuery = input!.value.trim();
+      const qNorm = norm(rawQuery);
+      const tokens = qNorm.split(/\s+/).filter(Boolean);
+      if (clearBtn) clearBtn.hidden = rawQuery.length === 0;
+
+      let pool = activeCat === 'all' ? items : items.filter((it) => it.category === activeCat);
+      let ranked: SearchItem[] = [];
+
+      if (!tokens.length) {
+        ranked = pool.slice(0, 12);
+        statusEl!.textContent = activeCat === 'all' ? recentLabel : countTpl.replace('{n}', String(pool.length));
+      } else {
+        const scored: { item: SearchItem; score: number }[] = [];
+        for (const it of pool) {
+          const haystack = `${it._titleNorm} ${it._tagsNorm} ${it._catNorm} ${it._descNorm} ${it._textNorm}`;
+          if (!tokens.every((tok) => haystack.includes(tok))) continue;
+          let score = 0;
+          if (it._titleNorm!.includes(qNorm)) score += 100;
+          for (const tok of tokens) {
+            if (it._titleNorm!.includes(tok)) score += 40;
+            if (it._tagsNorm!.includes(tok) || it._catNorm!.includes(tok)) score += 25;
+            if (it._descNorm!.includes(tok)) score += 15;
+            if (it._textNorm!.includes(tok)) score += 6;
+          }
+          scored.push({ item: it, score });
+        }
+        scored.sort((a, b) => b.score - a.score);
+        ranked = scored.slice(0, 20).map((s) => s.item);
+        statusEl!.textContent = countTpl.replace('{n}', String(scored.length));
+      }
+
+      selectedIndex = ranked.length ? 0 : -1;
+
+      if (!ranked.length) {
+        const msg = noResultsTpl.replace('{q}', rawQuery || activeCat);
+        resultsEl!.innerHTML = `<p class="search-empty">${escapeHtml(msg)}</p>`;
+        return;
+      }
+
+      resultsEl!.innerHTML = ranked
+        .map((it, idx) => {
+          const snippet = pickSnippet(it, tokens);
+          return `
+            <a class="search-item" href="${escapeHtml(it.url)}" role="option" aria-selected="${idx === 0 ? 'true' : 'false'}">
+              <img class="search-thumb" src="${escapeHtml(it.image)}" alt="" loading="lazy" decoding="async" width="128" height="96" />
+              <div class="search-body">
+                <div class="search-top">
+                  <span class="chip" data-cat="${escapeHtml(it.category)}">${escapeHtml(it.categoryLabel)}</span>
+                  <span class="search-date">${escapeHtml(it.date)}</span>
+                </div>
+                <div class="search-title">${highlight(it.title, tokens)}</div>
+                <p class="search-desc">${highlight(snippet, tokens)}</p>
+              </div>
+            </a>
+          `;
+        })
+        .join('');
+    }
+
+    async function openSearch(initialQuery?: string) {
+      lastFocus = document.activeElement as HTMLElement | null;
+      modal!.hidden = false;
+      document.documentElement.classList.add('search-open');
+      if (typeof initialQuery === 'string') {
+        input!.value = initialQuery;
+      }
+      input!.focus();
+      input!.select();
+      await loadIndex();
+      render();
+    }
+
+    function closeSearch() {
+      if (modal!.hidden) return;
+      modal!.hidden = true;
+      document.documentElement.classList.remove('search-open');
+      lastFocus?.focus();
+    }
+
+    (window as unknown as { openGanxonsSearch?: (q?: string) => void }).openGanxonsSearch = openSearch;
+
+    document.querySelectorAll('[data-search-open]').forEach((btn) => {
+      btn.addEventListener('click', () => openSearch());
+      btn.addEventListener('pointerenter', () => loadIndex(), { once: true });
+      btn.addEventListener('focus', () => loadIndex(), { once: true });
+    });
+
+    modal.querySelectorAll('[data-search-close]').forEach((el) => {
+      el.addEventListener('click', () => closeSearch());
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      render();
+    });
+
+    input.addEventListener('input', () => render());
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.catFilter || 'all';
+        catButtons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        render();
+        input.focus();
+      });
+    });
+
+    input.addEventListener('keydown', (e) => {
+      const links = Array.from(resultsEl.querySelectorAll<HTMLAnchorElement>('.search-item'));
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (links.length) {
+          selectedIndex = (selectedIndex + 1) % links.length;
+          updateSelection();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (links.length) {
+          selectedIndex = (selectedIndex - 1 + links.length) % links.length;
+          updateSelection();
+        }
+      } else if (e.key === 'Enter' && selectedIndex >= 0 && links[selectedIndex]) {
+        e.preventDefault();
+        links[selectedIndex].click();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) {
+        e.preventDefault();
+        closeSearch();
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.hidden) openSearch();
+        else closeSearch();
+        return;
+      }
+      if (
+        e.key === '/' &&
+        modal.hidden &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !(document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement || (document.activeElement as HTMLElement)?.isContentEditable)
+      ) {
+        e.preventDefault();
+        openSearch();
+      }
+    });
+
+    const urlQuery = new URLSearchParams(window.location.search).get('q');
+    if (urlQuery && urlQuery.trim()) {
+      openSearch(urlQuery.trim());
+    }
+  }
+</script>
+
+<style>
+  :global(html.search-open) {
+    overflow: hidden;
+  }
+
+  .search-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(0.75rem, 6vh, 4rem) 1rem 1rem;
+  }
+
+  .search-modal[hidden] {
+    display: none;
+  }
+
+  .search-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .search-panel {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 42rem);
+    max-height: min(82vh, 42rem);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-m);
+    overflow: hidden;
+    animation: searchPop 0.16s var(--ease);
+  }
+
+  @keyframes searchPop {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.99);
+    }
+  }
+
+  .search-head {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .search-ico {
+    color: var(--accent);
+    flex: none;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 1.02rem;
+    font-weight: 500;
+    outline: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--muted);
+    cursor: pointer;
+    flex: none;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .search-clear[hidden] {
+    display: none;
+  }
+
+  .search-clear:hover {
+    color: var(--ink);
+  }
+
+  .search-close {
+    flex: none;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--line);
+    background: var(--bg-subtle);
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .search-close:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .search-cats {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .search-cats::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    white-space: nowrap;
+    flex: none;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+
+  .cat-pill:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .cat-pill[aria-selected='true'] {
+    background: var(--inv-bg);
+    border-color: var(--inv-border);
+    color: var(--inv-fg);
+    font-weight: 600;
+  }
+
+  .cat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+
+  .cat-pill[data-cat='sea'] .cat-dot,
+  .cat-pill[data-cat='routes'] .cat-dot,
+  .cat-pill[data-cat='live'] .cat-dot {
+    background: var(--sage);
+  }
+
+  .cat-pill[data-cat='history'] .cat-dot,
+  .cat-pill[data-cat='guides'] .cat-dot,
+  .cat-pill[data-cat='stay'] .cat-dot {
+    background: var(--ochre);
+  }
+
+  .search-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .search-keys {
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .search-results {
+    overflow-y: auto;
+    padding: 0.5rem;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .search-results :global(.search-item) {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 0.85rem;
+    align-items: center;
+    padding: 0.6rem;
+    border-radius: var(--radius-s);
+    border: 1px solid transparent;
+    transition: background 0.14s, border-color 0.14s;
+  }
+
+  .search-results :global(.search-item:hover),
+  .search-results :global(.search-item[aria-selected='true']) {
+    background: var(--bg-subtle);
+    border-color: var(--line);
+  }
+
+  .search-results :global(.search-thumb) {
+    width: 76px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: var(--radius-xs);
+    background: var(--bg-subtle);
+    border: 1px solid var(--line);
+  }
+
+  .search-results :global(.search-body) {
+    min-width: 0;
+    display: grid;
+    gap: 0.22rem;
+  }
+
+  .search-results :global(.search-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .search-results :global(.search-date) {
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .search-results :global(.search-title) {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.98rem;
+    line-height: 1.25;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .search-results :global(.search-desc) {
+    font-size: 0.83rem;
+    line-height: 1.42;
+    color: var(--ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .search-results :global(mark) {
+    background: var(--ochre-soft);
+    color: var(--ink);
+    padding: 0 0.18em;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  .search-results :global(.search-empty) {
+    padding: 2.25rem 1.25rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.94rem;
+  }
+
+  @media (max-width: 560px) {
+    .search-modal {
+      padding: 0.5rem;
+    }
+    .search-panel {
+      max-height: 88vh;
+      border-radius: var(--radius-m);
+    }
+    .search-keys {
+      display: none;
+    }
+    .search-results :global(.search-item) {
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 0.7rem;
+    }
+    .search-results :global(.search-thumb) {
+      width: 64px;
+      height: 48px;
+    }
+    .search-results :global(.search-title) {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+  }
+</style>

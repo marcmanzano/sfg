@@ -60,6 +60,13 @@ export interface UIStrings {
   cookieSettings: string;
   themeToDark: string;
   themeToLight: string;
+  search: string;
+  searchPlaceholder: string;
+  searchAll: string;
+  searchNoResults: string; // {q}
+  searchCount: string; // {n}
+  searchRecent: string;
+  close: string;
 }
 
 export const UI: Record<Locale, UIStrings> = {
@@ -128,6 +135,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Galetes',
     themeToDark: 'Canviar a mode fosc',
     themeToLight: 'Canviar a mode clar',
+    search: "Cercar",
+    searchPlaceholder: "Cerca articles, cales, esdeveniments, rutes…",
+    searchAll: "Tot",
+    searchNoResults: "No hem trobat resultats per a «{q}». Prova amb una altra paraula.",
+    searchCount: "{n} resultats",
+    searchRecent: "Últims articles",
+    close: "Tancar",
   },
   es: {
     tagline: 'Sant Feliu de Guíxols como un ganxó',
@@ -194,6 +208,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookies',
     themeToDark: 'Cambiar a modo oscuro',
     themeToLight: 'Cambiar a modo claro',
+    search: "Buscar",
+    searchPlaceholder: "Busca artículos, calas, eventos, rutas…",
+    searchAll: "Todo",
+    searchNoResults: "No hay resultados para «{q}». Prueba con otra palabra.",
+    searchCount: "{n} resultados",
+    searchRecent: "Últimos artículos",
+    close: "Cerrar",
   },
   en: {
     tagline: 'Sant Feliu de Guíxols like a local',
@@ -260,6 +281,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookie preferences',
     themeToDark: 'Switch to dark mode',
     themeToLight: 'Switch to light mode',
+    search: "Search",
+    searchPlaceholder: "Search articles, coves, events, trails…",
+    searchAll: "All",
+    searchNoResults: "No results for “{q}”. Try another keyword.",
+    searchCount: "{n} results",
+    searchRecent: "Latest articles",
+    close: "Close",
   },
   fr: {
     tagline: 'Sant Feliu de Guíxols comme un ganxó',
@@ -326,6 +354,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookies',
     themeToDark: 'Passer en mode sombre',
     themeToLight: 'Passer en mode clair',
+    search: "Rechercher",
+    searchPlaceholder: "Rechercher articles, criques, événements, sentiers…",
+    searchAll: "Tout",
+    searchNoResults: "Aucun résultat pour « {q} ». Essayez un autre mot.",
+    searchCount: "{n} résultats",
+    searchRecent: "Derniers articles",
+    close: "Fermer",
   },
   de: {
     tagline: 'Sant Feliu de Guíxols wie ein Einheimischer',
@@ -392,6 +427,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookies',
     themeToDark: 'In den Dunkelmodus wechseln',
     themeToLight: 'In den Hellmodus wechseln',
+    search: "Suchen",
+    searchPlaceholder: "Artikel, Buchten, Termine, Wanderrouten suchen…",
+    searchAll: "Alle",
+    searchNoResults: "Keine Ergebnisse für „{q}“. Probier ein anderes Wort.",
+    searchCount: "{n} Ergebnisse",
+    searchRecent: "Neueste Artikel",
+    close: "Schließen",
   },
   'nl-be': {
     tagline: 'Sant Feliu de Guíxols zoals een local',
@@ -458,6 +500,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookies',
     themeToDark: 'Schakel naar donkere modus',
     themeToLight: 'Schakel naar lichte modus',
+    search: "Zoeken",
+    searchPlaceholder: "Zoek artikels, baaien, agenda, wandelroutes…",
+    searchAll: "Alles",
+    searchNoResults: "Geen resultaten voor “{q}”. Probeer een ander woord.",
+    searchCount: "{n} resultaten",
+    searchRecent: "Recentste artikels",
+    close: "Sluiten",
   },
   nl: {
     tagline: 'Sant Feliu de Guíxols als een local',
@@ -524,6 +573,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookies',
     themeToDark: 'Schakel naar donkere modus',
     themeToLight: 'Schakel naar lichte modus',
+    search: "Zoeken",
+    searchPlaceholder: "Zoek artikelen, baaien, evenementen, routes…",
+    searchAll: "Alles",
+    searchNoResults: "Geen resultaten voor “{q}”. Probeer een ander woord.",
+    searchCount: "{n} resultaten",
+    searchRecent: "Nieuwste artikelen",
+    close: "Sluiten",
   },
   it: {
     tagline: 'Sant Feliu de Guíxols come un ganxó',
@@ -590,6 +646,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookie',
     themeToDark: 'Passa alla modalità scura',
     themeToLight: 'Passa alla modalità chiara',
+    search: "Cerca",
+    searchPlaceholder: "Cerca articoli, calette, eventi, sentieri…",
+    searchAll: "Tutto",
+    searchNoResults: "Nessun risultato per «{q}». Prova con un’altra parola.",
+    searchCount: "{n} risultati",
+    searchRecent: "Ultimi articoli",
+    close: "Chiudi",
   },
   ar: {
     tagline: 'سانت فيليو دي غيكسولس كما يعيشها أهلها',
@@ -656,6 +719,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'إعدادات ملفات تعريف الارتباط',
     themeToDark: 'التبديل إلى الوضع الداكن',
     themeToLight: 'التبديل إلى الوضع الفاتح',
+    search: "بحث",
+    searchPlaceholder: "ابحث في المقالات والخلجان والفعاليات والمسارات…",
+    searchAll: "الكل",
+    searchNoResults: "لا توجد نتائج لـ «{q}». جرّب كلمة أخرى.",
+    searchCount: "{n} نتيجة",
+    searchRecent: "أحدث المقالات",
+    close: "إغلاق",
   },
   zh: {
     tagline: '像本地人一样玩转圣费柳德吉肖尔斯',
@@ -722,6 +792,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookie 设置',
     themeToDark: '切换到深色模式',
     themeToLight: '切换到浅色模式',
+    search: "搜索",
+    searchPlaceholder: "搜索文章、海湾、活动、徒步路线…",
+    searchAll: "全部",
+    searchNoResults: "未找到与“{q}”相关的结果，请换个关键词试试。",
+    searchCount: "{n} 条结果",
+    searchRecent: "最新文章",
+    close: "关闭",
   },
   ja: {
     tagline: '地元目線のサン・フェリウ・デ・ギホルス',
@@ -788,6 +865,13 @@ export const UI: Record<Locale, UIStrings> = {
     cookieSettings: 'Cookie設定',
     themeToDark: 'ダークモードに切り替え',
     themeToLight: 'ライトモードに切り替え',
+    search: "検索",
+    searchPlaceholder: "記事、入り江、イベント、ハイキングルートを検索…",
+    searchAll: "すべて",
+    searchNoResults: "「{q}」に一致する結果はありません。別の言葉でお試しください。",
+    searchCount: "{n}件の結果",
+    searchRecent: "最新記事",
+    close: "閉じる",
   },
 };
 
