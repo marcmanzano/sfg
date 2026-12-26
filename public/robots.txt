@@ -1,0 +1,38 @@
+# Ganxons — Sant Feliu de Guíxols (https://ganxons.com)
+# Search engines and AI search/retrieval crawlers are welcome.
+# Machine-readable AI guide: https://ganxons.com/llms.txt
+# Full markdown digest: https://ganxons.com/llms-full.txt
+
+User-agent: *
+Allow: /
+
+# Explicitly welcome AI search, grounding, and assistant crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+Sitemap: https://ganxons.com/sitemap-index.xml
+Sitemap: https://ganxons.com/sitemap.xml

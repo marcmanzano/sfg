@@ -6,6 +6,7 @@ import Avatar from '../../../components/Avatar.astro';
 import { LOCALES, LOCALE_META, type Locale } from '../../../i18n/locales';
 import { t, fmt } from '../../../i18n/ui';
 import { formatDate, getArticle, getArticleSlugs, getByCategory, imageUrl, paths, readingMinutes } from '../../../lib/content';
+import { buildArticleJsonLd } from '../../../lib/seo';
 import { personaById } from '../../../data/personas';
 import { SITE } from '../../../site';
 
@@ -27,25 +28,28 @@ const related = (await getByCategory(locale, data.category)).filter((a) => a.slu
 const contentLang = LOCALE_META[lang].hreflang;
 const canonical = isFallback ? new URL(paths.article(lang, slug), SITE.url).href : undefined;
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': data.category === 'news' ? 'NewsArticle' : 'Article',
-  headline: data.title,
-  description: data.description,
-  image: [new URL(imageUrl(data.image), SITE.url).href],
-  datePublished: data.date.toISOString(),
-  inLanguage: contentLang,
-  isAccessibleForFree: true,
-  creativeWorkStatus: 'Published',
-  author: { '@type': 'Person', name: persona.name, description: ui.aiPersona, image: new URL(persona.avatar, SITE.url).href },
-  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-  sdPublisher: { '@type': 'Organization', name: SITE.name },
-  about: { '@type': 'Thing', description: 'AI-generated content' },
-  citation: data.sources.map((s) => s.url),
+const jsonLd = buildArticleJsonLd({ locale, slug, article, persona, ui });
+const articleMeta = {
+  publishedTime: data.date.toISOString(),
+  modifiedTime: data.date.toISOString(),
+  section: ui.nav[data.category],
+  author: persona.name,
+  tags: data.tags,
 };
 ---
 
-<BaseLayout locale={locale} title={data.title} description={data.description} image={imageUrl(data.image)} altPath={`a/${slug}/`} canonical={canonical} type="article" jsonLd={jsonLd}>
+<BaseLayout
+  locale={locale}
+  title={data.title}
+  description={data.description}
+  image={imageUrl(data.image)}
+  imageAlt={data.imageAlt}
+  altPath={`a/${slug}/`}
+  canonical={canonical}
+  type="article"
+  articleMeta={articleMeta}
+  jsonLd={jsonLd}
+>
   <article class="article">
     <header class="wrap narrow head reveal">
       <a class="chip" data-cat={data.category} href={paths.category(locale, data.category)}>{ui.nav[data.category]}</a>

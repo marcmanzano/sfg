@@ -5,6 +5,7 @@ import { LOCALES, type Locale } from '../../i18n/locales';
 import { t } from '../../i18n/ui';
 import { PERSONAS } from '../../data/personas';
 import { getArticles, paths } from '../../lib/content';
+import { buildAuthorsJsonLd } from '../../lib/seo';
 
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -14,9 +15,10 @@ const locale = Astro.params.lang as Locale;
 const ui = t(locale);
 const all = await getArticles(locale);
 const counts = Object.fromEntries(PERSONAS.map((p) => [p.id, all.filter((a) => a.entry.data.author === p.id).length]));
+const jsonLd = buildAuthorsJsonLd(locale, ui, PERSONAS);
 ---
 
-<BaseLayout locale={locale} title={ui.authorsTitle} description={ui.authorsSub} altPath="authors/">
+<BaseLayout locale={locale} title={ui.authorsTitle} description={ui.authorsSub} altPath="authors/" jsonLd={jsonLd}>
   <section class="wrap section">
     <header class="head reveal">
       <h1>{ui.authorsTitle}</h1>

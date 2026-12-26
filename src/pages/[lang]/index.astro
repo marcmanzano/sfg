@@ -7,6 +7,7 @@ import photos from '../../data/photos.json';
 import { LOCALES, type Locale } from '../../i18n/locales';
 import { CATEGORIES, t } from '../../i18n/ui';
 import { getArticles, paths } from '../../lib/content';
+import { buildHomeJsonLd } from '../../lib/seo';
 import { SITE } from '../../site';
 
 export function getStaticPaths() {
@@ -35,17 +36,10 @@ const highlights = stories
   })
   .slice(0, 8);
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: SITE.name,
-  url: `${SITE.url}/${locale}/`,
-  inLanguage: locale,
-  description: ui.metaDescription,
-};
+const jsonLd = buildHomeJsonLd(locale, ui, all);
 ---
 
-<BaseLayout locale={locale} jsonLd={jsonLd}>
+<BaseLayout locale={locale} image={photos.hero.image} imageAlt={photos.hero.caption} jsonLd={jsonLd}>
   <section class="wrap hero reveal">
     <div class="hero-copy">
       <p class="kicker">{ui.kicker}</p>

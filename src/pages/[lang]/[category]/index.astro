@@ -6,6 +6,7 @@ import photos from '../../../data/photos.json';
 import { LOCALES, type Locale } from '../../../i18n/locales';
 import { CATEGORIES, t, type Category } from '../../../i18n/ui';
 import { getByCategory } from '../../../lib/content';
+import { buildCategoryJsonLd } from '../../../lib/seo';
 
 export function getStaticPaths() {
   return LOCALES.flatMap((lang) => CATEGORIES.map((category) => ({ params: { lang, category } })));
@@ -27,9 +28,18 @@ const wikilocByLocale: Partial<Record<Locale, string>> = {
   'nl-be': 'https://nl.wikiloc.com/routes/wandelen/spanje/catalonie/sant-feliu-de-guixols',
 };
 const wikilocUrl = wikilocByLocale[locale] ?? 'https://www.wikiloc.com/trails/hiking/spain/catalonia/sant-feliu-de-guixols';
+const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
 ---
 
-<BaseLayout locale={locale} title={ui.nav[category]} description={ui.catDesc[category]} altPath={`${category}/`} image={photos[category].image}>
+<BaseLayout
+  locale={locale}
+  title={ui.nav[category]}
+  description={ui.catDesc[category]}
+  altPath={`${category}/`}
+  image={photos[category].image}
+  imageAlt={photos[category].caption}
+  jsonLd={jsonLd}
+>
   <section class="wrap cat-hero reveal">
     <div class="copy">
       <span class="section-kicker">{idx} · {ui.explore}</span>

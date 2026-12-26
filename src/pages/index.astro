@@ -3,10 +3,27 @@ import '../styles/global.css';
 import { LOCALES, LOCALE_META } from '../i18n/locales';
 import { UI } from '../i18n/ui';
 import { SITE } from '../site';
+import { PUBLISHER_ORG, SANT_FELIU_PLACE, WEBSITE_ID, ORG_ID, PLACE_ID } from '../lib/seo';
 
 // Root: detect the browser language and redirect to the matching locale.
-// Without JS, visitors get a language picker.
+// Without JS, visitors and crawlers get a clean language picker + full metadata.
 const map = Object.fromEntries(LOCALES.map((l) => [l, l]));
+const rootJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    SANT_FELIU_PLACE,
+    PUBLISHER_ORG,
+    {
+      '@type': 'WebSite',
+      '@id': WEBSITE_ID,
+      name: SITE.name,
+      url: `${SITE.url}/`,
+      description: UI.en.metaDescription,
+      publisher: { '@id': ORG_ID },
+      about: { '@id': PLACE_ID },
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -16,9 +33,24 @@ const map = Object.fromEntries(LOCALES.map((l) => [l, l]));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{SITE.name} — Sant Feliu de Guíxols</title>
     <meta name="description" content={UI.en.metaDescription} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="geo.region" content="ES-GI" />
+    <meta name="geo.placename" content={SITE.town} />
+    <meta name="geo.position" content={`${SITE.lat};${SITE.lon}`} />
+    <link rel="canonical" href={`${SITE.url}/`} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
     {LOCALES.map((l) => <link rel="alternate" hreflang={LOCALE_META[l].hreflang} href={`${SITE.url}/${l}/`} />)}
     <link rel="alternate" hreflang="x-default" href={`${SITE.url}/en/`} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${SITE.name} — Sant Feliu de Guíxols`} />
+    <meta property="og:description" content={UI.en.metaDescription} />
+    <meta property="og:url" content={`${SITE.url}/`} />
+    <meta property="og:image" content={`${SITE.url}/images/hero.webp`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(rootJsonLd)} />
     <script is:inline define:vars={{ map }}>
       (function () {
         var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];

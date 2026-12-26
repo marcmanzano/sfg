@@ -4,6 +4,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { LOCALES, LOCALE_META, type Locale } from '../../../i18n/locales';
 import { t } from '../../../i18n/ui';
 import { formatDate, getPage } from '../../../lib/content';
+import { buildLegalJsonLd } from '../../../lib/seo';
 
 export function getStaticPaths() {
   const pages = ['legal-notice', 'privacy', 'ai-disclosure'] as const;
@@ -18,9 +19,16 @@ if (!found) throw new Error(`Missing page content: ${page}`);
 const { entry, lang } = found;
 const { Content } = await render(entry);
 const isFallback = lang !== locale;
+const jsonLd = buildLegalJsonLd({
+  locale,
+  page,
+  title: entry.data.title,
+  description: entry.data.description,
+  updated: entry.data.updated,
+});
 ---
 
-<BaseLayout locale={locale} title={entry.data.title} description={entry.data.description} altPath={`legal/${page}/`}>
+<BaseLayout locale={locale} title={entry.data.title} description={entry.data.description} altPath={`legal/${page}/`} jsonLd={jsonLd}>
   <article class="wrap narrow section">
     <h1 lang={LOCALE_META[lang].hreflang} dir={LOCALE_META[lang].dir}>{entry.data.title}</h1>
     {entry.data.updated && <p class="updated">{formatDate(entry.data.updated, locale, { month: 'long', year: 'numeric' })}</p>}
