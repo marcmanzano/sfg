@@ -67,6 +67,12 @@ export interface UIStrings {
   searchCount: string; // {n}
   searchRecent: string;
   close: string;
+  rssTitle: string;
+  rssIntro: string;
+  rssCopy: string;
+  rssCopied: string;
+  rssOpenXml: string;
+  rssAllLangs: string;
 }
 
 export const UI: Record<Locale, UIStrings> = {
@@ -142,6 +148,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} resultats",
     searchRecent: "Últims articles",
     close: "Tancar",
+    rssTitle: "Canal RSS",
+    rssIntro: "Segueix Ganxons sense algoritmes ni xarxes socials. Copia l’adreça del feed i enganxa-la al teu lector RSS preferit (Feedly, Reeder, NetNewsWire, Inoreader…).",
+    rssCopy: "Copia l’enllaç RSS",
+    rssCopied: "Copiat ✓",
+    rssOpenXml: "Obrir XML",
+    rssAllLangs: "Feeds en altres idiomes",
   },
   es: {
     tagline: 'Sant Feliu de Guíxols como un ganxó',
@@ -215,6 +227,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} resultados",
     searchRecent: "Últimos artículos",
     close: "Cerrar",
+    rssTitle: "Feed RSS",
+    rssIntro: "Sigue Ganxons sin algoritmos ni redes sociales. Copia la dirección del feed y pégala en tu lector RSS favorito (Feedly, Reeder, NetNewsWire, Inoreader…).",
+    rssCopy: "Copiar enlace RSS",
+    rssCopied: "Copiado ✓",
+    rssOpenXml: "Abrir XML",
+    rssAllLangs: "Feeds en otros idiomas",
   },
   en: {
     tagline: 'Sant Feliu de Guíxols like a local',
@@ -288,6 +306,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} results",
     searchRecent: "Latest articles",
     close: "Close",
+    rssTitle: "RSS Feed",
+    rssIntro: "Follow Ganxons without algorithms or social media. Copy the feed URL and paste it into your favorite RSS reader (Feedly, Reeder, NetNewsWire, Inoreader…).",
+    rssCopy: "Copy RSS link",
+    rssCopied: "Copied ✓",
+    rssOpenXml: "Open XML",
+    rssAllLangs: "Feeds in other languages",
   },
   fr: {
     tagline: 'Sant Feliu de Guíxols comme un ganxó',
@@ -361,6 +385,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} résultats",
     searchRecent: "Derniers articles",
     close: "Fermer",
+    rssTitle: "Flux RSS",
+    rssIntro: "Suivez Ganxons sans algorithmes ni réseaux sociaux. Copiez l’adresse du flux et collez-la dans votre lecteur RSS préféré (Feedly, Reeder, NetNewsWire, Inoreader…).",
+    rssCopy: "Copier le lien RSS",
+    rssCopied: "Copié ✓",
+    rssOpenXml: "Ouvrir XML",
+    rssAllLangs: "Flux dans d’autres langues",
   },
   de: {
     tagline: 'Sant Feliu de Guíxols wie ein Einheimischer',
@@ -434,6 +464,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} Ergebnisse",
     searchRecent: "Neueste Artikel",
     close: "Schließen",
+    rssTitle: "RSS-Feed",
+    rssIntro: "Folge Ganxons ohne Algorithmen oder soziale Netzwerke. Kopiere die Feed-Adresse und füge sie in deinem RSS-Reader ein (Feedly, Reeder, NetNewsWire, Inoreader…).",
+    rssCopy: "RSS-Link kopieren",
+    rssCopied: "Kopiert ✓",
+    rssOpenXml: "XML öffnen",
+    rssAllLangs: "Feeds in anderen Sprachen",
   },
   'nl-be': {
     tagline: 'Sant Feliu de Guíxols zoals een local',
@@ -507,6 +543,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} resultaten",
     searchRecent: "Recentste artikels",
     close: "Sluiten",
+    rssTitle: "RSS-feed",
+    rssIntro: "Volg Ganxons zonder algoritmes of sociale media. Kopieer het feedadres en plak het in je favoriete RSS-lezer (Feedly, Reeder, NetNewsWire, Inoreader…).",
+    rssCopy: "RSS-link kopiëren",
+    rssCopied: "Gekopieerd ✓",
+    rssOpenXml: "XML openen",
+    rssAllLangs: "Feeds in andere talen",
   },
   nl: {
     tagline: 'Sant Feliu de Guíxols als een local',
@@ -580,6 +622,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} resultaten",
     searchRecent: "Nieuwste artikelen",
     close: "Sluiten",
+    rssTitle: "RSS-feed",
+    rssIntro: "Volg Ganxons zonder algoritmes of sociale media. Kopieer het feedadres en plak het in je favoriete RSS-lezer (Feedly, Reeder, NetNewsWire, Inoreader…).",
+    rssCopy: "RSS-link kopiëren",
+    rssCopied: "Gekopieerd ✓",
+    rssOpenXml: "XML openen",
+    rssAllLangs: "Feeds in andere talen",
   },
   it: {
     tagline: 'Sant Feliu de Guíxols come un ganxó',
@@ -653,6 +701,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} risultati",
     searchRecent: "Ultimi articoli",
     close: "Chiudi",
+    rssTitle: "Feed RSS",
+    rssIntro: "Segui Ganxons senza algoritmi né social. Copia l’indirizzo del feed e incollalo nel tuo lettore RSS preferito (Feedly, Reeder, NetNewsWire, Inoreader…).",
+    rssCopy: "Copia link RSS",
+    rssCopied: "Copiato ✓",
+    rssOpenXml: "Apri XML",
+    rssAllLangs: "Feed in altre lingue",
   },
   ar: {
     tagline: 'سانت فيليو دي غيكسولس كما يعيشها أهلها',
@@ -726,6 +780,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} نتيجة",
     searchRecent: "أحدث المقالات",
     close: "إغلاق",
+    rssTitle: "خلاصة RSS",
+    rssIntro: "تابع «غانشونس» بلا خوارزميات أو شبكات اجتماعية. انسخ رابط الخلاصة وألصقه في قارئ RSS المفضل لديك (Feedly أو Reeder أو NetNewsWire أو Inoreader).",
+    rssCopy: "نسخ رابط RSS",
+    rssCopied: "تم النسخ ✓",
+    rssOpenXml: "فتح XML",
+    rssAllLangs: "خلاصات بلغات أخرى",
   },
   zh: {
     tagline: '像本地人一样玩转圣费柳德吉肖尔斯',
@@ -799,6 +859,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n} 条结果",
     searchRecent: "最新文章",
     close: "关闭",
+    rssTitle: "RSS 订阅",
+    rssIntro: "无需算法和社交网络，直接订阅 Ganxons。复制订阅链接并粘贴到你喜欢的 RSS 阅读器（Feedly、Reeder、NetNewsWire、Inoreader 等）。",
+    rssCopy: "复制 RSS 链接",
+    rssCopied: "已复制 ✓",
+    rssOpenXml: "打开 XML",
+    rssAllLangs: "其他语言订阅源",
   },
   ja: {
     tagline: '地元目線のサン・フェリウ・デ・ギホルス',
@@ -872,6 +938,12 @@ export const UI: Record<Locale, UIStrings> = {
     searchCount: "{n}件の結果",
     searchRecent: "最新記事",
     close: "閉じる",
+    rssTitle: "RSS フィード",
+    rssIntro: "アルゴリズムやSNSなしで Ganxons を購読できます。URLをコピーしてお好みのRSSリーダー（Feedly、Reeder、NetNewsWire、Inoreaderなど）に登録してください。",
+    rssCopy: "RSSリンクをコピー",
+    rssCopied: "コピーしました ✓",
+    rssOpenXml: "XMLを開く",
+    rssAllLangs: "他言語のフィード",
   },
 };
 

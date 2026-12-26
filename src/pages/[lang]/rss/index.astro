@@ -1,0 +1,287 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import { LOCALES, LOCALE_META, type Locale } from '../../../i18n/locales';
+import { t } from '../../../i18n/ui';
+import { getArticles, paths } from '../../../lib/content';
+import { SITE } from '../../../site';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const ui = t(locale);
+const feedUrl = new URL(paths.rss(locale), SITE.url).href;
+const articles = (await getArticles(locale)).filter((a) => !a.isFallback).slice(0, 12);
+---
+
+<BaseLayout
+  locale={locale}
+  title={ui.rssTitle}
+  description={ui.rssIntro}
+  altPath="rss/"
+>
+  <div class="wrap rss-page">
+    <header class="rss-hero">
+      <div class="rss-kicker">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          <circle cx="5" cy="19" r="1.6" fill="currentColor" />
+        </svg>
+        <span>RSS 2.0 · {LOCALE_META[locale].name}</span>
+      </div>
+      <h1>{ui.rssTitle}</h1>
+      <p class="rss-intro">{ui.rssIntro}</p>
+
+      <div class="copy-box">
+        <input
+          id="rss-feed-url"
+          class="feed-input"
+          type="text"
+          readonly
+          value={feedUrl}
+          dir="ltr"
+          aria-label={ui.rssTitle}
+        />
+        <div class="copy-actions">
+          <button
+            id="rss-copy-btn"
+            type="button"
+            class="btn-primary"
+            data-copy={ui.rssCopy}
+            data-copied={ui.rssCopied}
+          >
+            {ui.rssCopy}
+          </button>
+          <a class="btn-secondary" href={paths.rss(locale)} target="_blank" rel="noopener">
+            {ui.rssOpenXml}
+          </a>
+        </div>
+      </div>
+
+      <div class="other-langs">
+        <span class="other-label">{ui.rssAllLangs}:</span>
+        <ul class="lang-pills" role="list">
+          {
+            LOCALES.map((l) => (
+              <li>
+                <a
+                  href={paths.rssPage(l)}
+                  hreflang={LOCALE_META[l].hreflang}
+                  aria-current={l === locale ? 'page' : undefined}
+                >
+                  {LOCALE_META[l].name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">RSS</span>
+          <h2>{ui.latest}</h2>
+        </div>
+        <span class="count-pill">{articles.length} {ui.articles}</span>
+      </div>
+
+      <div class="grid grid-3">
+        {articles.map((article) => <ArticleCard locale={locale} article={article} />)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const input = document.getElementById('rss-feed-url') as HTMLInputElement | null;
+  const btn = document.getElementById('rss-copy-btn') as HTMLButtonElement | null;
+
+  if (input && btn) {
+    btn.addEventListener('click', () => {
+      const done = () => {
+        btn.textContent = btn.dataset.copied || 'Copied ✓';
+        setTimeout(() => {
+          btn.textContent = btn.dataset.copy || 'Copy RSS link';
+        }, 2000);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(input.value).then(done).catch(() => {
+          input.select();
+          document.execCommand('copy');
+          done();
+        });
+      } else {
+        input.select();
+        document.execCommand('copy');
+        done();
+      }
+    });
+  }
+</script>
+
+<style>
+  .rss-page {
+    padding-top: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .rss-hero {
+    padding: clamp(1.35rem, 3.2vw, 2.25rem);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-s);
+  }
+
+  .rss-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+  }
+
+  h1 {
+    margin-top: 0.9rem;
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    color: var(--ink);
+  }
+
+  .rss-intro {
+    margin-top: 0.75rem;
+    max-width: 62ch;
+    color: var(--ink-soft);
+    font-size: 1.04rem;
+    line-height: 1.62;
+  }
+
+  .copy-box {
+    margin-top: 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .feed-input {
+    flex: 1 1 18rem;
+    min-width: 0;
+    padding: 0.62rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86rem;
+  }
+
+  .copy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.62rem 1.15rem;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
+  }
+
+  .btn-primary {
+    background: var(--inv-bg);
+    border: 1px solid var(--inv-border);
+    color: var(--inv-fg);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fffdf7;
+  }
+
+  .btn-secondary {
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--ink);
+  }
+
+  .other-langs {
+    margin-top: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .other-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .lang-pills {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .lang-pills a {
+    display: inline-block;
+    padding: 0.3rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+
+  .lang-pills a:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .lang-pills a[aria-current='page'] {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .count-pill {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>

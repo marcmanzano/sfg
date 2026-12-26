@@ -92,6 +92,7 @@ export const paths = {
   authors: (l: Locale) => `/${l}/authors/`,
   page: (l: Locale, page: string) => `/${l}/legal/${page}/`,
   rss: (l: Locale) => `/${l}/rss.xml`,
+  rssPage: (l: Locale) => `/${l}/rss/`,
 };
 
 /** Resolve an image path from frontmatter to a URL usable in <img src>. */
