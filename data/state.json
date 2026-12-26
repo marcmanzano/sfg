@@ -11,7 +11,9 @@
     "File:Plaça del Monestir 01.jpg",
     "File:Banner-Sant Feliu de Guixols.jpg",
     "File:Platja de Sant Pol.jpg",
-    "File:Tren del Carrilet.jpg"
+    "File:Tren del Carrilet.jpg",
+    "File:085 Ajuntament, façana de la plaça del Mercat.jpg",
+    "File:Ermita Sant Elm 2012 097.JPG"
   ],
   "evergreenDone": [
     "Guia de supervivència a Sant Feliu de Guíxols: transport, horaris, costums i consells per no semblar turista",
@@ -23,7 +25,10 @@
     "48 hores a Sant Feliu de Guíxols: un itinerari al ritme local",
     "El poblat ibèric dels Guíxols (el Fortim) i el món ibèric a l’Ardenya i la Vall d’Aro: els indigets, les sitges i el comerç marítim",
     "Sant Feliu de Guíxols amb nens: platges, parcs i plans per a famílies",
-    "El Carrilet (1892–1969): la història del ferrocarril de via estreta entre Sant Feliu de Guíxols i Girona"
+    "El Carrilet (1892–1969): la història del ferrocarril de via estreta entre Sant Feliu de Guíxols i Girona",
+    "[guides] Diccionari ganxó: paraules, expressions i curiositats de Sant Feliu (per què als de Sant Feliu se’ls diu ganxons)",
+    "[eat] El mercat municipal i el mercat setmanal de Sant Feliu: què comprar i quan anar-hi",
+    "[sea] L’ermita de Sant Elm i els millors miradors de Sant Feliu"
   ],
   "runs": [
     {
@@ -67,6 +72,12 @@
       "written": 3,
       "translated": 29,
       "errors": 1
+    },
+    {
+      "date": "2026-12-26T11:40:56.431Z",
+      "written": 3,
+      "translated": 29,
+      "errors": 2
     }
   ]
 }
