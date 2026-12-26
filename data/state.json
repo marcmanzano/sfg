@@ -1,10 +1,17 @@
 {
-  "seenLinks": [],
+  "seenLinks": [
+    "https://www.guixols.cat/noticies/larea-de-residus-entrega-cubells-a-les-escoles-i-escoles-bressol",
+    "https://www.guixols.cat/noticies/apuntar-se-al-caga-tio-de-dimecres-23-12-2026",
+    "https://www.guixols.cat/noticies/us-convidem-a-lescape-room-familiar-larbre-dels-desitjos-avui-22-de-desembre"
+  ],
   "usedImages": [
     "File:Platja de Sant Pol - panoramio (1).jpg",
     "File:177 Cala del Peix (Sant Feliu de Guíxols).jpg",
     "File:Sant Feliu de Guíxols - Ajuntament 2.jpg",
-    "File:Plaça del Monestir 01.jpg"
+    "File:Plaça del Monestir 01.jpg",
+    "File:Banner-Sant Feliu de Guixols.jpg",
+    "File:Platja de Sant Pol.jpg",
+    "File:Tren del Carrilet.jpg"
   ],
   "evergreenDone": [
     "Guia de supervivència a Sant Feliu de Guíxols: transport, horaris, costums i consells per no semblar turista",
@@ -14,7 +21,9 @@
     "Empadronar-se a Sant Feliu de Guíxols pas a pas (també per a estrangers)",
     "El Festival de la Porta Ferrada: història i què cal saber",
     "48 hores a Sant Feliu de Guíxols: un itinerari al ritme local",
-    "El poblat ibèric dels Guíxols (el Fortim) i el món ibèric a l’Ardenya i la Vall d’Aro: els indigets, les sitges i el comerç marítim"
+    "El poblat ibèric dels Guíxols (el Fortim) i el món ibèric a l’Ardenya i la Vall d’Aro: els indigets, les sitges i el comerç marítim",
+    "Sant Feliu de Guíxols amb nens: platges, parcs i plans per a famílies",
+    "El Carrilet (1892–1969): la història del ferrocarril de via estreta entre Sant Feliu de Guíxols i Girona"
   ],
   "runs": [
     {
@@ -52,6 +61,12 @@
       "written": 0,
       "translated": 10,
       "errors": 0
+    },
+    {
+      "date": "2026-12-26T09:11:49.509Z",
+      "written": 3,
+      "translated": 29,
+      "errors": 1
     }
   ]
 }
