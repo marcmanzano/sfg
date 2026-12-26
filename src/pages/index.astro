@@ -51,6 +51,21 @@ const rootJsonLd = {
     <meta property="og:image" content={`${SITE.url}/images/hero.webp`} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(rootJsonLd)} />
+    <script is:inline>
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('ganxons_theme');
+        } catch (e) {}
+        var theme =
+          saved === 'dark' || saved === 'light'
+            ? saved
+            : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <script is:inline define:vars={{ map }}>
       (function () {
         var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
@@ -86,7 +101,7 @@ const rootJsonLd = {
         padding: 0.5rem 0.9rem;
         border: 1px solid var(--line);
         border-radius: 999px;
-        background: white;
+        background: var(--surface);
       }
       h1 {
         font-size: 2.5rem;

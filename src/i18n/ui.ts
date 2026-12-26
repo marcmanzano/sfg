@@ -58,6 +58,8 @@ export interface UIStrings {
   cookieAccept: string;
   cookieReject: string;
   cookieSettings: string;
+  themeToDark: string;
+  themeToLight: string;
 }
 
 export const UI: Record<Locale, UIStrings> = {
@@ -124,6 +126,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'Accepta',
     cookieReject: 'Rebutja',
     cookieSettings: 'Galetes',
+    themeToDark: 'Canviar a mode fosc',
+    themeToLight: 'Canviar a mode clar',
   },
   es: {
     tagline: 'Sant Feliu de Guíxols como un ganxó',
@@ -188,6 +192,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'Aceptar',
     cookieReject: 'Rechazar',
     cookieSettings: 'Cookies',
+    themeToDark: 'Cambiar a modo oscuro',
+    themeToLight: 'Cambiar a modo claro',
   },
   en: {
     tagline: 'Sant Feliu de Guíxols like a local',
@@ -252,6 +258,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'Accept',
     cookieReject: 'Reject',
     cookieSettings: 'Cookie preferences',
+    themeToDark: 'Switch to dark mode',
+    themeToLight: 'Switch to light mode',
   },
   fr: {
     tagline: 'Sant Feliu de Guíxols comme un ganxó',
@@ -316,6 +324,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'Accepter',
     cookieReject: 'Refuser',
     cookieSettings: 'Cookies',
+    themeToDark: 'Passer en mode sombre',
+    themeToLight: 'Passer en mode clair',
   },
   de: {
     tagline: 'Sant Feliu de Guíxols wie ein Einheimischer',
@@ -380,6 +390,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'Akzeptieren',
     cookieReject: 'Ablehnen',
     cookieSettings: 'Cookies',
+    themeToDark: 'In den Dunkelmodus wechseln',
+    themeToLight: 'In den Hellmodus wechseln',
   },
   'nl-be': {
     tagline: 'Sant Feliu de Guíxols zoals een local',
@@ -444,6 +456,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'Accepteren',
     cookieReject: 'Weigeren',
     cookieSettings: 'Cookies',
+    themeToDark: 'Schakel naar donkere modus',
+    themeToLight: 'Schakel naar lichte modus',
   },
   nl: {
     tagline: 'Sant Feliu de Guíxols als een local',
@@ -508,6 +522,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'Accepteren',
     cookieReject: 'Weigeren',
     cookieSettings: 'Cookies',
+    themeToDark: 'Schakel naar donkere modus',
+    themeToLight: 'Schakel naar lichte modus',
   },
   it: {
     tagline: 'Sant Feliu de Guíxols come un ganxó',
@@ -572,6 +588,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'Accetta',
     cookieReject: 'Rifiuta',
     cookieSettings: 'Cookie',
+    themeToDark: 'Passa alla modalità scura',
+    themeToLight: 'Passa alla modalità chiara',
   },
   ar: {
     tagline: 'سانت فيليو دي غيكسولس كما يعيشها أهلها',
@@ -636,6 +654,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: 'قبول',
     cookieReject: 'رفض',
     cookieSettings: 'إعدادات ملفات تعريف الارتباط',
+    themeToDark: 'التبديل إلى الوضع الداكن',
+    themeToLight: 'التبديل إلى الوضع الفاتح',
   },
   zh: {
     tagline: '像本地人一样玩转圣费柳德吉肖尔斯',
@@ -700,6 +720,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: '同意',
     cookieReject: '拒绝',
     cookieSettings: 'Cookie 设置',
+    themeToDark: '切换到深色模式',
+    themeToLight: '切换到浅色模式',
   },
   ja: {
     tagline: '地元目線のサン・フェリウ・デ・ギホルス',
@@ -764,6 +786,8 @@ export const UI: Record<Locale, UIStrings> = {
     cookieAccept: '同意する',
     cookieReject: '拒否する',
     cookieSettings: 'Cookie設定',
+    themeToDark: 'ダークモードに切り替え',
+    themeToLight: 'ライトモードに切り替え',
   },
 };
 

@@ -243,14 +243,17 @@ const articleMeta = {
     gap: 0.5rem;
     padding: 0.55rem 1.05rem;
     border-radius: 999px;
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--inv-bg);
+    border: 1px solid var(--inv-border);
+    color: var(--inv-fg);
     font-size: 0.88rem;
     font-weight: 600;
-    transition: background 0.18s, transform 0.18s var(--ease);
+    transition: background 0.18s, border-color 0.18s, transform 0.18s var(--ease);
   }
   .wikiloc-link:hover {
     background: var(--accent);
+    border-color: var(--accent);
+    color: #fffdf7;
     transform: translateY(-1px);
   }
   .sources {

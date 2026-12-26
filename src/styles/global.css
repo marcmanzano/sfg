@@ -1,8 +1,10 @@
 /* Ganxons design system — Mediterranean Coolors accents on pure white canvas
-   (#FFFFFF bg & cards, #3D405B navy ink/footer, #E07A5F terracotta,
-   #81B29A sage, #F2CC8F ochre, #F4F1DE warm cream on dark surfaces). */
+   (Light) & deep Mediterranean twilight canvas (Dark), with #3D405B navy,
+   #E07A5F terracotta, #81B29A sage, #F2CC8F ochre, #F4F1DE warm cream. */
 
 :root {
+  color-scheme: light;
+
   --bg: #ffffff;
   --bg-subtle: #f4f5f7;
   --surface: #ffffff;
@@ -25,6 +27,13 @@
   --ochre: #f2cc8f;
   --ochre-soft: #fbf1db;
   --ochre-ink: #7a5416;
+  --ochre-border: rgb(242 204 143 / 0.75);
+
+  --inv-bg: #3d405b;
+  --inv-fg: #f4f1de;
+  --inv-border: #3d405b;
+  --footer-bg: #3d405b;
+  --backdrop: rgb(61 64 91 / 0.28);
 
   --live-green: #81b29a;
 
@@ -41,6 +50,43 @@
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --wrap: min(1220px, 100% - 2.5rem);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #141621;
+  --bg-subtle: #1c1f2e;
+  --surface: #202436;
+  --cream: #f4f1de;
+  --ink: #f4f1de;
+  --ink-soft: #d1d5e5;
+  --muted: #989eb6;
+  --line: #2d3249;
+  --line-strong: #434a68;
+
+  --accent: #e6866c;
+  --accent-hover: #f19e87;
+  --accent-soft: rgb(224 122 95 / 0.18);
+  --accent-ink: #f5a690;
+
+  --sage: #81b29a;
+  --sage-soft: rgb(129 178 154 / 0.18);
+  --sage-ink: #a4d4bc;
+
+  --ochre: #f2cc8f;
+  --ochre-soft: rgb(242 204 143 / 0.16);
+  --ochre-ink: #f6d9a8;
+  --ochre-border: rgb(242 204 143 / 0.32);
+
+  --inv-bg: #3d405b;
+  --inv-fg: #f4f1de;
+  --inv-border: #55597d;
+  --footer-bg: #0e1019;
+  --backdrop: rgb(8 10 18 / 0.56);
+
+  --shadow-s: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px rgb(0 0 0 / 0.24);
+  --shadow-m: 0 6px 18px rgb(0 0 0 / 0.42), 0 16px 36px rgb(0 0 0 / 0.34);
 }
 
 html[lang='ar'] {
