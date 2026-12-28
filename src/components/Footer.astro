@@ -1,40 +1,44 @@
 ---
-import type { Locale } from '../i18n/locales';
-import { CATEGORIES, t } from '../i18n/ui';
+import { LOCALES, LOCALE_META, type Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
 import { paths } from '../lib/content';
 import { SITE } from '../site';
+import { FOOTER_WAVE_PATH, GANXONS_WORDMARK_PATH } from '../data/design';
+import { v6 } from '../data/v6-copy';
 
 interface Props {
   locale: Locale;
+  altPath?: string;
 }
-const { locale } = Astro.props;
+
+const { locale, altPath = '' } = Astro.props;
 const ui = t(locale);
+const copy = v6(locale);
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-  <div class="wrap cols">
-    <div class="about">
-      <a href={paths.home(locale)} class="word" dir="ltr">ganxons<span class="dot" aria-hidden="true">.</span></a>
-      <p class="claim">{ui.footerClaim}</p>
-      <p class="tag">{ui.tagline}</p>
+<footer class="pie5">
+  <svg class="olas" aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none">
+    <path fill="currentColor" d={FOOTER_WAVE_PATH} />
+  </svg>
+  <div class="pie5-inner">
+    <div class="pie-brand">
+      <a href={paths.home(locale)} class="pie-logo" aria-label={SITE.name}>
+        <svg role="img" aria-label="ganxons" viewBox="0 0 3621 809">
+          <path fill="currentColor" d={GANXONS_WORDMARK_PATH} />
+          <circle cx="3545" cy="469" r="76" fill="#F7BA05" />
+        </svg>
+      </a>
+      <p class="pie-claim">{ui.footerClaim}</p>
+      <p class="pie-mail">
+        <a class="sub" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
     </div>
-    <div>
-      <h2>{ui.explore}</h2>
-      <ul role="list">
-        {
-          CATEGORIES.map((c) => (
-            <li>
-              <a href={paths.category(locale, c)}>{ui.nav[c]}</a>
-            </li>
-          ))
-        }
+
+    <div class="pie-links">
+      <ul role="list" class="pie-nav">
         <li><a href={paths.authors(locale)}>{ui.authors}</a></li>
-      </ul>
-    </div>
-    <div>
-      <h2>{ui.legal}</h2>
-      <ul role="list">
+        <li><a href={paths.page(locale, 'ai-disclosure')}>{ui.aiDisclosure}</a></li>
         <li><a href={paths.page(locale, 'legal-notice')}>{ui.legalNotice}</a></li>
         <li><a href={paths.page(locale, 'privacy')}>{ui.privacy}</a></li>
         {
@@ -46,111 +50,148 @@ const year = new Date().getFullYear();
             </li>
           )
         }
-        <li><a href={paths.page(locale, 'ai-disclosure')}>{ui.aiDisclosure}</a></li>
         <li><a href={paths.rssPage(locale)}>RSS</a></li>
-        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
       </ul>
+
+      <ul id="idiomas" role="list" aria-label={ui.language} class="pie-langs">
+        {
+          LOCALES.map((l) => (
+            <li>
+              <a
+                href={`/${l}/${altPath}`}
+                hreflang={LOCALE_META[l].hreflang}
+                lang={LOCALE_META[l].hreflang}
+                aria-current={l === locale ? 'true' : undefined}
+                class:list={[{ sub: l === locale }]}
+              >
+                {LOCALE_META[l].name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="cr pie-copy">
+        © {year} {SITE.name}, {SITE.town}. {copy.footerColorNote}
+      </p>
     </div>
-  </div>
-  <div class="wrap bottom">
-    <span dir="ltr">© {year} {SITE.name} · {SITE.town}</span>
+
+    <img class="dib" src="/images/v6/icons/footer-wave.svg" alt="" width="270" height="190" loading="lazy" />
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    margin-top: 4rem;
+  .pie5 {
+    position: relative;
+    margin-top: clamp(84px, 9vw, 136px);
     background: var(--footer-bg);
-    border-top: 1px solid rgb(244 241 222 / 0.14);
-    color: rgb(244 241 222 / 0.84);
-    padding-top: 3rem;
+    color: var(--footer-ink);
   }
 
-  .cols {
+  .olas {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% - 1px);
+    width: 100%;
+    height: clamp(26px, 3.4vw, 54px);
+    display: block;
+    color: var(--footer-bg);
+  }
+
+  .pie5-inner {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 2.25rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 3fr);
+    gap: 48px 64px;
+    align-items: end;
+    padding: 72px var(--m) 44px;
+  }
+
+  .pie-logo {
+    display: block;
+    width: min(330px, 78%);
+    color: var(--footer-ink);
+  }
+
+  .pie-logo:hover {
+    text-decoration: none;
+  }
+
+  .pie-logo svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pie-claim {
+    margin-top: 26px;
+    max-width: 420px;
+    font-size: 21px;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+
+  .pie-mail {
+    margin-top: 12px;
+  }
+
+  .pie-links ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin-bottom: 14px;
+  }
+
+  .footer-action {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .footer-action:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+  }
+
+  .pie-copy {
+    color: var(--footer-ink);
+    opacity: 0.84;
+  }
+
+  .dib {
+    width: 100%;
+    max-width: 270px;
+    height: auto;
+    margin-inline-start: auto;
+  }
+
+  @media (max-width: 1180px) {
+    .pie5-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .dib {
+      display: none;
+    }
   }
 
   @media (max-width: 760px) {
-    .cols {
-      grid-template-columns: 1fr 1fr;
+    .pie5-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+      padding: 52px var(--m) 32px;
     }
-    .about {
-      grid-column: 1 / -1;
+    .pie-links ul {
+      gap: 0 22px;
     }
-  }
-
-  .word {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.65rem;
-    color: var(--cream);
-    letter-spacing: -0.04em;
-  }
-
-  .dot {
-    color: var(--accent);
-  }
-
-  .claim {
-    margin-top: 0.7rem;
-    max-width: 38ch;
-    color: rgb(244 241 222 / 0.86);
-    font-size: 0.94rem;
-  }
-
-  .tag {
-    margin-top: 0.45rem;
-    font-size: 0.9rem;
-    color: rgb(244 241 222 / 0.65);
-  }
-
-  h2 {
-    font-family: var(--font-body);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ochre);
-    margin-bottom: 0.8rem;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.42rem;
-  }
-
-  a:not(.word),
-  .footer-action {
-    color: rgb(244 241 222 / 0.84);
-    font-size: 0.92rem;
-    transition: color 0.16s;
-  }
-
-  .footer-action {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: inherit;
-    font-size: 0.92rem;
-    cursor: pointer;
-    text-align: start;
-  }
-
-  a:not(.word):hover,
-  .footer-action:hover {
-    color: var(--ochre);
-  }
-
-  .bottom {
-    margin-top: 2.5rem;
-    padding-block: 1.15rem;
-    border-top: 1px solid rgb(244 241 222 / 0.16);
-    font-size: 0.82rem;
-    color: rgb(244 241 222 / 0.65);
+    .pie5 li a,
+    .pie5 li button,
+    .pie5 p a {
+      display: inline-block;
+      min-width: 44px;
+      padding: 10px 0;
+    }
   }
 </style>

@@ -1,0 +1,212 @@
+---
+import type { Locale } from '../i18n/locales';
+import { PAPER_CLIPS } from '../data/design';
+import { v6 } from '../data/v6-copy';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = v6(locale);
+const winds = copy.winds;
+---
+
+<section class="viento" aria-labelledby="h-viento" data-winds={JSON.stringify(winds)}>
+  <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.viento};`} />
+  <div class="viento-inner">
+    <div class="t5">
+      <h2 id="h-viento">{copy.windTitle}</h2>
+      <p class="viento-sub">{copy.windSub}</p>
+      <div class="vs" role="group" aria-label={copy.windAria}>
+        {
+          winds.map((w, i) => (
+            <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-viento={i}>
+              {w.name}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <svg class="flecha" role="img" aria-label={winds[0].from} viewBox="0 0 240 240" style={`transform: rotate(${winds[0].deg});`}>
+      <path
+        fill="#E24163"
+        d="M121 4C138 3 150 16 149 33C151 50 138 64 120 63C104 65 90 52 91 35C89 18 103 5 121 4Z"
+      />
+      <path
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-width="7"
+        stroke-linejoin="round"
+        d="M46 143C62 138 84 144 103 140C100 121 104 100 101 86C113 82 128 88 140 84C137 102 142 121 138 141C157 138 177 144 195 139C173 169 147 205 121 235C96 206 70 172 46 143Z"
+      />
+    </svg>
+
+    <div class="res" aria-live="polite">
+      <p class="v-from" data-v="de">{winds[0].from}</p>
+      <p class="ver" data-v="veredicto">{winds[0].verdict}</p>
+      <p class="v-reason" data-v="motivo">{winds[0].reason}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.viento').forEach((root) => {
+    const raw = root.dataset.winds;
+    if (!raw) return;
+    let winds: { name: string; from: string; deg: string; verdict: string; reason: string }[] = [];
+    try {
+      winds = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-viento]'));
+    const arrow = root.querySelector<SVGElement>('.flecha');
+    const deEl = root.querySelector<HTMLElement>('[data-v="de"]');
+    const verEl = root.querySelector<HTMLElement>('[data-v="veredicto"]');
+    const motEl = root.querySelector<HTMLElement>('[data-v="motivo"]');
+
+    buttons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        const w = winds[idx];
+        if (!w) return;
+        buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === idx)));
+        if (arrow) {
+          arrow.style.transform = `rotate(${w.deg})`;
+          arrow.setAttribute('aria-label', w.from);
+        }
+        if (deEl) deEl.textContent = w.from;
+        if (verEl) verEl.textContent = w.verdict;
+        if (motEl) motEl.textContent = w.reason;
+      });
+    });
+  });
+</script>
+
+<style>
+  .viento {
+    position: relative;
+    margin: clamp(56px, 6vw, 88px) var(--m) 0;
+    color: var(--paper-ink);
+  }
+
+  .viento > .pp {
+    background: var(--sun);
+  }
+
+  .viento-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) 210px minmax(0, 6fr);
+    gap: 32px 56px;
+    align-items: center;
+    padding: clamp(40px, 4.6vw, 68px) clamp(28px, 3.6vw, 56px);
+  }
+
+  .viento h2 {
+    font-size: clamp(40px, 4.4vw, 64px);
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    color: var(--paper-ink);
+  }
+
+  .viento-sub {
+    margin-top: 14px;
+    font-size: 19px;
+    max-width: 430px;
+    line-height: 1.4;
+  }
+
+  .vs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 26px;
+  }
+
+  .vs button {
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid var(--paper-ink);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--paper-ink);
+    font-size: 18px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .vs button[aria-pressed='true'] {
+    background: var(--paper-ink);
+    color: var(--sun);
+  }
+
+  .flecha {
+    display: block;
+    width: 100%;
+    max-width: 190px;
+    margin: 0 auto;
+    color: var(--paper-ink);
+    transition: transform 0.5s var(--ease);
+  }
+
+  .v-from {
+    font-size: 19px;
+  }
+
+  .ver {
+    margin-top: 10px;
+    font-size: clamp(32px, 3.5vw, 52px);
+    letter-spacing: -0.045em;
+    line-height: 1.04;
+    color: var(--paper-ink);
+  }
+
+  .v-reason {
+    margin-top: 14px;
+    font-size: 19px;
+    line-height: 1.4;
+    max-width: 480px;
+  }
+
+  @media (max-width: 1180px) {
+    .viento-inner {
+      grid-template-columns: minmax(0, 1fr) 150px;
+    }
+    .viento .res {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .viento {
+      margin: 44px 0 0;
+    }
+    .viento-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+      padding: 38px 20px 40px;
+    }
+    .viento h2 {
+      font-size: 40px;
+      padding-inline-end: 78px;
+    }
+    .vs button {
+      flex: 1 1 auto;
+      padding: 0 14px;
+      font-size: 17px;
+    }
+    .flecha {
+      position: absolute;
+      inset-inline-end: 20px;
+      top: 36px;
+      width: 62px;
+    }
+    .viento .res {
+      grid-column: auto;
+    }
+    .ver {
+      font-size: 34px;
+    }
+  }
+</style>

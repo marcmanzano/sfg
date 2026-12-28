@@ -1,12 +1,15 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
-import PhotoCredit from '../../../components/PhotoCredit.astro';
+import WindCompass from '../../../components/WindCompass.astro';
 import photos from '../../../data/photos.json';
-import { LOCALES, type Locale } from '../../../i18n/locales';
+import { LOCALES, LOCALE_META, type Locale } from '../../../i18n/locales';
 import { CATEGORIES, t, type Category } from '../../../i18n/ui';
-import { getByCategory } from '../../../lib/content';
+import { getByCategory, paths } from '../../../lib/content';
 import { buildCategoryJsonLd } from '../../../lib/seo';
+import { CATEGORY_DESIGN, PAPER_CLIPS } from '../../../data/design';
+import { AGENDA_EVENTS, EXHIBITION_ITEMS, YEAR_ROUND_ITEMS, eventDesc } from '../../../data/agenda';
+import { v6 } from '../../../data/v6-copy';
 
 export function getStaticPaths() {
   return LOCALES.flatMap((lang) => CATEGORIES.map((category) => ({ params: { lang, category } })));
@@ -15,9 +18,12 @@ export function getStaticPaths() {
 const locale = Astro.params.lang as Locale;
 const category = Astro.params.category as Category;
 const ui = t(locale);
+const copy = v6(locale);
+const intl = LOCALE_META[locale].intl;
 const articles = await getByCategory(locale, category);
 const [lead, ...rest] = articles;
-const idx = String(CATEGORIES.indexOf(category) + 1).padStart(2, '0');
+const design = CATEGORY_DESIGN[category];
+
 const wikilocByLocale: Partial<Record<Locale, string>> = {
   ca: 'https://ca.wikiloc.com/rutes/senderisme/espanya/catalunya/sant-feliu-de-guixols',
   es: 'https://es.wikiloc.com/rutas/senderismo/espana/cataluna/sant-feliu-de-guixols',
@@ -28,6 +34,31 @@ const wikilocByLocale: Partial<Record<Locale, string>> = {
   'nl-be': 'https://nl.wikiloc.com/routes/wandelen/spanje/catalonie/sant-feliu-de-guixols',
 };
 const wikilocUrl = wikilocByLocale[locale] ?? 'https://www.wikiloc.com/trails/hiking/spain/catalonia/sant-feliu-de-guixols';
+
+// Group Agenda events by YYYY-MM for the V6 chronological calendar
+const monthGroups = (() => {
+  const map = new Map<string, typeof AGENDA_EVENTS>();
+  for (const ev of AGENDA_EVENTS) {
+    const key = ev.date.slice(0, 7);
+    if (!map.has(key)) map.set(key, []);
+    map.get(key)!.push(ev);
+  }
+  const monthFmt = new Intl.DateTimeFormat(intl, { month: 'long', timeZone: 'UTC' });
+  const dayFmt = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+  return [...map.entries()].map(([ym, list]) => ({
+    ym,
+    label: cap(monthFmt.format(new Date(`${ym}-15T12:00:00Z`))),
+    events: list.map((ev) => ({
+      ...ev,
+      shortDate: dayFmt.format(new Date(`${ev.date}T12:00:00Z`)),
+      descText: eventDesc(ev, locale),
+    })),
+  }));
+})();
+
+const longDateFmt = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const yearRound = YEAR_ROUND_ITEMS[locale] ?? YEAR_ROUND_ITEMS.en;
 const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
 ---
 
@@ -40,156 +71,559 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
   imageAlt={photos[category].caption}
   jsonLd={jsonLd}
 >
-  <section class="wrap cat-hero reveal">
-    <div class="copy">
-      <span class="section-kicker">{idx} · {ui.explore}</span>
-      <h1>{ui.nav[category]}</h1>
-      <p>{ui.catDesc[category]}</p>
-      <div class="cat-actions">
-        <span class="count">{articles.length} {ui.articles}</span>
-        {
-          category === 'routes' && (
-            <a class="wikiloc-btn" href={wikilocUrl} target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor" />
-              </svg>
-              <span>{ui.wikilocCta}</span>
-              <span aria-hidden="true">↗</span>
+  {
+    category === 'events' ? (
+      <>
+        <div class="agt">
+          <h1>{ui.nav.events}</h1>
+          <p>
+            {copy.agendaIntro}{' '}
+            <a class="sub" href="https://visitguixols.com/ca/agenda" target="_blank" rel="noopener noreferrer">
+              Visit Guíxols
             </a>
-          )
-        }
-      </div>
-    </div>
-    <figure class="cat-media">
-      <img src={photos[category].image} alt={photos[category].caption} width="1400" height="933" fetchpriority="high" />
-      <PhotoCredit locale={locale} photo={category} />
-    </figure>
-  </section>
-
-  <div class="wrap content">
-    {lead && <ArticleCard locale={locale} article={lead} variant="feature" eager />}
-    {
-      rest.length > 0 && (
-        <div class="grid grid-3 rest">
-          {rest.map((a) => (
-            <ArticleCard locale={locale} article={a} />
-          ))}
+          </p>
         </div>
-      )
-    }
-    {articles.length === 0 && <p class="empty">{ui.noArticles}</p>}
-  </div>
+
+        {monthGroups.map((group) => (
+          <section class="mes" aria-labelledby={`m-${group.ym}`}>
+            <h2 id={`m-${group.ym}`}>{group.label}</h2>
+            <ul class="evs" role="list">
+              {group.events.map((ev) => (
+                <li id={`agenda-${ev.id}`} data-f={ev.date}>
+                  <span class="pp" aria-hidden="true" style={`clip-path: ${ev.clip};`} />
+                  <div class="ev">
+                    <p class="fe">{ev.shortDate}</p>
+                    <div>
+                      <p class="hoyt">{copy.today}</p>
+                      <h3>{ev.title}</h3>
+                      <p class="de">{ev.descText}</p>
+                    </div>
+                    <p class="lu">{ev.venue || (ev.start ? copy.tbcVenue : copy.tbcTimeVenue)}</p>
+                    <p class="ho">
+                      {ev.start}
+                      {ev.end && ` – ${ev.end}`}
+                      {ev.price && (
+                        <>
+                          <br />
+                          <span class="pr">{ev.price}</span>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        <div class="dos">
+          <section aria-labelledby="h-siempre">
+            <h2 id="h-siempre">{copy.allYear}</h2>
+            <ul role="list">
+              {yearRound.map((it) => (
+                <li>
+                  <b>{it.title}</b>
+                  {it.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="h-expo">
+            <h2 id="h-expo">{copy.exhibitions}</h2>
+            <ul role="list">
+              {EXHIBITION_ITEMS.map((ex) => (
+                <li>
+                  <b>{ex.title}</b>
+                  {ex.venue}, {copy.untilDatePrefix} {longDateFmt.format(new Date(`${ex.until}T12:00:00Z`))}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {articles.length > 0 && (
+          <section class="sec" aria-labelledby="h-ag-art">
+            <div class="cab">
+              <h2 id="h-ag-art">{copy.moreStories}</h2>
+            </div>
+            <div class="grid grid-3">
+              {articles.map((a) => (
+                <ArticleCard locale={locale} article={a} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <p class="fin">
+          <a class="ir" href={paths.home(locale)}>
+            {copy.backHome}
+            <svg class="fl" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1.2 8H20.4M13.6 1.4 20.6 8 13.6 14.6" />
+            </svg>
+          </a>
+        </p>
+
+        <script>
+          const parts = Object.fromEntries(
+            new Intl.DateTimeFormat('en-GB', {
+              timeZone: 'Europe/Madrid',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            })
+              .formatToParts(new Date())
+              .map((x) => [x.type, x.value]),
+          );
+          const realHoy = `${parts.year}-${parts.month}-${parts.day}`;
+          const rows = Array.from(document.querySelectorAll<HTMLLIElement>('.evs li[data-f]'));
+          if (rows.length) {
+            const firstF = rows[0].dataset.f || '';
+            const lastF = rows[rows.length - 1].dataset.f || '';
+            const hoy = realHoy < firstF || realHoy > lastF ? firstF : realHoy;
+            let highlighted = false;
+            rows.forEach((li) => {
+              const f = li.dataset.f || '';
+              const past = f < hoy;
+              li.dataset.ido = String(past);
+              const isToday = f === hoy;
+              const isNext = !past && !highlighted;
+              if (isToday || isNext) {
+                li.dataset.hoy = 'true';
+                highlighted = true;
+                const hoyLabel = li.querySelector<HTMLElement>('.hoyt');
+                if (hoyLabel) hoyLabel.hidden = !isToday;
+              } else {
+                li.dataset.hoy = 'false';
+              }
+            });
+            document.querySelectorAll<HTMLElement>('.mes').forEach((sec) => {
+              const visible = sec.querySelectorAll('.evs li:not([data-ido="true"])').length;
+              sec.hidden = visible === 0;
+            });
+          }
+        </script>
+      </>
+    ) : (
+      <>
+        <div class="tit">
+          <div class="iz">
+            <div class="cat-stamp" style={`transform: rotate(${design.rotate});`}>
+              <span class="pp" aria-hidden="true" style={`background: ${design.color}; clip-path: ${design.paperClip};`} />
+              <img src={design.icon} alt="" style={`max-width: ${design.iconMaxW}; max-height: ${design.iconMaxH};`} />
+            </div>
+            <div>
+              <h1>{ui.nav[category]}</h1>
+              <p class="en">{ui.catDesc[category]}</p>
+              <div class="cat-actions">
+                <span class="cr">
+                  {articles.length} {ui.articles}
+                </span>
+                {category === 'routes' && (
+                  <a class="cta-pill" href={wikilocUrl} target="_blank" rel="noopener noreferrer">
+                    <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.cta};`} />
+                    <span>{ui.wikilocCta} ↗</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <figure class="foto5">
+            <img
+              class="cubre"
+              src={category === 'sea' ? '/images/v6/ametller.webp' : photos[category].image}
+              alt={photos[category].caption}
+              width="1600"
+              height="900"
+              fetchpriority="high"
+            />
+          </figure>
+        </div>
+
+        <div class="datos">
+          <span class="cr">
+            {photos[category].credit ? `${photos[category].caption} · ${photos[category].credit}` : photos[category].caption}
+          </span>
+        </div>
+
+        {category === 'sea' && <WindCompass locale={locale} />}
+
+        <section class="sec">
+          {lead && (
+            <div class="lead-wrap">
+              <ArticleCard locale={locale} article={lead} variant="feature" eager />
+            </div>
+          )}
+          {rest.length > 0 && (
+            <div class="grid grid-3 rest">
+              {rest.map((a) => (
+                <ArticleCard locale={locale} article={a} />
+              ))}
+            </div>
+          )}
+          {articles.length === 0 && <p class="empty">{ui.noArticles}</p>}
+        </section>
+
+        <p class="fin">
+          <a class="ir" href={paths.home(locale)}>
+            {copy.backHome}
+            <svg class="fl" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1.2 8H20.4M13.6 1.4 20.6 8 13.6 14.6" />
+            </svg>
+          </a>
+        </p>
+      </>
+    )
+  }
 </BaseLayout>
 
 <style>
-  .cat-hero {
+  /* V6 Agenda Page */
+  .agt {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(1.5rem, 4vw, 3rem);
-    padding-block: clamp(1.75rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.5rem);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 12px 48px;
+    align-items: end;
+    padding: 44px var(--m) 0;
+  }
+
+  .agt h1 {
+    font-size: clamp(72px, 9.6vw, 152px);
+    letter-spacing: -0.065em;
+    line-height: 0.86;
+  }
+
+  .agt p {
+    font-size: 18px;
+    line-height: 1.42;
+    max-width: 460px;
+  }
+
+  .mes {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 10fr);
+    gap: 0 32px;
+    padding: clamp(48px, 5vw, 76px) var(--m) 0;
+  }
+
+  .mes h2 {
+    font-size: clamp(28px, 2.6vw, 38px);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+  }
+
+  .evs li {
+    position: relative;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 16px;
+  }
+
+  .evs li:last-child {
     border-bottom: 1px solid var(--line);
   }
 
-  .copy {
+  .ev {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(112px, 11.4vw, 170px) minmax(0, 1fr) minmax(0, 0.62fr) 6.4em;
+    gap: 0 24px;
+    align-items: baseline;
+    padding: 18px 0 20px;
+  }
+
+  .ev .fe {
+    font-size: clamp(38px, 4vw, 58px);
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+    white-space: nowrap;
+  }
+
+  .ev h3 {
+    font-size: clamp(24px, 2vw, 30px);
+    letter-spacing: -0.04em;
+    line-height: 1.12;
+  }
+
+  .ev .de {
+    margin-top: 6px;
+    max-width: 460px;
+    line-height: 1.4;
+  }
+
+  .ev .lu,
+  .ev .ho {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .ev .ho {
+    text-align: end;
+  }
+
+  .ev .hoyt {
+    display: none;
+  }
+
+  .evs li .pp {
+    display: none;
+    inset: -1px -18px;
+    background: var(--sun);
+  }
+
+  .evs li[data-hoy='true'] {
+    color: var(--paper-ink);
+  }
+
+  .evs li[data-hoy='true'] .pp {
+    display: block;
+  }
+
+  .evs li[data-hoy='true'] .hoyt {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 17px;
+  }
+
+  .evs li[data-ido='true'] {
+    display: none;
+  }
+
+  .dos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 48px;
+    padding: clamp(48px, 5vw, 76px) var(--m) 0;
+  }
+
+  .dos h2 {
+    padding-bottom: 12px;
+    font-size: clamp(25px, 2.1vw, 30px);
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+
+  .dos li {
+    border-top: 1px solid var(--line);
+    padding: 12px 0 14px;
+    line-height: 1.4;
+  }
+
+  .dos b {
+    display: block;
+    font-weight: 400;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+  }
+
+  /* V6 Category Split Hero (.tit) */
+  .tit {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 0 clamp(28px, 4vw, 64px);
+    margin-top: 12px;
+    padding-inline-start: var(--m);
+    align-items: stretch;
+  }
+
+  .tit .iz {
+    padding-top: 28px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    justify-content: flex-end;
+    gap: clamp(24px, 3vw, 44px);
   }
 
-  h1 {
-    font-size: clamp(2.1rem, 4.8vw, 3.4rem);
-    font-weight: 700;
-    color: var(--ink);
+  .cat-stamp {
+    position: relative;
+    width: clamp(92px, 9.5vw, 136px);
+    aspect-ratio: 1 / 1.24;
+    container-type: inline-size;
+    display: grid;
+    place-items: center;
   }
 
-  .copy p {
-    margin-top: 0.75rem;
-    max-width: 48ch;
-    color: var(--ink-soft);
-    font-size: 1.06rem;
-    line-height: 1.58;
+  .cat-stamp img {
+    position: relative;
+    width: auto;
+    height: auto;
+  }
+
+  .tit h1 {
+    font-size: clamp(54px, 6.8vw, 112px);
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+  }
+
+  .tit .en {
+    margin-top: 18px;
+    max-width: 490px;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+    line-height: 1.34;
   }
 
   .cat-actions {
+    margin-top: 18px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.65rem;
-    margin-top: 1.15rem;
+    gap: 12px 20px;
   }
 
-  .count {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.34rem 0.78rem;
-    border-radius: 999px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .wikiloc-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.42rem 0.9rem;
-    border-radius: 999px;
-    background: var(--inv-bg);
-    border: 1px solid var(--inv-border);
-    color: var(--inv-fg);
-    font-size: 0.82rem;
-    font-weight: 600;
-    transition: background 0.18s, border-color 0.18s, transform 0.18s var(--ease);
-  }
-
-  .wikiloc-btn:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fffdf7;
-    transform: translateY(-1px);
-  }
-
-  .cat-media {
+  .cta-pill {
     position: relative;
-    margin: 0;
-    border-radius: var(--radius-l);
-    overflow: hidden;
-    aspect-ratio: 16 / 10;
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 22px;
+    color: var(--paper-ink);
+    font-size: 16px;
+    text-decoration: none;
+  }
+
+  .cta-pill > .pp {
+    background: var(--sun);
+    transition: transform 0.25s;
+  }
+
+  .cta-pill:hover {
+    text-decoration: none;
+  }
+
+  .cta-pill:hover > .pp {
+    transform: rotate(-1deg);
+  }
+
+  .cta-pill > span:not(.pp) {
+    position: relative;
+  }
+
+  .tit .foto5 {
+    position: relative;
+    min-height: clamp(340px, 46vh, 560px);
     background: var(--bg-subtle);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-s);
   }
 
-  .cat-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .datos {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px var(--m) 0;
   }
 
-  .content {
-    padding-block: clamp(2rem, 4vw, 3rem);
-  }
-
-  .rest {
-    margin-top: 2rem;
+  .lead-wrap {
+    margin-bottom: 48px;
   }
 
   .empty {
-    text-align: center;
+    padding-block: 64px;
     color: var(--muted);
-    padding: 3rem 1.5rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
   }
 
-  @media (max-width: 820px) {
-    .cat-hero {
-      grid-template-columns: 1fr;
+  .fin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 32px;
+    padding: 48px var(--m) 0;
+  }
+
+  @media (max-width: 1180px) {
+    .mes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .agt {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .agt {
+      padding-top: 26px;
+      gap: 18px;
+    }
+    .agt h1 {
+      font-size: clamp(64px, 18vw, 92px);
+    }
+    .agt p {
+      font-size: 17px;
+    }
+    .ev {
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 0 14px;
+      padding: 16px 0 18px;
+    }
+    .ev > div {
+      display: contents;
+    }
+    .ev > *,
+    .ev > div > * {
+      grid-column: 2;
+    }
+    .ev .fe {
+      grid-column: 1;
+      grid-row: 1 / 9;
+      font-size: 32px;
+      line-height: 1.05;
+    }
+    .ev h3 {
+      order: 1;
+      font-size: 24px;
+    }
+    .ev .ho {
+      order: 2;
+      margin-top: 5px;
+      font-size: 17px;
+      text-align: start;
+    }
+    .ev .ho br {
+      display: none;
+    }
+    .ev .ho .pr::before {
+      content: ', ';
+    }
+    .ev .lu {
+      order: 3;
+      font-size: 17px;
+    }
+    .ev .de {
+      order: 4;
+      font-size: 16px;
+    }
+    .evs li .pp {
+      inset: -1px -16px;
+    }
+    .dos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tit {
+      display: flex;
+      flex-direction: column;
+      margin-top: 18px;
+      padding: 0 16px;
+    }
+    .tit .iz {
+      padding-top: 0;
+    }
+    .tit h1 {
+      font-size: clamp(48px, 13vw, 68px);
+    }
+    .tit .en {
+      font-size: 19px;
+      margin-top: 14px;
+    }
+    .tit .foto5 {
+      min-height: 0;
+      height: 300px;
+      margin: 24px -16px 0;
+    }
+    .datos {
+      justify-content: flex-start;
+    }
+    .fin {
+      padding-top: 36px;
     }
   }
 </style>

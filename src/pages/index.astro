@@ -4,9 +4,8 @@ import { LOCALES, LOCALE_META } from '../i18n/locales';
 import { UI } from '../i18n/ui';
 import { SITE } from '../site';
 import { PUBLISHER_ORG, SANT_FELIU_PLACE, WEBSITE_ID, ORG_ID, PLACE_ID } from '../lib/seo';
+import { GANXONS_WORDMARK_PATH } from '../data/design';
 
-// Root: detect the browser language and redirect to the matching locale.
-// Without JS, visitors and crawlers get a clean language picker + full metadata.
 const map = Object.fromEntries(LOCALES.map((l) => [l, l]));
 const rootJsonLd = {
   '@context': 'https://schema.org',
@@ -37,6 +36,7 @@ const rootJsonLd = {
     <meta name="geo.region" content="ES-GI" />
     <meta name="geo.placename" content={SITE.town} />
     <meta name="geo.position" content={`${SITE.lat};${SITE.lon}`} />
+    <link rel="preload" href="/fonts/tex-gyre-heros.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={`${SITE.url}/`} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
@@ -48,7 +48,7 @@ const rootJsonLd = {
     <meta property="og:title" content={`${SITE.name} — Sant Feliu de Guíxols`} />
     <meta property="og:description" content={UI.en.metaDescription} />
     <meta property="og:url" content={`${SITE.url}/`} />
-    <meta property="og:image" content={`${SITE.url}/images/hero.webp`} />
+    <meta property="og:image" content={`${SITE.url}/images/v6/hero-cala.webp`} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(rootJsonLd)} />
     <meta name="color-scheme" content="only light" />
@@ -90,35 +90,57 @@ const rootJsonLd = {
         display: grid;
         place-items: center;
         text-align: center;
+        padding: 24px;
+      }
+      .mark {
+        width: min(360px, 84vw);
+        margin-inline: auto;
+        color: var(--ink);
+      }
+      .mark svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      p {
+        margin-top: 10px;
+        font-size: 19px;
       }
       ul {
         list-style: none;
         padding: 0;
+        margin-top: 24px;
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 8px;
         justify-content: center;
-        max-width: 520px;
+        max-width: 540px;
       }
       a {
-        display: inline-block;
-        padding: 0.5rem 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 16px;
         border: 1px solid var(--line);
         border-radius: 999px;
-        background: var(--surface);
+        background: transparent;
       }
-      h1 {
-        font-size: 2.5rem;
-        color: var(--ink);
-      }
-      .dot {
-        color: var(--accent);
+      a:hover {
+        background: var(--sun);
+        border-color: var(--sun);
+        color: var(--paper-ink);
+        text-decoration: none;
       }
     </style>
   </head>
   <body>
     <main>
-      <h1>ganxons<span class="dot">.</span></h1>
+      <div class="mark">
+        <svg role="img" aria-label="ganxons" viewBox="0 0 3621 809">
+          <path fill="currentColor" d={GANXONS_WORDMARK_PATH} />
+          <circle cx="3545" cy="469" r="76" fill="#F7BA05" />
+        </svg>
+      </div>
       <p>Sant Feliu de Guíxols</p>
       <ul>
         {

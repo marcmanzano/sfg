@@ -28,6 +28,8 @@ interface Props {
   type?: 'website' | 'article';
   articleMeta?: ArticleMeta;
   noindex?: boolean;
+  /** Homepage uses the full-bleed V6 hero header instead of the inner .lg bar. */
+  isHome?: boolean;
   jsonLd?: Record<string, unknown>;
 }
 
@@ -35,18 +37,20 @@ const {
   locale,
   title,
   description,
-  image = '/images/hero.webp',
+  image = '/images/v6/hero-cala.webp',
   imageAlt,
   altPath = '',
   canonical,
   type = 'website',
   articleMeta,
   noindex = false,
+  isHome = false,
   jsonLd,
 } = Astro.props;
+
 const ui = t(locale);
 const meta = LOCALE_META[locale];
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${ui.tagline}`;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}, ${ui.tagline}`;
 const ogTitle = title ?? `${SITE.name} — ${ui.tagline}`;
 const desc = description ?? ui.metaDescription;
 const canonicalUrl = canonical ?? new URL(`/${locale}/${altPath}`, SITE.url).href;
@@ -56,18 +60,18 @@ const ogLocale = meta.intl.replace('-', '_');
 const altOgLocales = LOCALES.filter((l) => l !== locale).map((l) => LOCALE_META[l].intl.replace('-', '_'));
 
 const extraFonts: Partial<Record<Locale, string>> = {
-  ar: 'family=Noto+Kufi+Arabic:wght@500;700&family=Noto+Sans+Arabic:wght@400;600',
-  zh: 'family=Noto+Sans+SC:wght@400;600;700',
-  ja: 'family=Noto+Sans+JP:wght@400;600;700',
+  ar: 'https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600&display=swap',
+  zh: 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap',
+  ja: 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&display=swap',
 };
-const fontHref = `https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&${extraFonts[locale] ? extraFonts[locale] + '&' : ''}display=swap`;
+const scriptFontHref = extraFonts[locale];
 ---
 
 <!doctype html>
 <html lang={meta.hreflang} dir={meta.dir}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="only light" />
     <meta name="darkreader-lock" />
     <meta name="theme-color" content="#ffffff" />
@@ -89,9 +93,10 @@ const fontHref = `https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;
         var csMeta = document.querySelector('meta[name="color-scheme"]');
         if (csMeta) csMeta.setAttribute('content', scheme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#141621' : '#ffffff');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#111229' : '#ffffff');
       })();
     </script>
+
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <meta
@@ -103,6 +108,7 @@ const fontHref = `https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;
     <meta name="geo.position" content={`${SITE.lat};${SITE.lon}`} />
     <meta name="ICBM" content={`${SITE.lat}, ${SITE.lon}`} />
 
+    <link rel="preload" href="/fonts/tex-gyre-heros.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonicalUrl} />
     {LOCALES.map((l) => <link rel="alternate" hreflang={LOCALE_META[l].hreflang} href={new URL(`/${l}/${altPath}`, SITE.url).href} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(`/en/${altPath}`, SITE.url).href} />
@@ -142,17 +148,23 @@ const fontHref = `https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fontHref} />
+    {
+      scriptFontHref && (
+        <>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+          <link rel="stylesheet" href={scriptFontHref} />
+        </>
+      )
+    }
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <Header locale={locale} altPath={altPath} />
+    <Header locale={locale} altPath={altPath} showLogoBar={!isHome} />
     <main id="main">
       <slot />
     </main>
-    <Footer locale={locale} />
+    <Footer locale={locale} altPath={altPath} />
     <SearchModal locale={locale} />
     <CookieConsent locale={locale} />
   </body>

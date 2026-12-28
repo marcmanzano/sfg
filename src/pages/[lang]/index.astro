@@ -1,14 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ArticleCard from '../../components/ArticleCard.astro';
-import LiveNow from '../../components/LiveNow.astro';
-import PhotoCredit from '../../components/PhotoCredit.astro';
-import photos from '../../data/photos.json';
-import { LOCALES, type Locale } from '../../i18n/locales';
-import { CATEGORIES, t } from '../../i18n/ui';
+import { LOCALES, LOCALE_META, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
 import { getArticles, paths } from '../../lib/content';
 import { buildHomeJsonLd } from '../../lib/seo';
-import { SITE } from '../../site';
+import { CATEGORY_DESIGN, GANXONS_WORDMARK_PATH, PAPER_CLIPS, V6_CATEGORY_ORDER } from '../../data/design';
+import { AGENDA_EVENTS, eventDesc } from '../../data/agenda';
+import { v6 } from '../../data/v6-copy';
 
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -16,357 +14,1714 @@ export function getStaticPaths() {
 
 const locale = Astro.params.lang as Locale;
 const ui = t(locale);
+const copy = v6(locale);
+const intl = LOCALE_META[locale].intl;
 const all = await getArticles(locale);
 
-const guides = all
-  .filter((a) => a.entry.data.category === 'guides')
-  .sort((a, b) => Number(b.entry.data.featured) - Number(a.entry.data.featured))
-  .slice(0, 6);
-const stories = all.filter((a) => a.entry.data.category !== 'guides');
-const [lead, ...restLatest] = stories;
-const latest = restLatest.slice(0, 3);
-const weekAgo = Date.now() - 7 * 864e5;
-const usedSlugs = new Set([lead?.slug, ...latest.map((a) => a.slug)]);
-const highlights = stories
-  .filter((a) => !usedSlugs.has(a.slug))
-  .sort((a, b) => {
-    const sa = Number(a.entry.data.featured) * 2 + Number(a.entry.data.date.getTime() > weekAgo);
-    const sb = Number(b.entry.data.featured) * 2 + Number(b.entry.data.date.getTime() > weekAgo);
-    return sb - sa || b.entry.data.date.getTime() - a.entry.data.date.getTime();
-  })
-  .slice(0, 8);
+const featuredSlugs = new Set([
+  ...copy.moments.map((m) => m.slug),
+  'sant-feliu-de-guixols-amb-nens-guia-families',
+  '48-hores-sant-feliu-guixols-itinerari-local',
+]);
+
+const moreStories = all.filter((a) => !featuredSlugs.has(a.slug)).slice(0, 6);
+const fallbackStories = moreStories.length >= 3 ? moreStories : all.slice(0, 6);
+
+// Serialize localized events for live Europe/Madrid date hydration
+const clientEvents = AGENDA_EVENTS.map((e) => ({
+  id: e.id,
+  f: e.date,
+  h: e.start,
+  x: e.end ?? '',
+  t: e.title,
+  l: e.venue,
+  c: e.shortVenue ?? '',
+  p: e.price ?? '',
+  d: eventDesc(e, locale),
+}));
+
+const initialLead = clientEvents[0];
+const initialDest = clientEvents[1];
+const initialRows = clientEvents.slice(2, 7);
+
+function formatShortDate(iso: string) {
+  return new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+}
 
 const jsonLd = buildHomeJsonLd(locale, ui, all);
 ---
 
-<BaseLayout locale={locale} image={photos.hero.image} imageAlt={photos.hero.caption} jsonLd={jsonLd}>
-  <section class="wrap hero reveal">
-    <div class="hero-copy">
-      <p class="kicker">{ui.kicker}</p>
-      <h1>{ui.heroTitle}</h1>
-      <p class="sub">{ui.heroSub}</p>
+<BaseLayout
+  locale={locale}
+  isHome
+  image="/images/v6/hero-cala.webp"
+  imageAlt={copy.heroPhotoCredit}
+  jsonLd={jsonLd}
+>
+  <section
+    class="cabe"
+    aria-label={copy.heroTitle}
+    data-intl={intl}
+    data-agenda-base={paths.category(locale, 'events')}
+    data-events={JSON.stringify(clientEvents)}
+    data-today={copy.today}
+    data-tomorrow={copy.tomorrow}
+    data-tbc={copy.tbcVenue}
+    data-until={copy.untilWord}
+    data-sea-label={ui.sea}
+  >
+    <div class="marca">
+      <svg role="img" aria-label="ganxons" viewBox="0 0 3621 611">
+        <path fill="currentColor" d={GANXONS_WORDMARK_PATH} />
+        <circle class="pto" style="opacity: 0; transition: opacity 0.6s;" cx="3545" cy="469" r="76" fill="#F7BA05" />
+      </svg>
     </div>
-    <figure class="hero-media">
-      <img src={photos.hero.image} alt={photos.hero.caption} fetchpriority="high" width="2000" height="1500" />
-      <PhotoCredit locale={locale} photo="hero" />
-    </figure>
-  </section>
 
-  <div class="wrap live-wrap">
-    <LiveNow locale={locale} />
-  </div>
+    <div class="pres">
+      <h1>{copy.heroTitle}</h1>
+      <ul class="serv" role="list">
+        <li data-v="dia">{formatShortDate(initialLead.f)}</li>
+        <li data-v="mar">{ui.sea} 15 °C</li>
+        <li>{ui.sunset} <span data-v="puesta">17:23</span></li>
+      </ul>
+    </div>
 
-  {
-    lead && (
-      <section class="section wrap" aria-labelledby="latest">
-        <div class="section-head">
-          <div>
-            <span class="section-kicker">01 · {ui.latest}</span>
-            <h2 id="latest">{ui.latest}</h2>
-            <p>{ui.latestSub}</p>
-          </div>
-          <a class="link-arrow" href={paths.category(locale, 'news')}>
-            {ui.seeAll} <span class="arrow">→</span>
-          </a>
-        </div>
-        {latest.length > 0 ? (
-          <div class="magazine-grid">
-            <ArticleCard locale={locale} article={lead} variant="lead" eager />
-            <div class="magazine-stack">
-              {latest.map((a) => (
-                <ArticleCard locale={locale} article={a} variant="compact" />
-              ))}
-            </div>
-          </div>
-        ) : (
-          <ArticleCard locale={locale} article={lead} variant="feature" eager />
-        )}
-      </section>
-    )
-  }
-
-  {
-    guides.length > 0 && (
-      <section class="section wrap" aria-labelledby="start-here">
-        <div class="section-head">
-          <div>
-            <span class="section-kicker">{lead ? '02' : '01'} · {ui.nav.guides}</span>
-            <h2 id="start-here">{ui.startHere}</h2>
-            <p>{ui.startHereSub}</p>
-          </div>
-          <a class="link-arrow" href={paths.category(locale, 'guides')}>
-            {ui.seeAll} <span class="arrow">→</span>
-          </a>
-        </div>
-        {guides.length === 1 ? (
-          <ArticleCard locale={locale} article={guides[0]} variant="feature" eager={!lead} />
-        ) : (
-          <div class="grid grid-3">
-            {guides.map((a, i) => (
-              <ArticleCard locale={locale} article={a} eager={!lead && i < 3} />
-            ))}
-          </div>
-        )}
-      </section>
-    )
-  }
-
-  <section class="section wrap" aria-labelledby="explore">
-    <div class="section-head">
-      <div>
-        <span class="section-kicker">{lead ? '03' : '02'} · {SITE.town}</span>
-        <h2 id="explore">{ui.explore}</h2>
+    <div class="foto">
+      <img
+        class="cubre"
+        src="/images/v6/hero-cala.webp"
+        alt={copy.heroPhotoCredit}
+        fetchpriority="high"
+        width="2000"
+        height="1502"
+      />
+      <div aria-hidden="true" class="sol" style="left: 50%; top: 21%;" />
+      <div class="reloj" style="left: calc(50% + 44px); top: calc(21% - 18px);">
+        <span class="visually-hidden">{ui.localTime}: </span>
+        <span data-v="clock">--:--</span>
       </div>
     </div>
-    <ul class="tiles" role="list">
+
+    <a class="hoy" href={`${paths.category(locale, 'events')}#agenda-${initialLead.id}`}>
+      <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.hoy};`} />
+      <span class="hq">
+        <span data-v="h_cu">{copy.today}</span>
+        <span class="hh" data-v="h_h">{initialLead.h}</span>
+      </span>
+      <span class="ht" data-v="h_t">{initialLead.t}</span>
+      <span class="hl" data-v="h_l">{initialLead.l || copy.tbcVenue}</span>
+      <svg class="fl" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M1.2 8H20.4M13.6 1.4 20.6 8 13.6 14.6" />
+      </svg>
+    </a>
+
+    <p class="pie1 cr">{copy.heroPhotoCredit}</p>
+  </section>
+
+  <!-- 01. Un día en Sant Feliu (4-panel expandable accordion) -->
+  <section class="sec uno" aria-labelledby="h-dia">
+    <div class="cab">
+      <h2 id="h-dia">{copy.dayHeading}</h2>
+    </div>
+    <div class="mom" data-on="1">
+      <div class="tabs" role="group" aria-label={copy.dayAria}>
+        {
+          copy.moments.map((m, i) => (
+            <button type="button" class={`tab i${i}`} aria-pressed={i === 1 ? 'true' : 'false'}>
+              <span>{m.tab}</span>
+            </button>
+          ))
+        }
+      </div>
+      <div class="pista">
+        {
+          copy.moments.map((m, i) => {
+            const href = paths.article(locale, m.slug);
+            return (
+              <article class="esc">
+                <figure class={`ph i${i}`}>
+                  <img
+                    class="cubre"
+                    src={m.image}
+                    alt={m.alt}
+                    style={`object-position: ${m.objPos};`}
+                    loading={i === 1 ? 'eager' : 'lazy'}
+                    width="1600"
+                    height="1000"
+                  />
+                </figure>
+                <div class={`tx i${i}`}>
+                  <h3>
+                    <a href={href}>{m.title}</a>
+                  </h3>
+                  <div>
+                    <p class="por">{m.desc}</p>
+                    <a class="ir" href={href}>
+                      {m.cta}
+                      <svg class="fl" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1.2 8H20.4M13.6 1.4 20.6 8 13.6 14.6" />
+                      </svg>
+                    </a>
+                    <p class="cr">{m.credit}</p>
+                  </div>
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 02. Próximos días (Sky-blue cutout card + hairline upcoming rows) -->
+  <section id="proximos" class="sec" aria-labelledby="h-ag">
+    <div class="cab">
+      <h2 id="h-ag">{copy.upcomingHeading}</h2>
+      <a class="sub dd" href={paths.category(locale, 'events')}>{copy.seeAllAgenda}</a>
+    </div>
+    <div class="prox">
+      <a class="dest" href={`${paths.category(locale, 'events')}#agenda-${initialDest.id}`}>
+        <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.dest};`} />
+        <p class="cu">{copy.tomorrow}</p>
+        <p class="fe">{formatShortDate(initialDest.f)}</p>
+        <h3>{initialDest.t}</h3>
+        <p class="lu">
+          {initialDest.h ? `${initialDest.h}${initialDest.x ? ` – ${initialDest.x}` : ''}. ` : ''}
+          {initialDest.l || copy.tbcVenue}
+        </p>
+        <p class="de">{initialDest.d}</p>
+      </a>
+
+      <ul class="filas" role="list">
+        {
+          initialRows.map((ev) => (
+            <li>
+              <a class="fila" href={`${paths.category(locale, 'events')}#agenda-${ev.id}`}>
+                <span class="fe">{formatShortDate(ev.f)}</span>
+                <span class="no">{ev.t}</span>
+                <span class="lu">
+                  {ev.l || copy.tbcVenue}
+                  {ev.h && <span class="mo">{ev.h}</span>}
+                </span>
+                <span class="ho">{ev.h}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <p class="todo">
+      <a class="sub" href={paths.category(locale, 'events')}>{copy.seeAllAgenda}</a>
+    </p>
+  </section>
+
+  <!-- 03. Explora (9 rotated hand-cut paper-poster cards with bespoke SVG art) -->
+  <section class="sec" aria-labelledby="h-explora">
+    <div class="cab">
+      <h2 id="h-explora">{ui.explore}</h2>
+    </div>
+    <div class="piezas">
       {
-        CATEGORIES.map((c) => (
-          <li>
-            <a href={paths.category(locale, c)} class="tile">
-              <span class="tile-media">
-                <img src={photos[c].image} alt={photos[c].caption} loading="lazy" width="600" height="450" />
+        V6_CATEGORY_ORDER.map((c) => {
+          const d = CATEGORY_DESIGN[c];
+          return (
+            <a class="pz" href={paths.category(locale, c)}>
+              <span class="pap" style={`transform: rotate(${d.rotate});`}>
+                <span class="pp" aria-hidden="true" style={`background: ${d.color}; clip-path: ${d.paperClip};`} />
+                <img
+                  src={d.icon}
+                  alt=""
+                  loading="lazy"
+                  style={`max-width: ${d.iconMaxW}; max-height: ${d.iconMaxH};`}
+                />
               </span>
-              <span class="tile-copy">
-                <span class="tile-label">{ui.nav[c]}</span>
-                <span class="tile-desc">{ui.catDesc[c]}</span>
-              </span>
+              <span class="nb">{ui.nav[c]}</span>
             </a>
-          </li>
-        ))
+          );
+        })
+      }
+    </div>
+  </section>
+
+  <!-- 04. Sant Feliu con niños -->
+  <section class="sec" aria-labelledby="h-ninos">
+    <div class="playa">
+      <img
+        class="cubre"
+        src="/images/v6/sant-pol.webp"
+        alt={copy.kidsCredit}
+        style="object-position: 50% 100%;"
+        loading="lazy"
+        width="1600"
+        height="688"
+      />
+      <h2 id="h-ninos">
+        <a href={paths.article(locale, 'sant-feliu-de-guixols-amb-nens-guia-families')}>
+          {copy.kidsTitleLine1}<br />{copy.kidsTitleLine2}
+        </a>
+      </h2>
+    </div>
+    <div class="bajo">
+      <p class="por">{copy.kidsDesc}</p>
+      <div>
+        <a class="ir" href={paths.article(locale, 'sant-feliu-de-guixols-amb-nens-guia-families')}>
+          {copy.kidsCta}
+          <svg class="fl" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1.2 8H20.4M13.6 1.4 20.6 8 13.6 14.6" />
+          </svg>
+        </a>
+        <p class="cr">{copy.kidsCredit}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05. 48 horas en Sant Feliu (giant crimson 48 + expandable 2-day itinerary) -->
+  <section class="sec" aria-labelledby="h-48">
+    <div class="h48">
+      <div class="fo">
+        <img
+          class="cubre"
+          src="/images/v6/passeig-mar.webp"
+          alt={copy.h48Credit}
+          style="object-position: 4% 100%;"
+          loading="lazy"
+          width="1600"
+          height="864"
+        />
+      </div>
+      <div>
+        <h2 id="h-48">
+          <span class="n48" dir="ltr">48</span>
+          <span class="t48">{copy.h48Title}</span>
+        </h2>
+        <div class="p48">
+          <p>{copy.h48Desc}</p>
+          <button
+            type="button"
+            class="cta"
+            aria-expanded="false"
+            aria-controls="itinerario"
+            data-prog
+            data-open={copy.h48Open}
+            data-close={copy.h48Close}
+          >
+            <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.cta};`} />
+            <span data-v="cta">{copy.h48Open}</span>
+            <svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M1 1 7 7.4 13 1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="prog" id="itinerario" data-on="false">
+      <div>
+        <div class="dias">
+          {
+            copy.h48Days.map((day) => (
+              <div>
+                <h3>{day.title}</h3>
+                <dl>
+                  {day.rows.map(([slot, text]) => (
+                    <div>
+                      <dt>{slot}</dt>
+                      <dd>{text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))
+          }
+        </div>
+        <p class="prog-more">
+          <a class="ir" href={paths.article(locale, '48-hores-sant-feliu-guixols-itinerari-local')}>
+            {ui.seeAll}
+            <svg class="fl" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1.2 8H20.4M13.6 1.4 20.6 8 13.6 14.6" />
+            </svg>
+          </a>
+        </p>
+      </div>
+    </div>
+    <p class="cr" style="margin-top: 10px;">{copy.h48Credit}</p>
+  </section>
+
+  <!-- 06. Más historias (Dynamic 3-column hairline grid from live articles) -->
+  <section class="sec" aria-labelledby="h-mas">
+    <div class="cab">
+      <h2 id="h-mas">{copy.moreStories}</h2>
+    </div>
+    <ul class="his" role="list">
+      {
+        fallbackStories.map((article) => {
+          const cat = CATEGORY_DESIGN[article.entry.data.category];
+          return (
+            <li>
+              <p class="cat5">
+                <i aria-hidden="true" style={`background: ${cat.color}; clip-path: ${cat.swatchClip};`} />
+                <span>{ui.nav[article.entry.data.category]}</span>
+              </p>
+              <h3>
+                <a href={paths.article(locale, article.slug)}>{article.entry.data.title}</a>
+              </h3>
+              <p>{article.entry.data.description}</p>
+            </li>
+          );
+        })
       }
     </ul>
   </section>
-
-  {
-    highlights.length > 0 && (
-      <section class="section wrap" aria-labelledby="featured">
-        <div class="section-head">
-          <div>
-            <span class="section-kicker">04 · {ui.featured}</span>
-            <h2 id="featured">{ui.featured}</h2>
-            <p>{ui.featuredSub}</p>
-          </div>
-        </div>
-        <div class="grid grid-2">
-          {highlights.map((a) => (
-            <ArticleCard locale={locale} article={a} variant="compact" />
-          ))}
-        </div>
-      </section>
-    )
-  }
-
-  {all.length === 0 && <p class="wrap empty">{ui.noArticles}</p>}
 </BaseLayout>
 
+<script>
+  const cabe = document.querySelector<HTMLElement>('.cabe');
+  if (cabe) {
+    const intl = cabe.dataset.intl || 'es-ES';
+    const agendaBase = cabe.dataset.agendaBase || '/es/events/';
+    const todayLbl = cabe.dataset.today || 'Hoy';
+    const tomorrowLbl = cabe.dataset.tomorrow || 'Mañana';
+    const tbcLbl = cabe.dataset.tbc || 'Lugar por confirmar';
+    const untilWord = cabe.dataset.until || 'hasta las';
+    const seaLbl = cabe.dataset.seaLabel || 'Mar';
+
+    interface Ev {
+      id: string;
+      f: string;
+      h: string;
+      x: string;
+      t: string;
+      l: string;
+      c: string;
+      p: string;
+      d: string;
+    }
+
+    let EV: Ev[] = [];
+    try {
+      EV = JSON.parse(cabe.dataset.events || '[]');
+    } catch {}
+
+    const $ = <T extends Element = HTMLElement>(q: string, r: ParentNode = document) => r.querySelector<T>(q);
+    const $$ = <T extends Element = HTMLElement>(q: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(q));
+    const pon = (n: string, txt: string) =>
+      $$(`[data-v="${n}"]`).forEach((e) => {
+        if (e.textContent !== txt) e.textContent = txt;
+      });
+
+    const partes = (t: Date | number) =>
+      Object.fromEntries(
+        new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Madrid',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        })
+          .formatToParts(t)
+          .map((x) => [x.type, x.value]),
+      );
+
+    // Exact Sant Feliu de Guíxols (41.78 N, 3.03 E) sunrise/sunset & Europe/Madrid clock
+    const madrid = () => {
+      const p = partes(new Date());
+      const realHoy = `${p.year}-${p.month}-${p.day}`;
+      const t = Date.parse(`${realHoy}T12:00:00Z`);
+      const q = partes(t);
+      const g = Math.PI / 180;
+      const huso = (Number(q.hour) - 12) * 60;
+      const n = Math.round((t - Date.UTC(Number(q.year), 0, 1, 12)) / 864e5) + 1;
+      const b = (360 / 365) * (n - 81) * g;
+      const eq = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+      const dec = -23.44 * Math.cos((360 / 365) * (n + 10) * g) * g;
+      const lat = 41.78 * g;
+      const mitad = 720 - 4 * 3.03 - eq + huso;
+      const h = (Math.acos((Math.sin(-0.833 * g) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / g) * 4;
+      const hoyAgenda = EV.length && (realHoy < EV[0].f || realHoy > EV[EV.length - 3].f) ? EV[0].f : realHoy;
+      return { realHoy, hoyAgenda, min: Number(p.hour) * 60 + Number(p.minute), sale: Math.round(mitad - h), pone: Math.round(mitad + h) };
+    };
+
+    const hhmm = (t: number) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+    const shortFmt = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const longFmt = new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const weekdayFmt = new Intl.DateTimeFormat(intl, { weekday: 'long', timeZone: 'UTC' });
+    const numFmt = new Intl.NumberFormat(intl, { maximumFractionDigits: 0 });
+    const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+    const diaDate = (f: string) => new Date(`${f}T12:00:00Z`);
+    const fecha = (f: string) => shortFmt.format(diaDate(f));
+    const largo = (f: string) => cap(longFmt.format(diaDate(f)));
+    const cuando = (f: string, hoy: string, corto = false) => {
+      const diff = Math.round((diaDate(f).getTime() - diaDate(hoy).getTime()) / 864e5);
+      if (diff === 0) return todayLbl;
+      if (diff === 1) return tomorrowLbl;
+      const wd = cap(weekdayFmt.format(diaDate(f)));
+      return corto ? wd : `${wd} ${Number(f.slice(8))}`;
+    };
+
+    const minutos = (h: string) => h.split(':').reduce((a, x) => a * 60 + Number(x), 0);
+    const planes = (hoy: string, t: number) => {
+      const q = EV.filter((e) => e.f > hoy || (e.f === hoy && !(e.x && t >= minutos(e.x))));
+      const list = q.length >= 2 ? q : EV;
+      return { arriba: list[0], destacado: list[1], filas: list.slice(2, 7) };
+    };
+
+    const detalle = (e: Ev) => {
+      const q = [e.c || e.l, e.x && `${untilWord} ${e.x}`].filter(Boolean).join(', ');
+      return e.p && (q + e.p).length < 44 ? (q ? `${q}, ` : '') + e.p : q || tbcLbl;
+    };
+
+    const sitio = (e: Ev) => `${e.h ? e.h + (e.x ? ` – ${e.x}` : '') + '. ' : ''}${e.l || tbcLbl}`;
+
+    const momento = (t: number, sale: number, pone: number) => (t < sale - 30 || t >= pone + 45 ? 3 : t < 720 ? 0 : t < pone - 105 ? 1 : 2);
+
+    const solPos = (t: number, sale: number, pone: number) => {
+      const luz = t >= sale && t < pone;
+      const f = Math.min(1, Math.max(0, (t - sale) / (pone - sale)));
+      const x = (5 + f * 88).toFixed(2);
+      const y = (58 - 38 * Math.pow(Math.sin(Math.PI * f), 0.7)).toFixed(2);
+      const izq = f < 0.72;
+      return {
+        sunL: `${x}%`,
+        sunT: `${y}%`,
+        sunO: luz ? '1' : '0',
+        pto: luz ? '0' : '1',
+        relL: luz && izq ? `calc(${x}% + 44px)` : 'auto',
+        relR: !luz ? 'var(--m)' : izq ? 'auto' : `calc(${(100 - Number(x)).toFixed(2)}% + 44px)`,
+        relT: luz ? `calc(${y}% - 18px)` : 'var(--m)',
+      };
+    };
+
+    const horaDe = (ev: PointerEvent, s: ReturnType<typeof madrid>) => {
+      const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+      const f = Math.min(1, Math.max(0, ((ev.clientX - r.left) / r.width - 0.05) / 0.88));
+      return f > 0.985 ? 1290 : Math.round(s.sale + f * (s.pone - s.sale));
+    };
+
+    // Draggable sun & live Sant Feliu clock
+    const foto = $<HTMLElement>('.foto', cabe);
+    const astro = $<HTMLElement>('.sol', cabe);
+    const reloj = $<HTMLElement>('.reloj', cabe);
+    const punto = $<SVGElement>('.pto', cabe);
+    let mano: number | null = null;
+    let pulsado = false;
+
+    const cielo = () => {
+      const s = madrid();
+      const t = mano ?? s.min;
+      const v = solPos(t, s.sale, s.pone);
+      if (astro) Object.assign(astro.style, { left: v.sunL, top: v.sunT, opacity: v.sunO });
+      if (reloj) Object.assign(reloj.style, { left: v.relL, right: v.relR, top: v.relT });
+      if (punto) punto.style.opacity = v.pto;
+      pon('clock', hhmm(t));
+      pon('puesta', hhmm(s.pone));
+    };
+
+    if (foto) {
+      foto.addEventListener('pointerdown', (ev) => {
+        pulsado = true;
+        mano = horaDe(ev, madrid());
+        cielo();
+      });
+      foto.addEventListener('pointermove', (ev) => {
+        if (pulsado) {
+          mano = horaDe(ev, madrid());
+          cielo();
+        }
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) =>
+        foto.addEventListener(n, () => {
+          if (pulsado) {
+            pulsado = false;
+            mano = null;
+            cielo();
+          }
+        }),
+      );
+    }
+
+    // Live sea temperature from Open-Meteo Marine
+    fetch('https://marine-api.open-meteo.com/v1/marine?latitude=41.770&longitude=3.045&current=sea_surface_temperature&timezone=Europe%2FMadrid')
+      .then((r) => r.json())
+      .then((d) => {
+        const v = d?.current?.sea_surface_temperature;
+        if (typeof v === 'number') pon('mar', `${seaLbl} ${numFmt.format(v)} °C`);
+      })
+      .catch(() => {});
+
+    // Live agenda hydration
+    const esc = (str: string) => str.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    let lastKey = '';
+    const updateAgenda = () => {
+      const s = madrid();
+      cielo();
+      pon('dia', largo(s.realHoy));
+      if (!EV.length) return;
+      const q = planes(s.hoyAgenda, s.min);
+      const key = `${s.hoyAgenda}-${q.arriba.id}`;
+      if (key === lastKey) return;
+      lastKey = key;
+
+      const tira = $<HTMLAnchorElement>('.hoy', cabe);
+      const dest = $<HTMLAnchorElement>('.dest');
+      const hEl = $<HTMLElement>('[data-v="h_h"]', cabe);
+      if (tira) tira.href = `${agendaBase}#agenda-${q.arriba.id}`;
+      pon('h_cu', cuando(q.arriba.f, s.hoyAgenda));
+      pon('h_t', q.arriba.t);
+      pon('h_l', detalle(q.arriba));
+      if (hEl) {
+        hEl.textContent = q.arriba.h;
+        hEl.hidden = !q.arriba.h;
+      }
+
+      if (dest && q.destacado) {
+        dest.href = `${agendaBase}#agenda-${q.destacado.id}`;
+        const cu = $('.cu', dest);
+        const fe = $('.fe', dest);
+        const h3 = $('h3', dest);
+        const lu = $('.lu', dest);
+        const de = $('.de', dest);
+        if (cu) cu.textContent = cuando(q.destacado.f, s.hoyAgenda, true);
+        if (fe) fe.textContent = fecha(q.destacado.f);
+        if (h3) h3.textContent = q.destacado.t;
+        if (lu) lu.textContent = sitio(q.destacado);
+        if (de) de.textContent = q.destacado.d;
+      }
+
+      const filasEl = $('.filas');
+      if (filasEl) {
+        filasEl.innerHTML = q.filas
+          .map(
+            (e) =>
+              `<li><a class="fila" href="${esc(agendaBase)}#agenda-${esc(e.id)}"><span class="fe">${esc(fecha(e.f))}</span><span class="no">${esc(e.t)}</span><span class="lu">${esc(e.l || tbcLbl)}${e.h ? `<span class="mo">${esc(e.h)}</span>` : ''}</span><span class="ho">${esc(e.h)}</span></a></li>`,
+          )
+          .join('');
+      }
+    };
+
+    updateAgenda();
+    setInterval(updateAgenda, 15000);
+
+    // 4-panel "Un día en Sant Feliu" accordion + mobile scroll-snap sync
+    const mom = $<HTMLElement>('.mom');
+    const pista = $<HTMLElement>('.pista');
+    if (mom && pista) {
+      const tabs = $$<HTMLButtonElement>('.tab', mom);
+      let on = 1;
+      let rumbo: number | null = null;
+      const calma = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const paradas = () => {
+        const kids = Array.from(pista.children) as HTMLElement[];
+        return kids.map((c) => Math.min(c.offsetLeft - kids[0].offsetLeft, pista.scrollWidth - pista.clientWidth));
+      };
+      const cerca = () =>
+        paradas().reduce((m, x, i, arr) => (Math.abs(x - pista.scrollLeft) < Math.abs(arr[m] - pista.scrollLeft) ? i : m), 0);
+
+      const activa = (i: number) => {
+        on = i;
+        mom.dataset.on = String(i);
+        tabs.forEach((x, n) => x.setAttribute('aria-pressed', String(n === i)));
+      };
+
+      const lleva = (i: number, suave: boolean) => {
+        if (pista.scrollWidth <= pista.clientWidth) return;
+        const x = paradas()[i];
+        if (Math.abs(x - pista.scrollLeft) < 2) return;
+        rumbo = i;
+        pista.scrollTo({ left: x, behavior: suave && !calma() ? 'smooth' : 'auto' });
+      };
+
+      tabs.forEach((x, i) =>
+        x.addEventListener('click', () => {
+          activa(i);
+          lleva(i, true);
+        }),
+      );
+
+      pista.addEventListener(
+        'scroll',
+        () => {
+          const i = cerca();
+          if (rumbo !== null) {
+            if (i === rumbo) rumbo = null;
+            return;
+          }
+          if (i !== on) activa(i);
+        },
+        { passive: true },
+      );
+
+      window.addEventListener('resize', () => lleva(on, false));
+      const s0 = madrid();
+      activa(momento(s0.min, s0.sale, s0.pone));
+      lleva(on, false);
+    }
+
+    // 48 horas expandable itinerary
+    const cta = $<HTMLButtonElement>('[data-prog]');
+    const prog = $<HTMLElement>('#itinerario');
+    if (cta && prog) {
+      cta.addEventListener('click', () => {
+        const open = cta.getAttribute('aria-expanded') !== 'true';
+        cta.setAttribute('aria-expanded', String(open));
+        prog.dataset.on = String(open);
+        const label = open ? cta.dataset.close : cta.dataset.open;
+        if (label) pon('cta', label);
+      });
+    }
+  }
+</script>
+
 <style>
-  .hero {
+  /* Hero (.cabe) */
+  .cabe {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-    align-items: center;
-    gap: clamp(1.75rem, 4vw, 3.5rem);
-    padding-block: clamp(1.75rem, 4vw, 3.25rem) clamp(1.25rem, 2.5vw, 2rem);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'logo pres'
+      'foto foto'
+      'hoy pie';
   }
 
-  .hero-copy {
+  .marca {
+    grid-area: logo;
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+    width: clamp(380px, 41vw, 820px);
+    margin: 18px 0 0 var(--m);
+    color: var(--ink);
+  }
+
+  .marca svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .pres {
+    grid-area: pres;
+    align-self: end;
+    padding: 0 var(--m) 18px 0;
+    text-align: end;
+  }
+
+  .pres h1 {
+    font-size: clamp(20px, 1.75vw, 28px);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .serv {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 22px;
+    margin-top: 5px;
+    font-size: 16px;
+  }
+
+  .foto {
+    grid-area: foto;
+    position: relative;
+    height: clamp(300px, calc(100vh - 384px), 640px);
+    overflow: hidden;
+    background: #3e8e9a;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .foto:active {
+    cursor: grabbing;
+  }
+
+  .foto img {
+    object-position: 50% 66%;
+    animation: asienta 4.6s cubic-bezier(0.16, 0.7, 0.25, 1) backwards;
+  }
+
+  @keyframes asienta {
+    from {
+      transform: scale(1.06);
+    }
+  }
+
+  .sol {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #f7ba05;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.5s;
+  }
+
+  .reloj {
+    position: absolute;
+    padding: 7px 14px 6px;
+    border-radius: 99px;
+    background: #ffffff;
+    color: #2a2785;
+    font-size: 17px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hoy {
+    grid-area: hoy;
+    position: relative;
+    z-index: 2;
+    justify-self: start;
+    display: grid;
+    grid-template-columns: auto auto auto auto;
+    align-items: center;
+    gap: 0 26px;
+    min-height: 78px;
+    margin-top: -38px;
+    padding: 14px 38px 14px var(--m);
+    text-decoration: none;
+    color: var(--paper-ink);
+  }
+
+  .hoy > .pp {
+    left: -10px;
+    background: var(--sun);
+  }
+
+  .hoy > *:not(.pp) {
+    position: relative;
+  }
+
+  .hoy:hover {
+    text-decoration: none;
+  }
+
+  .hoy:hover .ht {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+  }
+
+  .hq {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(23px, 1.95vw, 28px);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .hh {
+    padding: 0.24em 0.62em 0.3em;
+    border-radius: 99px;
+    background: #2a2785;
+    color: #ffffff;
+    font-size: 0.82em;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+
+  .ht {
+    font-size: clamp(25px, 2.15vw, 31px);
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+
+  .hl {
+    line-height: 1.35;
+  }
+
+  .pie1 {
+    grid-area: pie;
+    padding: 14px var(--m) 0 24px;
+    text-align: end;
+  }
+
+  .uno {
+    padding-top: clamp(34px, 3vw, 46px);
+  }
+
+  /* 4-panel expanding moments (.mom) */
+  .mom {
+    position: relative;
+    display: grid;
+    gap: 0 12px;
+    grid-template-rows: clamp(330px, 36vw, 560px) auto;
+    transition: grid-template-columns 0.7s var(--ease);
+  }
+
+  .mom[data-on='0'] { grid-template-columns: 5.4fr 1fr 1fr 1fr; }
+  .mom[data-on='1'] { grid-template-columns: 1fr 5.4fr 1fr 1fr; }
+  .mom[data-on='2'] { grid-template-columns: 1fr 1fr 5.4fr 1fr; }
+  .mom[data-on='3'] { grid-template-columns: 1fr 1fr 1fr 5.4fr; }
+
+  .tabs,
+  .pista,
+  .esc {
+    display: contents;
+  }
+
+  .ph {
+    grid-row: 1;
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    background: #d8e4ea;
+  }
+
+  .tab {
+    grid-row: 1;
+    position: relative;
+    z-index: 3;
+    min-width: 0;
+    padding: 12px;
+    border: 0;
+    background: none;
+    display: flex;
+    align-items: flex-end;
+    text-align: start;
+  }
+
+  .ph.i0, .tab.i0 { grid-column: 1; }
+  .ph.i1, .tab.i1 { grid-column: 2; }
+  .ph.i2, .tab.i2 { grid-column: 3; }
+  .ph.i3, .tab.i3 { grid-column: 4; }
+
+  .tab span {
+    padding: 8px 15px 7px;
+    border-radius: 99px;
+    background: #ffffff;
+    color: #2a2785;
+    font-size: 16px;
+    line-height: 1.25;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .tab:hover span {
+    background: #f7ba05;
+    color: #2a2785;
+  }
+
+  .tab[aria-pressed='true'] {
+    pointer-events: none;
+  }
+
+  .tab[aria-pressed='true'] span {
+    background: #2a2785;
+    color: #ffffff;
+  }
+
+  .tx {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 8px 48px;
+    align-items: start;
+    padding-top: 20px;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .mom[data-on='0'] .tx.i0,
+  .mom[data-on='1'] .tx.i1,
+  .mom[data-on='2'] .tx.i2,
+  .mom[data-on='3'] .tx.i3 {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .tx h3 {
+    font-size: clamp(46px, 5.35vw, 84px);
+    letter-spacing: -0.05em;
+    line-height: 0.98;
+  }
+
+  .tx h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .tx .por {
+    max-width: 500px;
+    font-size: 20px;
+    letter-spacing: -0.012em;
+    line-height: 1.4;
+  }
+
+  .tx .ir {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+  }
+
+  .tx .cr {
+    margin-top: 2px;
+  }
+
+  /* Próximos días (.prox) */
+  .prox {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 0 clamp(28px, 4vw, 64px);
+  }
+
+  .dest {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    min-height: 330px;
+    padding: 24px 28px 28px;
+    text-decoration: none;
+    color: var(--paper-ink);
   }
 
-  .kicker {
+  .dest > .pp {
+    background: var(--sea);
+  }
+
+  .dest > *:not(.pp) {
+    position: relative;
+  }
+
+  .dest:hover {
+    text-decoration: none;
+  }
+
+  .dest:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.14em;
+  }
+
+  .dest .cu {
+    font-size: 19px;
+  }
+
+  .dest .fe {
+    margin-top: 10px;
+    font-size: clamp(64px, 7.2vw, 110px);
+    letter-spacing: -0.065em;
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+
+  .dest h3 {
+    margin-top: auto;
+    padding-top: 26px;
+    font-size: clamp(28px, 2.6vw, 38px);
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+  }
+
+  .dest .lu,
+  .dest .de {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .dest .de {
+    margin-top: 2px;
+  }
+
+  .filas :global(li) {
+    border-top: 1px solid var(--line);
+  }
+
+  .filas :global(li:last-child) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filas :global(.fila) {
+    display: grid;
+    grid-template-columns: clamp(92px, 8.6vw, 126px) minmax(0, 1fr) minmax(0, 0.72fr) 5.2em;
+    gap: 0 20px;
+    align-items: center;
+    min-height: 66px;
+    padding: 8px 0;
+    font-size: 16px;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .filas :global(.fila:hover) {
+    text-decoration: none;
+  }
+
+  .filas :global(.fila:hover .no) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .filas :global(.fe) {
+    font-size: clamp(26px, 2.5vw, 36px);
+    letter-spacing: -0.055em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .filas :global(.no) {
+    font-size: clamp(20px, 1.65vw, 23px);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .filas :global(.ho) {
+    text-align: end;
+  }
+
+  .filas :global(.mo),
+  .todo {
+    display: none;
+  }
+
+  /* 9 category paper-poster cards (.piezas) */
+  .piezas {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 34px clamp(8px, 0.9vw, 14px);
+  }
+
+  .pz {
+    display: block;
+    container-type: inline-size;
+    text-decoration: none;
+  }
+
+  .pz:hover {
+    text-decoration: none;
+  }
+
+  .pz .pap {
+    position: relative;
+    aspect-ratio: 1 / 1.32;
+    display: grid;
+    place-items: center;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .pz img {
+    position: relative;
+    width: auto;
+    height: auto;
+  }
+
+  .pz .nb {
+    display: block;
+    padding-top: 18px;
+    font-size: clamp(15px, 1.22vw, 18px);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  @media (hover: hover) {
+    .pz:hover .pap {
+      transform: none !important;
+    }
+    .pz:hover img {
+      animation: pulso 0.5s steps(1) infinite;
+    }
+    .pz:hover .nb {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @keyframes pulso {
+    0% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+
+  /* Sant Feliu con niños (.playa) */
+  .playa {
+    position: relative;
+    height: clamp(380px, 37vw, 580px);
+    overflow: hidden;
+    background: #cfe3ea;
+  }
+
+  .playa h2 {
+    position: absolute;
+    inset-inline-start: clamp(20px, 2.2vw, 34px);
+    top: clamp(14px, 1.5vw, 22px);
+    font-size: clamp(44px, 4.8vw, 76px);
+    letter-spacing: -0.05em;
+    line-height: 0.98;
+    color: #2a2785;
+  }
+
+  .bajo {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 4px 48px;
+    padding-top: 16px;
+  }
+
+  .bajo .por {
+    max-width: 560px;
+    font-size: 20px;
+    letter-spacing: -0.012em;
+    line-height: 1.4;
+  }
+
+  .bajo .cr {
+    margin-top: 2px;
+  }
+
+  /* 48 horas en Sant Feliu (.h48) */
+  .h48 {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: end;
+  }
+
+  .h48 .fo {
+    position: relative;
+    height: clamp(340px, 31vw, 470px);
+    overflow: hidden;
+    background: #bfe0ec;
+  }
+
+  .n48 {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin: 0 0 0.1em -0.36em;
+    font-size: clamp(230px, 24.5vw, 390px);
+    line-height: 0.72;
+    letter-spacing: -0.075em;
+    color: var(--crimson);
+  }
+
+  :global(html[dir='rtl']) .n48 {
+    margin: 0 -0.36em 0.1em 0;
+  }
+
+  .t48 {
+    display: block;
+    padding-inline-start: clamp(28px, 4vw, 60px);
+    font-size: clamp(34px, 3.4vw, 52px);
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+
+  .p48 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 40px;
+    padding: 14px 0 0 clamp(28px, 4vw, 60px);
+  }
+
+  .p48 p {
+    flex: 1 1 300px;
+    max-width: 470px;
+    font-size: 20px;
+    letter-spacing: -0.012em;
+    line-height: 1.4;
+  }
+
+  .cta {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 1rem;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 28px;
+    border: 0;
+    background: none;
+    font-size: 18px;
+    color: var(--paper-ink);
   }
 
-  .kicker::before {
-    content: '';
-    width: 1.5rem;
-    height: 2px;
-    background: var(--accent);
-    border-radius: 2px;
-  }
-
-  :global(html[lang='ar']) .kicker,
-  :global(html[lang='zh-Hans']) .kicker,
-  :global(html[lang='ja']) .kicker {
-    letter-spacing: 0;
-  }
-
-  h1 {
-    font-size: clamp(2.35rem, 5.2vw, 4.15rem);
-    font-weight: 700;
-    line-height: 1.03;
-    letter-spacing: -0.035em;
-    color: var(--ink);
-    max-width: 14ch;
-    text-wrap: balance;
-  }
-
-  .sub {
-    margin-top: 1.15rem;
-    max-width: 44ch;
-    font-size: clamp(1rem, 1.35vw, 1.14rem);
-    line-height: 1.58;
-    color: var(--ink-soft);
-  }
-
-  .hero-media {
+  .cta > *:not(.pp) {
     position: relative;
-    margin: 0;
-    border-radius: var(--radius-l);
+  }
+
+  .cta > .pp {
+    background: var(--sun);
+    transition: transform 0.3s;
+  }
+
+  .cta:hover > .pp {
+    transform: rotate(-1deg);
+  }
+
+  .cta svg {
+    transition: transform 0.35s;
+  }
+
+  .cta[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .prog {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s var(--ease);
+  }
+
+  .prog > div {
+    min-height: 0;
     overflow: hidden;
-    aspect-ratio: 4 / 3;
-    background: var(--bg-subtle);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-m);
+    visibility: hidden;
+    transition: visibility 0.5s;
   }
 
-  .hero-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 55%;
+  .prog[data-on='true'] {
+    grid-template-rows: 1fr;
   }
 
-  .live-wrap {
-    padding-bottom: 0.75rem;
+  .prog[data-on='true'] > div {
+    visibility: visible;
   }
 
-  .magazine-grid {
+  .dias {
     display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    gap: clamp(1rem, 2vw, 1.5rem);
-    align-items: stretch;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 48px;
+    padding: 40px 0 6px;
   }
 
-  .magazine-stack {
-    display: flex;
-    flex-direction: column;
-    gap: clamp(0.85rem, 1.6vw, 1.1rem);
+  .dias h3 {
+    padding-bottom: 12px;
+    font-size: 28px;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
   }
 
-  .magazine-stack > :global(.card) {
-    flex: 1;
-  }
-
-  .grid-2 {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
-  }
-
-  /* Category tiles — balanced 3x3 grid of crisp cards */
-  .tiles {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .dias dl > div {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-columns: 7.4em minmax(0, 1fr);
+    gap: 0 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
   }
 
-  .tile {
-    display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-    align-items: center;
-    gap: 0.9rem;
-    padding: 0.65rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-m);
-    height: 100%;
-    transition: border-color 0.2s, box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+  .dias dt {
+    font-size: 16px;
   }
 
-  .tile:hover {
-    border-color: var(--line-strong);
-    box-shadow: var(--shadow-s);
-    transform: translateY(-2px);
-  }
-
-  .tile-media {
-    display: block;
-    overflow: hidden;
-    border-radius: var(--radius-s);
-    aspect-ratio: 4 / 3;
-    background: var(--bg-subtle);
-  }
-
-  .tile-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.65s var(--ease);
-  }
-
-  .tile:hover .tile-media img {
-    transform: scale(1.06);
-  }
-
-  .tile-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    min-width: 0;
-  }
-
-  .tile-label {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.02rem;
-    line-height: 1.2;
-    color: var(--ink);
-    transition: color 0.16s;
-  }
-
-  .tile-desc {
-    font-size: 0.82rem;
+  .dias dd {
     line-height: 1.4;
-    color: var(--muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
 
-  .tile:hover .tile-label {
-    color: var(--accent);
+  .prog-more {
+    margin-top: 18px;
   }
 
-  .empty {
-    padding-block: 4rem;
-    text-align: center;
-    color: var(--muted);
-  }
-
-  @media (max-width: 980px) {
-    .tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Responsive breakpoints matching Ganxons-V6 */
+  @media (min-width: 901px) {
+    .hoy {
+      white-space: nowrap;
     }
   }
 
-  @media (max-width: 880px) {
-    .hero {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
+  @media (max-width: 1340px) {
+    .cabe {
+      grid-template-areas:
+        'logo pres'
+        'foto foto'
+        'hoy hoy'
+        'pie pie';
     }
-    h1 {
-      max-width: 18ch;
-    }
-    .magazine-grid {
-      grid-template-columns: 1fr;
+    .pie1 {
+      padding: 10px var(--m) 0;
+      text-align: start;
     }
   }
 
-  @media (max-width: 600px) {
-    .tiles {
-      grid-template-columns: 1fr;
+  @media (max-width: 1180px) {
+    .marca {
+      width: clamp(380px, 54vw, 620px);
+    }
+    .pres h1 {
+      font-size: 21px;
+    }
+    .hoy {
+      gap: 0 18px;
+      padding-inline-end: 26px;
+    }
+    .ht {
+      font-size: 24px;
+    }
+    .hq {
+      font-size: 22px;
+    }
+    .hl {
+      font-size: 16px;
+    }
+    .prox {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+    .dest {
+      min-height: 280px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .marca {
+      width: clamp(320px, 45vw, 410px);
+    }
+    .pres h1 {
+      font-size: 20px;
+    }
+    .serv {
+      gap: 0 16px;
+      font-size: 15px;
+    }
+    .hoy {
+      justify-self: stretch;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 1px 14px;
+      margin-top: -22px;
+      padding: 15px var(--m) 14px;
+    }
+    .hoy > .pp {
+      left: -6px;
+      right: -6px;
+    }
+    .hq {
+      grid-row: 1 / 3;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      font-size: 18px;
+    }
+    .hh {
+      font-size: 17px;
+    }
+    .ht {
+      align-self: end;
+      font-size: clamp(18px, 5.35vw, 27px);
+    }
+    .hl {
+      grid-column: 2;
+      align-self: start;
+      font-size: clamp(14px, 3.7vw, 17px);
+    }
+    .hoy .fl {
+      grid-column: 3;
+      grid-row: 1 / 3;
+    }
+    .piezas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 26px 12px;
+    }
+    .pz .nb {
+      font-size: 17px;
+    }
+    .pz .pap {
+      aspect-ratio: 1 / 1.16;
+    }
+    .h48 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .h48 .fo {
+      height: 320px;
+    }
+    .n48 {
+      margin: -0.4em 0 0.09em -0.02em;
+    }
+    .t48,
+    .p48 {
+      padding-inline-start: 0;
+    }
+    .tx,
+    .bajo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .cabe {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'logo'
+        'foto'
+        'hoy'
+        'pres'
+        'pie';
+    }
+    .marca {
+      width: auto;
+      margin: 8px 16px 0;
+    }
+    .foto {
+      height: clamp(214px, calc(100svh - 520px), 420px);
+    }
+    .foto img {
+      object-position: 44% 62%;
+    }
+    .sol {
+      width: 52px;
+      height: 52px;
+    }
+    .pres {
+      padding: 14px 16px 0;
+      text-align: start;
+    }
+    .pres h1 {
+      font-size: 18px;
+    }
+    .serv {
+      justify-content: flex-start;
+      gap: 0 16px;
+      margin-top: 1px;
+      font-size: 15.5px;
+    }
+    .pie1 {
+      padding: 1px 16px 0;
+      letter-spacing: -0.014em;
+    }
+    .uno {
+      padding-top: 30px;
+    }
+    .mom {
+      display: block;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      min-height: 44px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.3s, color 0.3s;
+    }
+    .tab span,
+    .tab:hover span,
+    .tab[aria-pressed='true'] span {
+      padding: 0;
+      background: none;
+      color: inherit;
+    }
+    .tab[aria-pressed='true'] {
+      background: var(--inv-bg);
+      border-color: var(--inv-border);
+      color: var(--inv-fg);
+      pointer-events: auto;
+    }
+    .pista {
+      display: flex;
+      gap: 10px;
+      margin: 0 -16px;
+      padding: 0 16px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding: 0 16px;
+      scrollbar-width: none;
+    }
+    .pista::-webkit-scrollbar {
+      display: none;
+    }
+    .esc {
+      display: block;
+      position: relative;
+      flex: 0 0 calc(100% - 38px);
+      scroll-snap-align: start;
+    }
+    .esc:last-child {
+      scroll-snap-align: end;
+    }
+    .ph {
+      height: clamp(260px, 46svh, 390px);
+    }
+    .tx {
+      display: block;
+      visibility: visible;
+      opacity: 1;
+      padding-top: 14px;
+    }
+    .tx h3 {
+      font-size: clamp(35px, 10vw, 42px);
+      line-height: 1;
+    }
+    .tx .por {
+      margin-top: 10px;
+      font-size: 18px;
+    }
+    .tx .ir {
+      margin-top: 4px;
+    }
+    .dest {
+      min-height: 0;
+      padding: 18px 18px 22px;
+    }
+    .dest .cu {
+      font-size: 17px;
+    }
+    .dest .fe {
+      margin-top: 4px;
+      font-size: 72px;
+    }
+    .dest h3 {
+      padding-top: 16px;
+      font-size: 29px;
+    }
+    .dest .lu,
+    .dest .de {
+      font-size: 17px;
+    }
+    .prox {
+      gap: 12px;
+    }
+    .filas :global(li:nth-child(n + 3)) {
+      display: none;
+    }
+    .filas :global(li:nth-child(2)) {
+      border-bottom: 1px solid var(--line);
+    }
+    .filas :global(li:first-child) {
+      border-top: 0;
+    }
+    .filas :global(.fila) {
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 1px 10px;
+      padding: 14px 0;
+      align-items: baseline;
+    }
+    .filas :global(.fe) {
+      grid-row: 1 / 3;
+      font-size: 34px;
+    }
+    .filas :global(.no) {
+      font-size: 21px;
+    }
+    .filas :global(.lu) {
+      grid-column: 2;
+    }
+    .filas :global(.ho) {
+      display: none;
+    }
+    .filas :global(.mo) {
+      display: inline;
+    }
+    .filas :global(.mo::before) {
+      content: ', ';
+    }
+    .cab .dd {
+      display: none;
+    }
+    .todo {
+      display: block;
+    }
+    .todo a {
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+    }
+    .piezas {
+      gap: 22px 10px;
+    }
+    .pz .nb {
+      min-height: 2.4em;
+      padding-top: 12px;
+      font-size: 16px;
+    }
+    .playa {
+      height: 430px;
+      margin: 0 -16px;
+    }
+    .playa .cubre {
+      object-position: 16% 100% !important;
+    }
+    .playa h2 {
+      font-size: 50px;
+      inset-inline-start: 16px;
+      top: 16px;
+    }
+    .bajo {
+      padding-top: 14px;
+    }
+    .bajo .por {
+      font-size: 18px;
+    }
+    .h48 .fo {
+      height: 264px;
+      margin: 0 -16px;
+    }
+    .n48 {
+      font-size: 260px;
+    }
+    .t48 {
+      font-size: 38px;
+    }
+    .p48 {
+      gap: 16px;
+    }
+    .p48 p {
+      flex-basis: 100%;
+      font-size: 18px;
+    }
+    .dias {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 32px;
+    }
+    .dias h3 {
+      font-size: 25px;
+    }
+    .dias dl > div {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 10px 0 12px;
+    }
+  }
+
+  @media (max-width: 378px) {
+    .hoy .fl {
+      display: none;
+    }
+    .n48 {
+      font-size: 230px;
+    }
+    .filas :global(.fila) {
+      grid-template-columns: 92px minmax(0, 1fr);
+    }
+    .filas :global(.fe) {
+      font-size: 30px;
+    }
+    .serv {
+      gap: 0 12px;
+      font-size: 15px;
+    }
+  }
+
+  @media (min-width: 901px) and (max-height: 660px) {
+    .marca {
+      width: clamp(300px, 31vw, 430px);
+      margin-top: 10px;
+    }
+    .foto {
+      height: clamp(236px, calc(100vh - 336px), 324px);
+    }
+    .pres {
+      padding-bottom: 12px;
+    }
+    .uno {
+      padding-top: 22px;
+    }
+    .uno .cab {
+      margin-bottom: 12px;
     }
   }
 </style>

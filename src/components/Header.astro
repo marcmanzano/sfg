@@ -1,99 +1,112 @@
 ---
 import { LOCALES, LOCALE_META, type Locale } from '../i18n/locales';
-import { CATEGORIES, t } from '../i18n/ui';
+import { t } from '../i18n/ui';
 import { paths } from '../lib/content';
+import { CATEGORY_DESIGN, GANXONS_WORDMARK_PATH, V6_CATEGORY_ORDER } from '../data/design';
+import { v6 } from '../data/v6-copy';
 
 interface Props {
   locale: Locale;
   altPath?: string;
+  showLogoBar?: boolean;
 }
-const { locale, altPath = '' } = Astro.props;
+
+const { locale, altPath = '', showLogoBar = true } = Astro.props;
 const ui = t(locale);
+const copy = v6(locale);
 const current = Astro.url.pathname;
 ---
 
-<header class="site-header">
-  <div class="wrap bar">
-    <a href={paths.home(locale)} class="brand" aria-label="Ganxons">
-      <span class="word" dir="ltr">ganxons<span class="brand-dot" aria-hidden="true">.</span></span>
-    </a>
+<header class="site-head">
+  <nav class="sup" aria-label={ui.menu}>
+    <button
+      type="button"
+      class="bt nm"
+      id="menu-toggle"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg width="22" height="10" viewBox="0 0 22 10" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M0 1H22M0 9H22" />
+      </svg>
+      <span>{ui.menu}</span>
+    </button>
 
-    <nav class="nav" aria-label={ui.menu}>
-      <ul role="list">
-        {
-          CATEGORIES.map((c) => {
-            const href = paths.category(locale, c);
-            return (
-              <li>
-                <a href={href} aria-current={current.startsWith(href) ? 'page' : undefined}>
-                  {ui.nav[c]}
-                </a>
-              </li>
-            );
-          })
-        }
-      </ul>
-    </nav>
+    {
+      V6_CATEGORY_ORDER.map((c) => {
+        const href = paths.category(locale, c);
+        const isCurrent = current.startsWith(href);
+        return (
+          <a class:list={['nd', { sub: isCurrent }]} href={href} aria-current={isCurrent ? 'page' : undefined}>
+            {ui.nav[c]}
+          </a>
+        );
+      })
+    }
 
-    <div class="tools">
-      <span class="clock" aria-label={ui.localTime}>
-        <time id="local-clock">--:--</time>
-      </span>
+    <div class="sup-tools">
       <button
         type="button"
-        class="icon-btn"
+        class="tool-btn"
         id="search-toggle"
         data-search-open
         aria-label={ui.search}
         title={`${ui.search} (⌘K)`}
       >
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9" />
-          <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.7" />
+          <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
         </svg>
       </button>
+
       <button
         type="button"
-        class="icon-btn theme-toggle"
+        class="tool-btn theme-toggle"
         id="theme-toggle"
         aria-label={ui.themeToDark}
         title={ui.themeToDark}
         data-label-dark={ui.themeToDark}
         data-label-light={ui.themeToLight}
       >
-        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
           <path
             d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.85"
+            stroke-width="1.7"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
         </svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.85" />
+        <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7" />
           <path
             d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"
             fill="none"
             stroke="currentColor"
-            stroke-width="1.85"
+            stroke-width="1.7"
             stroke-linecap="round"
           />
         </svg>
       </button>
+
       <details class="lang">
-        <summary aria-label={ui.language}>
-          <span>{LOCALE_META[locale].short}</span>
-          <svg class="chev" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        <summary class="bt" aria-label={`${LOCALE_META[locale].name}, ${ui.language}`}>
+          <span>{LOCALE_META[locale].name}</span>
+          <svg class="chev" width="11" height="7" viewBox="0 0 11 7" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+            <path d="M.7.8 5.5 5.6 10.3.8" />
           </svg>
         </summary>
         <ul role="list">
           {
             LOCALES.map((l) => (
               <li>
-                <a href={`/${l}/${altPath}`} hreflang={LOCALE_META[l].hreflang} lang={LOCALE_META[l].hreflang} aria-current={l === locale ? 'true' : undefined}>
+                <a
+                  href={`/${l}/${altPath}`}
+                  hreflang={LOCALE_META[l].hreflang}
+                  lang={LOCALE_META[l].hreflang}
+                  aria-current={l === locale ? 'true' : undefined}
+                >
                   {LOCALE_META[l].name}
                 </a>
               </li>
@@ -101,68 +114,71 @@ const current = Astro.url.pathname;
           }
         </ul>
       </details>
+    </div>
+  </nav>
 
-      <button
-        type="button"
-        class="menu-toggle"
-        id="menu-toggle"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        aria-label={ui.menu}
-      >
-        <span class="burger" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-        </span>
+  {
+    showLogoBar && (
+      <div class="lg">
+        <a href={paths.home(locale)} class="lg-mark" aria-label={`ganxons, ${copy.backHome}`}>
+          <svg role="img" aria-label="ganxons" viewBox="0 0 3621 809">
+            <path fill="currentColor" d={GANXONS_WORDMARK_PATH} />
+            <circle cx="3545" cy="469" r="76" fill="#F7BA05" />
+          </svg>
+        </a>
+        <a class="sub" href={paths.home(locale)}>
+          {copy.backHome}
+        </a>
+      </div>
+    )
+  }
+
+  <nav id="mobile-menu" class="menu" aria-label={ui.menu} hidden>
+    <div class="menu-top">
+      <button type="button" class="bt" id="menu-close">
+        <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M2 2 14 14M14 2 2 14" />
+        </svg>
+        <span>{ui.close}</span>
       </button>
     </div>
-  </div>
-
-  <div id="mobile-menu" class="mobile-menu" hidden>
-    <div class="wrap mobile-menu-inner">
-      <nav aria-label={ui.menu}>
-        <ul class="mobile-grid" role="list">
-          {
-            CATEGORIES.map((c) => {
-              const href = paths.category(locale, c);
-              return (
-                <li>
-                  <a href={href} data-cat={c} aria-current={current.startsWith(href) ? 'page' : undefined}>
-                    <span class="cat-dot" aria-hidden="true"></span>
-                    <span>{ui.nav[c]}</span>
-                  </a>
-                </li>
-              );
-            })
-          }
-        </ul>
-      </nav>
-      <div class="mobile-foot">
-        <a href={paths.authors(locale)} class="mobile-secondary" aria-current={current.startsWith(paths.authors(locale)) ? 'page' : undefined}>
-          {ui.authors} <span class="arrow" aria-hidden="true">→</span>
+    <ul role="list">
+      {
+        showLogoBar && (
+          <li>
+            <a href={paths.home(locale)}>
+              <i aria-hidden="true" style="background: #F7BA05; border-radius: 50%;" />
+              <span>{copy.home}</span>
+            </a>
+          </li>
+        )
+      }
+      {
+        V6_CATEGORY_ORDER.map((c) => {
+          const d = CATEGORY_DESIGN[c];
+          const href = paths.category(locale, c);
+          return (
+            <li>
+              <a href={href} aria-current={current.startsWith(href) ? 'page' : undefined}>
+                <i aria-hidden="true" style={`background: ${d.color}; clip-path: ${d.swatchClip};`} />
+                <span>{ui.nav[c]}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+      <li>
+        <a href={paths.authors(locale)} aria-current={current.startsWith(paths.authors(locale)) ? 'page' : undefined}>
+          <i aria-hidden="true" style="background: var(--ink); border-radius: 50%; opacity: 0.7;" />
+          <span>{ui.authors}</span>
         </a>
-        <span class="mobile-clock" aria-label={ui.localTime}>
-          <time id="mobile-local-clock">--:--</time>
-        </span>
-      </div>
-    </div>
-  </div>
+      </li>
+    </ul>
+  </nav>
 </header>
 <div id="menu-backdrop" class="menu-backdrop" hidden></div>
 
 <script>
-  const clockEls = [document.getElementById('local-clock'), document.getElementById('mobile-local-clock')].filter(Boolean) as HTMLElement[];
-  if (clockEls.length) {
-    const fmt = new Intl.DateTimeFormat('ca-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid', hour12: false });
-    const tick = () => {
-      const now = fmt.format(new Date());
-      clockEls.forEach((el) => (el.textContent = now));
-    };
-    tick();
-    setInterval(tick, 15000);
-  }
-
   const THEME_KEY = 'ganxons_theme';
   const themeBtn = document.getElementById('theme-toggle') as HTMLButtonElement | null;
   const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -172,12 +188,8 @@ const current = Astro.url.pathname;
     const scheme = theme === 'dark' ? 'only dark' : 'only light';
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.style.colorScheme = scheme;
-    if (colorSchemeMeta) {
-      colorSchemeMeta.setAttribute('content', scheme);
-    }
-    if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', theme === 'dark' ? '#141621' : '#ffffff');
-    }
+    if (colorSchemeMeta) colorSchemeMeta.setAttribute('content', scheme);
+    if (themeColorMeta) themeColorMeta.setAttribute('content', theme === 'dark' ? '#111229' : '#ffffff');
     if (themeBtn) {
       const nextLabel = theme === 'dark' ? themeBtn.dataset.labelLight : themeBtn.dataset.labelDark;
       if (nextLabel) {
@@ -212,6 +224,7 @@ const current = Astro.url.pathname;
   });
 
   const toggle = document.getElementById('menu-toggle') as HTMLButtonElement | null;
+  const closeBtn = document.getElementById('menu-close') as HTMLButtonElement | null;
   const menu = document.getElementById('mobile-menu');
   const backdrop = document.getElementById('menu-backdrop');
   const langDetails = document.querySelector<HTMLDetailsElement>('details.lang');
@@ -221,14 +234,17 @@ const current = Astro.url.pathname;
     toggle.setAttribute('aria-expanded', String(open));
     menu.hidden = !open;
     backdrop.hidden = !open;
-    if (open && langDetails?.open) langDetails.removeAttribute('open');
+    if (open) {
+      if (langDetails?.open) langDetails.removeAttribute('open');
+      closeBtn?.focus();
+    }
   }
 
-  toggle?.addEventListener('click', () => {
-    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-    setMenuOpen(!isOpen);
+  toggle?.addEventListener('click', () => setMenuOpen(true));
+  closeBtn?.addEventListener('click', () => {
+    setMenuOpen(false);
+    toggle?.focus();
   });
-
   backdrop?.addEventListener('click', () => setMenuOpen(false));
 
   document.getElementById('search-toggle')?.addEventListener('click', () => {
@@ -246,8 +262,10 @@ const current = Astro.url.pathname;
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      const wasOpen = menu && !menu.hidden;
       setMenuOpen(false);
       langDetails?.removeAttribute('open');
+      if (wasOpen) toggle?.focus();
     }
   });
 
@@ -257,134 +275,78 @@ const current = Astro.url.pathname;
     }
   });
 
-  window.matchMedia('(min-width: 1141px)').addEventListener('change', (e) => {
+  window.matchMedia('(min-width: 1181px)').addEventListener('change', (e) => {
     if (e.matches) setMenuOpen(false);
   });
 </script>
 
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
+  .site-head {
+    position: relative;
+    z-index: 30;
   }
 
-  .bar {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 1.25rem;
-    min-height: 4.1rem;
-    padding-block: 0.55rem;
-  }
-
-  .brand {
-    display: inline-flex;
-    align-items: baseline;
-  }
-
-  .word {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.55rem;
-    letter-spacing: -0.04em;
-    color: var(--ink);
-    line-height: 1;
-  }
-
-  .brand-dot {
-    color: var(--accent);
-  }
-
-  .nav {
-    min-width: 0;
-    justify-self: center;
-    max-width: 100%;
-  }
-
-  .nav ul {
+  .sup {
     display: flex;
     align-items: center;
-    gap: 0.15rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .nav a {
-    display: inline-block;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 56px;
+    padding: 8px var(--m) 0;
+    font-size: 15px;
     white-space: nowrap;
-    font-size: 0.87rem;
-    font-weight: 500;
-    color: var(--ink-soft);
-    padding: 0.35rem 0.56rem;
-    border-radius: 999px;
-    transition: background 0.18s, color 0.18s;
   }
 
-  .nav a:hover {
-    color: var(--ink);
-    background: var(--bg-subtle);
+  .sup a.nd {
+    padding: 11px 0;
   }
 
-  .nav a[aria-current='page'] {
-    color: var(--inv-fg);
-    background: var(--inv-bg);
-    font-weight: 600;
-  }
-
-  .tools {
-    display: flex;
+  .bt {
+    display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
   }
 
-  .clock {
-    font-size: 0.82rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-    padding: 0.32rem 0.6rem;
-    border-radius: 999px;
-    background: var(--bg-subtle);
+  .sup .nm {
+    display: none;
   }
 
-  .icon-btn {
+  .sup-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+
+  .tool-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
+    width: 36px;
+    height: 36px;
     border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface);
     color: var(--ink);
-    cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    transition: border-color 0.18s, background 0.18s, color 0.18s, transform 0.18s var(--ease);
+    transition: background 0.16s, color 0.16s;
   }
 
-  .icon-btn svg {
+  .tool-btn svg {
     pointer-events: none;
   }
 
-  .icon-btn:hover {
-    border-color: var(--line-strong);
+  .tool-btn:hover {
     background: var(--bg-subtle);
-    color: var(--accent);
-  }
-
-  .icon-btn:active {
-    transform: scale(0.94);
   }
 
   .theme-toggle .icon-sun {
     display: none;
-    color: var(--ochre);
+    color: var(--sun);
   }
 
   :global(html[data-theme='dark']) .theme-toggle .icon-moon {
@@ -402,26 +364,11 @@ const current = Astro.url.pathname;
   .lang summary {
     list-style: none;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--ink);
-    padding: 0.36rem 0.72rem;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    transition: border-color 0.18s, background 0.18s;
+    gap: 6px;
   }
 
   .lang summary::-webkit-details-marker {
     display: none;
-  }
-
-  .lang summary:hover,
-  .lang[open] summary {
-    border-color: var(--line-strong);
   }
 
   .lang[open] .chev {
@@ -430,243 +377,170 @@ const current = Astro.url.pathname;
 
   .chev {
     transition: transform 0.2s var(--ease);
-    color: var(--muted);
   }
 
   .lang ul {
     position: absolute;
     inset-inline-end: 0;
-    top: calc(100% + 0.45rem);
-    margin: 0;
-    padding: 0.35rem;
-    list-style: none;
-    min-width: 11rem;
+    top: calc(100% + 4px);
+    min-width: 170px;
+    padding: 6px;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: var(--radius-m);
     box-shadow: var(--shadow-m);
     display: grid;
     gap: 2px;
-    animation: pop 0.16s var(--ease);
     z-index: 60;
-  }
-
-  @keyframes pop {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
   }
 
   .lang a {
     display: block;
-    padding: 0.44rem 0.7rem;
-    border-radius: var(--radius-xs);
-    font-size: 0.9rem;
-    color: var(--ink-soft);
+    padding: 7px 11px;
+    font-size: 15px;
+    text-decoration: none;
   }
 
   .lang a:hover {
-    background: var(--bg);
-    color: var(--ink);
+    background: var(--bg-subtle);
+    text-decoration: none;
   }
 
   .lang a[aria-current] {
-    background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-weight: 600;
+    background: var(--sun);
+    color: var(--paper-ink);
   }
 
-  /* Hamburger button — hidden on full desktop */
-  .menu-toggle {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    cursor: pointer;
-    transition: border-color 0.18s, background 0.18s;
-  }
-
-  .menu-toggle:hover,
-  .menu-toggle[aria-expanded='true'] {
-    border-color: var(--inv-border);
-    background: var(--inv-bg);
-    color: var(--inv-fg);
-  }
-
-  .burger {
+  /* Inner-page logo bar (.lg from Ganxons-V6) */
+  .lg {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    width: 15px;
-    height: 15px;
+    align-items: center;
+    gap: 30px;
+    padding: 14px var(--m) 0;
   }
 
-  .burger span {
+  .lg-mark {
+    display: block;
+    width: 210px;
+    position: relative;
+    z-index: 2;
+    color: var(--ink);
+  }
+
+  .lg-mark:hover {
+    text-decoration: none;
+  }
+
+  .lg svg {
     display: block;
     width: 100%;
-    height: 1.8px;
-    border-radius: 999px;
-    background: currentColor;
-    transition: transform 0.2s var(--ease), opacity 0.15s;
-    transform-origin: center;
+    height: auto;
   }
 
-  .menu-toggle[aria-expanded='true'] .burger span:nth-child(1) {
-    transform: translateY(5.8px) rotate(45deg);
-  }
-  .menu-toggle[aria-expanded='true'] .burger span:nth-child(2) {
-    opacity: 0;
-  }
-  .menu-toggle[aria-expanded='true'] .burger span:nth-child(3) {
-    transform: translateY(-5.8px) rotate(-45deg);
-  }
-
-  /* Slide-down menu panel for tablet/mobile */
-  .mobile-menu {
-    position: absolute;
-    inset-inline: 0;
-    top: 100%;
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
-    box-shadow: var(--shadow-m);
-    animation: pop 0.18s var(--ease);
-    z-index: 55;
-  }
-
-  .mobile-menu[hidden],
-  .menu-backdrop[hidden] {
-    display: none;
-  }
-
-  .mobile-menu-inner {
-    padding-block: 1rem 1.15rem;
-  }
-
-  .mobile-grid {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.45rem;
-  }
-
-  .mobile-grid a {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.65rem 0.85rem;
-    border-radius: var(--radius-s);
-    border: 1px solid var(--line);
-    background: var(--bg);
-    color: var(--ink);
-    font-size: 0.94rem;
-    font-weight: 500;
-    transition: border-color 0.16s, background 0.16s, color 0.16s;
-  }
-
-  .mobile-grid a:hover {
-    border-color: var(--line-strong);
-    background: var(--bg-subtle);
-  }
-
-  .mobile-grid a[aria-current='page'] {
-    background: var(--inv-bg);
-    border-color: var(--inv-border);
-    color: var(--inv-fg);
-    font-weight: 600;
-  }
-
-  .cat-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    flex: none;
-  }
-
-  .mobile-grid a[data-cat='sea'] .cat-dot,
-  .mobile-grid a[data-cat='routes'] .cat-dot,
-  .mobile-grid a[data-cat='live'] .cat-dot {
-    background: var(--sage);
-  }
-
-  .mobile-grid a[data-cat='history'] .cat-dot,
-  .mobile-grid a[data-cat='guides'] .cat-dot,
-  .mobile-grid a[data-cat='stay'] .cat-dot {
-    background: var(--ochre);
-  }
-
-  .mobile-foot {
-    margin-top: 0.85rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .mobile-secondary {
+  .lg .sub {
+    position: relative;
+    z-index: 2;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--accent-ink);
+    font-size: 17px;
   }
 
-  .mobile-clock {
-    display: none;
-    font-size: 0.82rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-    padding: 0.28rem 0.6rem;
-    border-radius: 999px;
-    background: var(--bg-subtle);
+  /* V6 full-width drop-down menu with hand-cut category paper swatches */
+  .menu {
+    position: absolute;
+    z-index: 55;
+    left: 0;
+    right: 0;
+    top: 0;
+    padding: 4px var(--m) 30px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    font-size: 17px;
+  }
+
+  .menu-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 52px;
+  }
+
+  .menu ul {
+    margin-top: 12px;
+    columns: 2;
+    column-gap: 40px;
+  }
+
+  .menu li {
+    break-inside: avoid;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .menu li a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 56px;
+    font-size: 25px;
+    letter-spacing: -0.035em;
+  }
+
+  .menu li a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .menu i {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    display: inline-block;
   }
 
   .menu-backdrop {
     position: fixed;
     inset: 0;
     background: var(--backdrop);
-    z-index: 40;
+    z-index: 25;
   }
 
-  @media (max-width: 1140px) {
-    .bar {
-      grid-template-columns: 1fr auto;
-      gap: 0.75rem;
-    }
-    .nav {
+  @media (max-width: 1180px) {
+    .sup .nd {
       display: none;
     }
-    .menu-toggle {
+    .sup .nm {
       display: inline-flex;
     }
-  }
-
-  @media (max-width: 520px) {
-    .clock {
-      display: none;
-    }
-    .mobile-clock {
-      display: inline-block;
+    .sup {
+      font-size: 17px;
     }
   }
 
-  @media (max-width: 360px) {
-    .mobile-grid {
-      grid-template-columns: 1fr;
+  @media (max-width: 760px) {
+    .sup {
+      min-height: 52px;
+      padding-top: 4px;
+      gap: 10px;
+    }
+    .sup-tools {
+      gap: 4px;
+    }
+    .menu ul {
+      columns: 1;
+    }
+    .menu li a {
+      font-size: 24px;
+      min-height: 54px;
+    }
+    .lg {
+      padding-top: 6px;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .lg-mark {
+      width: 172px;
+      padding: 6px 0;
     }
   }
 </style>

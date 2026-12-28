@@ -137,8 +137,8 @@ const gaId = SITE.gaMeasurementId;
 <style>
   .cookie-banner {
     position: fixed;
-    inset-inline: 1rem;
-    inset-block-end: 1rem;
+    inset-inline: 16px;
+    inset-block-end: 20px;
     z-index: 60;
     display: flex;
     justify-content: center;
@@ -152,74 +152,70 @@ const gaId = SITE.gaMeasurementId;
   .cookie-inner {
     pointer-events: auto;
     width: min(100%, 44rem);
-    background: var(--surface);
-    color: var(--ink);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-l);
+    background: #2a2785;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow: var(--shadow-m);
-    padding: 1rem 1.2rem;
+    padding: 16px 20px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.9rem 1.25rem;
+    gap: 12px 20px;
   }
 
   .cookie-copy {
     margin: 0;
     flex: 1 1 18rem;
-    font-size: 0.88rem;
-    line-height: 1.5;
-    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.45;
+    color: #ffffff;
   }
 
   .cookie-link {
-    color: var(--ink);
+    color: #f7ba05;
     text-decoration: underline;
-    text-underline-offset: 2px;
-    font-weight: 500;
-  }
-
-  .cookie-link:hover {
-    color: var(--accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
   }
 
   .cookie-actions {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 10px;
     flex-shrink: 0;
   }
 
   .cookie-btn {
     font: inherit;
-    font-size: 0.84rem;
-    font-weight: 600;
-    padding: 0.5rem 0.95rem;
+    font-size: 15px;
+    min-height: 40px;
+    padding: 0 18px;
     border-radius: 999px;
     cursor: pointer;
     transition: background-color 0.16s, color 0.16s, border-color 0.16s;
   }
 
   .cookie-reject {
-    background: var(--bg);
-    color: var(--ink);
-    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.55);
   }
 
   .cookie-reject:hover {
-    border-color: var(--ink);
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
   }
 
   .cookie-accept {
-    background: var(--inv-bg);
-    color: var(--inv-fg);
-    border: 1px solid var(--inv-border);
+    background: #f7ba05;
+    color: #2a2785;
+    border: 1px solid #f7ba05;
   }
 
   .cookie-accept:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fffdf7;
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #2a2785;
   }
 </style>
