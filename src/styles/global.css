@@ -123,6 +123,11 @@ html[lang='ja'] {
   box-sizing: border-box;
 }
 
+bdi[dir='ltr'] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;

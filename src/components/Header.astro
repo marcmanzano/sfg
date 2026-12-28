@@ -525,11 +525,19 @@ const current = Astro.url.pathname;
       gap: 4px;
     }
     .menu ul {
-      columns: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 18px;
+      columns: auto;
     }
     .menu li a {
-      font-size: 24px;
-      min-height: 54px;
+      font-size: 18px;
+      min-height: 48px;
+      gap: 10px;
+    }
+    .menu i {
+      width: 20px;
+      height: 20px;
     }
     .lg {
       padding-top: 6px;

@@ -509,16 +509,11 @@ const indexUrl = `/${locale}/search.json`;
 
   .search-cats {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.4rem;
     padding: 0.65rem 1rem;
     border-bottom: 1px solid var(--line-soft);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .search-cats::-webkit-scrollbar {
-    display: none;
   }
 
   .cat-pill {

@@ -1,5 +1,5 @@
 ---
-title: 'الالنقل العام من Sant Feliu: حافلات إلى Girona، Barcelona ومطار El Prat'
+title: 'النقل العام من Sant Feliu: حافلات إلى Girona، Barcelona ومطار El Prat'
 description: >-
   دليل عملي للتنقل بالحافلة من Sant Feliu de Guíxols (سان فيليو دي غيكسولس) نحو
   Girona (جيرونا)، Barcelona (برشلونة) ومطار El Prat، مع نظام اندماج التعريفات

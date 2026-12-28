@@ -15,10 +15,8 @@ imageCredit: >-
 imageCreditUrl: >-
   https://commons.wikimedia.org/wiki/File:177_Cala_del_Peix_(Sant_Feliu_de_Gu%C3%ADxols).jpg
 sources:
-  - title: Girona — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Girona'
-  - title: Lloret de Mar — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Lloret_de_Mar'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols
     url: 'https://visitguixols.com/ca'
 tags:
@@ -35,7 +33,7 @@ sourceHash: 10b7c7d2a459
 
 Más allá de la bahía urbana de Sant Feliu de Guíxols y de la extensa playa de Sant Pol, el término municipal ofrece un litoral recortado y diverso que se extiende desde el límite con Castell-Platja d'Aro, en el este, hasta los primeros acantilados de la carretera de Tossa (GI-682), en el oeste. Las calas ganxones no destacan por grandes arenales, sino por la roca granítica, el agua clara y un acceso que, en muchos casos, exige caminar un rato.
 
-A esta guía reúne las calas principales del municipio, cómo llegar y qué conviene tener en cuenta antes de bajar a la orilla del agua.
+Esta guía reúne las calas principales del municipio, cómo llegar y qué conviene tener en cuenta antes de bajar a la orilla del agua.
 
 ## El sector de levante: del puerto hacia s'Agaró
 

@@ -94,23 +94,31 @@ const articles = (await getArticles(locale)).filter((a) => !a.isFallback).slice(
   const lbl = btn?.querySelector<HTMLElement>('.lbl');
 
   if (input && btn && lbl) {
+    let resetTimer: number | undefined;
     btn.addEventListener('click', () => {
-      const done = () => {
+      const showCopied = () => {
         lbl.textContent = btn.dataset.copied || 'Copied ✓';
-        setTimeout(() => {
+        btn.setAttribute('data-state', 'copied');
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
           lbl.textContent = btn.dataset.copy || 'Copy RSS link';
-        }, 2000);
+          btn.removeAttribute('data-state');
+        }, 2200);
       };
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(input.value).then(done).catch(() => {
+      const fallbackCopy = () => {
+        try {
+          input.focus();
           input.select();
           document.execCommand('copy');
-          done();
-        });
+        } catch {
+          // ignore
+        }
+      };
+      showCopied();
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(input.value).catch(fallbackCopy);
       } else {
-        input.select();
-        document.execCommand('copy');
-        done();
+        fallbackCopy();
       }
     });
   }

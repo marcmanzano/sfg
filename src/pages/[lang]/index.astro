@@ -89,14 +89,9 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
         src="/images/v6/hero-cala.webp"
         alt={copy.heroPhotoCredit}
         fetchpriority="high"
-        width="2400"
-        height="1800"
+        width="2200"
+        height="1650"
       />
-      <div aria-hidden="true" class="sol" style="left: 50%; top: 21%;" />
-      <div class="reloj" style="left: calc(50% + 44px); top: calc(21% - 18px);">
-        <span class="visually-hidden">{ui.localTime}: </span>
-        <bdi dir="ltr" data-v="clock">--:--</bdi>
-      </div>
     </div>
 
     <a class="hoy" href={`${paths.category(locale, 'events')}#agenda-${initialLead.id}`}>
@@ -465,77 +460,22 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       return { arriba: list[0], destacado: list[1], filas: list.slice(2, 7) };
     };
 
-    const detalle = (e: Ev) => {
+    const detalleHtml = (e: Ev) => {
       const q = [e.c || e.l, e.x && `${untilWord} ${e.x}`].filter(Boolean).join(', ');
-      return e.p && (q + e.p).length < 44 ? (q ? `${q}, ` : '') + e.p : q || tbcLbl;
+      if (e.p && (q + e.p).length < 44) {
+        return `${q ? `${esc(q)}, ` : ''}<bdi dir="ltr">${esc(e.p)}</bdi>`;
+      }
+      return esc(q || tbcLbl);
     };
 
     const sitio = (e: Ev) => `${e.h ? e.h + (e.x ? ` – ${e.x}` : '') + '. ' : ''}${e.l || tbcLbl}`;
 
     const momento = (t: number, sale: number, pone: number) => (t < sale - 30 || t >= pone + 45 ? 3 : t < 720 ? 0 : t < pone - 105 ? 1 : 2);
 
-    const solPos = (t: number, sale: number, pone: number) => {
-      const luz = t >= sale && t < pone;
-      const f = Math.min(1, Math.max(0, (t - sale) / (pone - sale)));
-      const x = (5 + f * 88).toFixed(2);
-      const y = (58 - 38 * Math.pow(Math.sin(Math.PI * f), 0.7)).toFixed(2);
-      const izq = f < 0.72;
-      return {
-        sunL: `${x}%`,
-        sunT: `${y}%`,
-        sunO: luz ? '1' : '0',
-        pto: luz ? '0' : '1',
-        relL: luz && izq ? `calc(${x}% + 44px)` : 'auto',
-        relR: !luz ? 'var(--m)' : izq ? 'auto' : `calc(${(100 - Number(x)).toFixed(2)}% + 44px)`,
-        relT: luz ? `calc(${y}% - 18px)` : 'var(--m)',
-      };
-    };
-
-    const horaDe = (ev: PointerEvent, s: ReturnType<typeof madrid>) => {
-      const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
-      const f = Math.min(1, Math.max(0, ((ev.clientX - r.left) / r.width - 0.05) / 0.88));
-      return f > 0.985 ? 1290 : Math.round(s.sale + f * (s.pone - s.sale));
-    };
-
-    // Draggable sun & live Sant Feliu clock
-    const foto = $<HTMLElement>('.foto', cabe);
-    const astro = $<HTMLElement>('.sol', cabe);
-    const reloj = $<HTMLElement>('.reloj', cabe);
-    let mano: number | null = null;
-    let pulsado = false;
-
     const cielo = () => {
       const s = madrid();
-      const t = mano ?? s.min;
-      const v = solPos(t, s.sale, s.pone);
-      if (astro) Object.assign(astro.style, { left: v.sunL, top: v.sunT, opacity: v.sunO });
-      if (reloj) Object.assign(reloj.style, { left: v.relL, right: v.relR, top: v.relT });
-      pon('clock', hhmm(t));
       pon('puesta', hhmm(s.pone));
     };
-
-    if (foto) {
-      foto.addEventListener('pointerdown', (ev) => {
-        pulsado = true;
-        mano = horaDe(ev, madrid());
-        cielo();
-      });
-      foto.addEventListener('pointermove', (ev) => {
-        if (pulsado) {
-          mano = horaDe(ev, madrid());
-          cielo();
-        }
-      });
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach((n) =>
-        foto.addEventListener(n, () => {
-          if (pulsado) {
-            pulsado = false;
-            mano = null;
-            cielo();
-          }
-        }),
-      );
-    }
 
     // Live sea temperature from Open-Meteo Marine
     fetch('https://marine-api.open-meteo.com/v1/marine?latitude=41.770&longitude=3.045&current=sea_surface_temperature&timezone=Europe%2FMadrid')
@@ -562,10 +502,11 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       const tira = $<HTMLAnchorElement>('.hoy', cabe);
       const dest = $<HTMLAnchorElement>('.dest');
       const hEl = $<HTMLElement>('[data-v="h_h"]', cabe);
+      const hlEl = $<HTMLElement>('[data-v="h_l"]', cabe);
       if (tira) tira.href = `${agendaBase}#agenda-${q.arriba.id}`;
       pon('h_cu', cuando(q.arriba.f, s.hoyAgenda));
       pon('h_t', q.arriba.t);
-      pon('h_l', detalle(q.arriba));
+      if (hlEl) hlEl.innerHTML = detalleHtml(q.arriba);
       if (hEl) {
         hEl.textContent = q.arriba.h;
         hEl.hidden = !q.arriba.h;
@@ -590,7 +531,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
         filasEl.innerHTML = q.filas
           .map(
             (e) =>
-              `<li><a class="fila" href="${esc(agendaBase)}#agenda-${esc(e.id)}"><span class="fe">${esc(fecha(e.f))}</span><span class="no">${esc(e.t)}</span><span class="lu">${esc(e.l || tbcLbl)}${e.h ? `<bdi dir="ltr" class="mo">${esc(e.h)}</bdi>` : ''}</span><bdi dir="ltr" class="ho">${esc(e.h)}</bdi></a></li>`,
+              `<li><a class="fila" href="${esc(agendaBase)}#agenda-${esc(e.id)}"><span class="fe">${esc(fecha(e.f))}</span><span class="no">${esc(e.t)}</span><span class="lu">${esc(e.l || tbcLbl)}${e.h ? `<span class="mo"> · <bdi dir="ltr">${esc(e.h)}</bdi></span>` : ''}</span><bdi dir="ltr" class="ho">${esc(e.h)}</bdi></a></li>`,
           )
           .join('');
       }
@@ -726,14 +667,6 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     height: clamp(300px, calc(100vh - 384px), 640px);
     overflow: hidden;
     background: #3e8e9a;
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  .foto:active {
-    cursor: grabbing;
   }
 
   .foto img {
@@ -745,27 +678,6 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     from {
       transform: scale(1.06);
     }
-  }
-
-  .sol {
-    position: absolute;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: #f7ba05;
-    transform: translate(-50%, -50%);
-    transition: opacity 0.5s;
-  }
-
-  .reloj {
-    position: absolute;
-    padding: 7px 14px 6px;
-    border-radius: 99px;
-    background: #ffffff;
-    color: #2a2785;
-    font-size: 17px;
-    line-height: 1.3;
-    font-variant-numeric: tabular-nums;
   }
 
   .hoy {
@@ -913,6 +825,8 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
   .tab[aria-pressed='true'] span {
     background: #2a2785;
     color: #ffffff;
+    pointer-events: auto;
+    cursor: default;
   }
 
   .tx {
@@ -1150,8 +1064,34 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     background: #cfe3ea;
   }
 
+  .playa::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.72) 34%,
+      rgba(255, 255, 255, 0.16) 56%,
+      rgba(255, 255, 255, 0) 72%
+    );
+  }
+
+  :global(html[dir='rtl']) .playa::after {
+    background: linear-gradient(
+      235deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(255, 255, 255, 0.72) 34%,
+      rgba(255, 255, 255, 0.16) 56%,
+      rgba(255, 255, 255, 0) 72%
+    );
+  }
+
   .playa h2 {
     position: absolute;
+    z-index: 2;
     inset-inline-start: clamp(20px, 2.2vw, 34px);
     top: clamp(14px, 1.5vw, 22px);
     font-size: clamp(44px, 4.8vw, 76px);
@@ -1456,17 +1396,13 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     }
     .marca {
       width: auto;
-      margin: 8px 16px 0;
+      margin: 8px 16px 12px;
     }
     .foto {
       height: clamp(214px, calc(100svh - 520px), 420px);
     }
     .foto img {
-      object-position: 44% 62%;
-    }
-    .sol {
-      width: 52px;
-      height: 52px;
+      object-position: 50% 48%;
     }
     .pres {
       padding: 14px 16px 0;
@@ -1614,9 +1550,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     }
     .filas :global(.mo) {
       display: inline;
-    }
-    .filas :global(.mo::before) {
-      content: ', ';
+      white-space: nowrap;
     }
     .cab .dd {
       display: none;

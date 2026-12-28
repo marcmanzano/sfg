@@ -16,10 +16,8 @@ imageCredit: >-
 imageCreditUrl: >-
   https://commons.wikimedia.org/wiki/File:177_Cala_del_Peix_(Sant_Feliu_de_Gu%C3%ADxols).jpg
 sources:
-  - title: Girona — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Girona'
-  - title: Lloret de Mar — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Lloret_de_Mar'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols
     url: 'https://visitguixols.com/ca'
 tags:
