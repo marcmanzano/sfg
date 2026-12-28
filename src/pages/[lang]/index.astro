@@ -1064,40 +1064,22 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     background: #cfe3ea;
   }
 
-  .playa::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(
-      125deg,
-      rgba(255, 255, 255, 0.9) 0%,
-      rgba(255, 255, 255, 0.72) 34%,
-      rgba(255, 255, 255, 0.16) 56%,
-      rgba(255, 255, 255, 0) 72%
-    );
-  }
-
-  :global(html[dir='rtl']) .playa::after {
-    background: linear-gradient(
-      235deg,
-      rgba(255, 255, 255, 0.9) 0%,
-      rgba(255, 255, 255, 0.72) 34%,
-      rgba(255, 255, 255, 0.16) 56%,
-      rgba(255, 255, 255, 0) 72%
-    );
-  }
-
   .playa h2 {
     position: absolute;
     z-index: 2;
-    inset-inline-start: clamp(20px, 2.2vw, 34px);
-    top: clamp(14px, 1.5vw, 22px);
-    font-size: clamp(44px, 4.8vw, 76px);
+    inset-inline-start: clamp(18px, 2.2vw, 32px);
+    top: clamp(18px, 2.2vw, 32px);
+    padding: clamp(12px, 1.4vw, 20px) clamp(20px, 2.2vw, 32px) clamp(16px, 1.8vw, 26px);
+    font-size: clamp(36px, 4.4vw, 68px);
     letter-spacing: -0.05em;
     line-height: 0.98;
     color: #2a2785;
+    background: #ffffff;
+    clip-path: polygon(0.7% 2.1%, 38% 1.1%, 74% 2.4%, 99.3% 0.8%, 98.7% 46%, 99.4% 98.2%, 62% 99.1%, 24% 97.9%, 0.8% 99.2%, 1.4% 52%);
+  }
+
+  .playa h2 a {
+    color: inherit;
   }
 
   .bajo {
@@ -1572,14 +1554,15 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       font-size: 16px;
     }
     .playa {
-      height: 430px;
+      height: 410px;
       margin: 0 -16px;
     }
     .playa .cubre {
-      object-position: 16% 100% !important;
+      object-position: 50% 60% !important;
     }
     .playa h2 {
-      font-size: 50px;
+      font-size: 36px;
+      padding: 10px 18px 14px;
       inset-inline-start: 16px;
       top: 16px;
     }
