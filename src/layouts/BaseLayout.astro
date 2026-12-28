@@ -16,6 +16,11 @@ interface ArticleMeta {
   tags?: string[];
 }
 
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
 interface Props {
   locale: Locale;
   title?: string;
@@ -30,6 +35,8 @@ interface Props {
   noindex?: boolean;
   /** Homepage uses the full-bleed V6 hero header instead of the inner .lg bar. */
   isHome?: boolean;
+  /** Minimalist breadcrumb trail shown on inner pages (after Home). */
+  breadcrumbs?: BreadcrumbItem[];
   jsonLd?: Record<string, unknown>;
 }
 
@@ -45,8 +52,11 @@ const {
   articleMeta,
   noindex = false,
   isHome = false,
+  breadcrumbs,
   jsonLd,
 } = Astro.props;
+
+const resolvedBreadcrumbs: BreadcrumbItem[] = breadcrumbs ?? (title ? [{ label: title }] : []);
 
 const ui = t(locale);
 const meta = LOCALE_META[locale];
@@ -163,7 +173,7 @@ const scriptFontHref = extraFonts[locale];
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
-    <Header locale={locale} altPath={altPath} showLogoBar={!isHome} />
+    <Header locale={locale} altPath={altPath} showLogoBar={!isHome} breadcrumbs={resolvedBreadcrumbs} />
     <main id="main">
       <slot />
     </main>

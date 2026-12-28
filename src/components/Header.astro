@@ -6,13 +6,19 @@ import { CATEGORY_DESIGN, V6_CATEGORY_ORDER } from '../data/design';
 import { v6 } from '../data/v6-copy';
 import BrandLogo from './BrandLogo.astro';
 
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
 interface Props {
   locale: Locale;
   altPath?: string;
   showLogoBar?: boolean;
+  breadcrumbs?: BreadcrumbItem[];
 }
 
-const { locale, altPath = '', showLogoBar = true } = Astro.props;
+const { locale, altPath = '', showLogoBar = true, breadcrumbs = [] } = Astro.props;
 const ui = t(locale);
 const copy = v6(locale);
 const current = Astro.url.pathname;
@@ -121,12 +127,36 @@ const current = Astro.url.pathname;
   {
     showLogoBar && (
       <div class="lg">
-        <a href={paths.home(locale)} class="lg-mark" aria-label={`ganxons, ${copy.backHome}`}>
+        <a href={paths.home(locale)} class="lg-mark" aria-label={`ganxons, ${copy.home}`}>
           <BrandLogo showWave />
         </a>
-        <a class="sub" href={paths.home(locale)}>
-          {copy.backHome}
-        </a>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol role="list">
+            <li>
+              <a class="crumb-home" href={paths.home(locale)}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 10.5 12 3l9 7.5" />
+                  <path d="M5.5 9.5V20h13V9.5" />
+                </svg>
+                <span>{copy.home}</span>
+              </a>
+            </li>
+            {
+              breadcrumbs.map((crumb, idx) => (
+                <li>
+                  <span class="crumb-sep" aria-hidden="true">/</span>
+                  {crumb.href ? (
+                    <a class="crumb-link" href={crumb.href}>{crumb.label}</a>
+                  ) : (
+                    <span class="crumb-cur" aria-current={idx === breadcrumbs.length - 1 ? 'page' : undefined}>
+                      {crumb.label}
+                    </span>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+        </nav>
       </div>
     )
   }
@@ -408,17 +438,20 @@ const current = Astro.url.pathname;
     color: var(--paper-ink);
   }
 
-  /* Inner-page logo bar (.lg from Ganxons-V6) */
+  /* Inner-page logo bar (.lg) with minimalist V6 breadcrumbs */
   .lg {
     display: flex;
     align-items: center;
-    gap: 30px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 28px;
     padding: 14px var(--m) 0;
   }
 
   .lg-mark {
     display: block;
-    width: 210px;
+    width: 196px;
+    flex: none;
     position: relative;
     z-index: 2;
     color: var(--ink);
@@ -428,19 +461,81 @@ const current = Astro.url.pathname;
     text-decoration: none;
   }
 
-  .lg svg {
+  .lg-mark svg {
     display: block;
     width: 100%;
     height: auto;
   }
 
-  .lg .sub {
+  .crumbs {
     position: relative;
     z-index: 2;
-    min-height: 44px;
+    min-width: 0;
+  }
+
+  .crumbs ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .crumbs li {
     display: inline-flex;
     align-items: center;
-    font-size: 17px;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .crumb-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 4px 13px 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line-soft);
+    color: var(--ink);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+
+  .crumb-home svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  .crumb-home:hover {
+    background: var(--sun);
+    border-color: var(--sun);
+    color: var(--paper-ink);
+    text-decoration: none;
+  }
+
+  .crumb-sep {
+    color: var(--muted);
+    opacity: 0.55;
+    user-select: none;
+  }
+
+  .crumb-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--ink);
+  }
+
+  .crumb-cur {
+    color: var(--muted);
+    max-width: 34ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* V6 full-width drop-down menu with hand-cut category paper swatches */
@@ -542,11 +637,22 @@ const current = Astro.url.pathname;
     .lg {
       padding-top: 6px;
       justify-content: space-between;
-      gap: 14px;
+      gap: 8px 14px;
     }
     .lg-mark {
-      width: 172px;
+      width: 156px;
       padding: 6px 0;
+    }
+    .crumbs ol {
+      font-size: 14px;
+      gap: 4px 8px;
+    }
+    .crumb-home {
+      min-height: 34px;
+      padding: 3px 11px 3px 9px;
+    }
+    .crumb-cur {
+      max-width: 20ch;
     }
   }
 </style>
