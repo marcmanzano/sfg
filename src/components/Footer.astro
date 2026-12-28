@@ -3,8 +3,9 @@ import { LOCALES, LOCALE_META, type Locale } from '../i18n/locales';
 import { t } from '../i18n/ui';
 import { paths } from '../lib/content';
 import { SITE } from '../site';
-import { FOOTER_WAVE_PATH, GANXONS_WORDMARK_PATH } from '../data/design';
+import { FOOTER_WAVE_PATH } from '../data/design';
 import { v6 } from '../data/v6-copy';
+import BrandLogo from './BrandLogo.astro';
 
 interface Props {
   locale: Locale;
@@ -24,10 +25,7 @@ const year = new Date().getFullYear();
   <div class="pie5-inner">
     <div class="pie-brand">
       <a href={paths.home(locale)} class="pie-logo" aria-label={SITE.name}>
-        <svg role="img" aria-label="ganxons" viewBox="0 0 3621 809">
-          <path fill="currentColor" d={GANXONS_WORDMARK_PATH} />
-          <circle cx="3545" cy="469" r="76" fill="#F7BA05" />
-        </svg>
+        <BrandLogo />
       </a>
       <p class="pie-claim">{ui.footerClaim}</p>
       <p class="pie-mail">

@@ -4,9 +4,10 @@ import { LOCALES, LOCALE_META, type Locale } from '../../i18n/locales';
 import { t } from '../../i18n/ui';
 import { getArticles, paths } from '../../lib/content';
 import { buildHomeJsonLd } from '../../lib/seo';
-import { CATEGORY_DESIGN, GANXONS_WORDMARK_PATH, PAPER_CLIPS, V6_CATEGORY_ORDER } from '../../data/design';
+import { CATEGORY_DESIGN, PAPER_CLIPS, V6_CATEGORY_ORDER } from '../../data/design';
 import { AGENDA_EVENTS, eventDesc } from '../../data/agenda';
 import { v6 } from '../../data/v6-copy';
+import BrandLogo from '../../components/BrandLogo.astro';
 
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -70,10 +71,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     data-until={copy.untilWord}
   >
     <div class="marca">
-      <svg role="img" aria-label="ganxons" viewBox="0 0 3621 611">
-        <path fill="currentColor" d={GANXONS_WORDMARK_PATH} />
-        <circle class="pto" style="opacity: 0; transition: opacity 0.6s;" cx="3545" cy="469" r="76" fill="#F7BA05" />
-      </svg>
+      <BrandLogo showWave />
     </div>
 
     <div class="pres">
@@ -91,8 +89,8 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
         src="/images/v6/hero-cala.webp"
         alt={copy.heroPhotoCredit}
         fetchpriority="high"
-        width="2000"
-        height="1502"
+        width="2400"
+        height="1800"
       />
       <div aria-hidden="true" class="sol" style="left: 50%; top: 21%;" />
       <div class="reloj" style="left: calc(50% + 44px); top: calc(21% - 18px);">
@@ -249,10 +247,10 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
         class="cubre"
         src="/images/v6/sant-pol.webp"
         alt={copy.kidsCredit}
-        style="object-position: 50% 100%;"
+        style="object-position: 50% 62%;"
         loading="lazy"
-        width="1600"
-        height="688"
+        width="2400"
+        height="1600"
       />
       <h2 id="h-ninos">
         <a href={paths.article(locale, 'sant-feliu-de-guixols-amb-nens-guia-families')}>
@@ -282,10 +280,10 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
           class="cubre"
           src="/images/v6/passeig-mar.webp"
           alt={copy.h48Credit}
-          style="object-position: 4% 100%;"
+          style="object-position: 50% 62%;"
           loading="lazy"
-          width="1600"
-          height="864"
+          width="1920"
+          height="1280"
         />
       </div>
       <div>
@@ -503,7 +501,6 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     const foto = $<HTMLElement>('.foto', cabe);
     const astro = $<HTMLElement>('.sol', cabe);
     const reloj = $<HTMLElement>('.reloj', cabe);
-    const punto = $<SVGElement>('.pto', cabe);
     let mano: number | null = null;
     let pulsado = false;
 
@@ -513,7 +510,6 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       const v = solPos(t, s.sale, s.pone);
       if (astro) Object.assign(astro.style, { left: v.sunL, top: v.sunT, opacity: v.sunO });
       if (reloj) Object.assign(reloj.style, { left: v.relL, right: v.relR, top: v.relT });
-      if (punto) punto.style.opacity = v.pto;
       pon('clock', hhmm(t));
       pon('puesta', hhmm(s.pone));
     };
@@ -689,8 +685,8 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     position: relative;
     z-index: 2;
     pointer-events: none;
-    width: clamp(380px, 41vw, 820px);
-    margin-block: 18px 0;
+    width: clamp(320px, 38vw, 720px);
+    margin-block: 18px 14px;
     margin-inline: var(--m) 0;
     color: var(--ink);
   }
@@ -699,7 +695,6 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
   }
 
   .pres {
@@ -742,7 +737,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
   }
 
   .foto img {
-    object-position: 50% 66%;
+    object-position: 50% 48%;
     animation: asienta 4.6s cubic-bezier(0.16, 0.7, 0.25, 1) backwards;
   }
 

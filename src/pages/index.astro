@@ -4,7 +4,7 @@ import { LOCALES, LOCALE_META } from '../i18n/locales';
 import { UI } from '../i18n/ui';
 import { SITE } from '../site';
 import { PUBLISHER_ORG, SANT_FELIU_PLACE, WEBSITE_ID, ORG_ID, PLACE_ID } from '../lib/seo';
-import { GANXONS_WORDMARK_PATH } from '../data/design';
+import BrandLogo from '../components/BrandLogo.astro';
 
 const map = Object.fromEntries(LOCALES.map((l) => [l, l]));
 const rootJsonLd = {
@@ -38,7 +38,10 @@ const rootJsonLd = {
     <meta name="geo.position" content={`${SITE.lat};${SITE.lon}`} />
     <link rel="preload" href="/fonts/tex-gyre-heros.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={`${SITE.url}/`} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=6" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png?v=6" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.ico?v=6" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" sizes="180x180" />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
     {LOCALES.map((l) => <link rel="alternate" hreflang={LOCALE_META[l].hreflang} href={`${SITE.url}/${l}/`} />)}
@@ -136,10 +139,7 @@ const rootJsonLd = {
   <body>
     <main>
       <div class="mark">
-        <svg role="img" aria-label="ganxons" viewBox="0 0 3621 809">
-          <path fill="currentColor" d={GANXONS_WORDMARK_PATH} />
-          <circle cx="3545" cy="469" r="76" fill="#F7BA05" />
-        </svg>
+        <BrandLogo showWave />
       </div>
       <p>Sant Feliu de Guíxols</p>
       <ul>

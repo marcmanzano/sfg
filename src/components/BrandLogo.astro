@@ -1,0 +1,48 @@
+---
+import {
+  GANXONS_SUN_DOT_PATH,
+  GANXONS_WAVE_ACCENT_PATH,
+  GANXONS_WORDMARK_PATH,
+} from '../data/design';
+
+interface Props {
+  showWave?: boolean;
+  label?: string;
+}
+
+const { showWave = false, label = 'ganxons' } = Astro.props;
+---
+
+<svg role="img" aria-label={label} viewBox="0 0 3660 808" class="ganxons-wordmark">
+  <path fill="currentColor" d={GANXONS_WORDMARK_PATH} />
+  <path class="pto" fill="#F7BA05" d={GANXONS_SUN_DOT_PATH} />
+  {
+    showWave && (
+      <path
+        class="wave-accent"
+        fill="none"
+        stroke="#A1C6E1"
+        stroke-width="34"
+        stroke-linecap="round"
+        d={GANXONS_WAVE_ACCENT_PATH}
+      />
+    )
+  }
+</svg>
+
+<style>
+  .ganxons-wordmark {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pto {
+    transition: transform 0.35s ease, opacity 0.4s ease;
+    transform-origin: 3560px 469px;
+  }
+
+  :global([data-theme='dark']) .wave-accent {
+    stroke: #79acd2;
+  }
+</style>

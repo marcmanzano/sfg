@@ -46,7 +46,9 @@ export const PUBLISHER_ORG = {
   email: SITE.email,
   logo: {
     '@type': 'ImageObject',
-    url: `${SITE.url}/favicon.svg`,
+    url: `${SITE.url}/favicon-192x192.png`,
+    width: 192,
+    height: 192,
   },
   publishingPrinciples: `${SITE.url}/en/legal/ai-disclosure/`,
   areaServed: { '@id': PLACE_ID },

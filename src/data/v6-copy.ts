@@ -64,10 +64,10 @@ export interface V6Copy {
 }
 
 const MOMENT_IMAGES = {
-  morn: { image: '/images/v6/mussols.webp', objPos: '13% 50%', credit: 'Cala dels Mussols · Enfo, CC BY-SA 3.0', slug: 'cales-sant-feliu-guixols-guia-costa-accessos-consells' },
-  noon: { image: '/images/v6/arros.webp', objPos: '50% 52%', credit: 'Jebulon, CC0', slug: 'com-menjar-arros-costa-brava-tipus-ordre-costums' },
-  aft: { image: '/images/v6/sagaro.webp', objPos: '80% 60%', credit: 'S’Agaró · Jlmartir, CC BY-SA 4.0', slug: 'rutes-senderisme-sant-feliu-guixols-ardenya-wikiloc' },
-  night: { image: '/images/v6/monestir-nit.webp', objPos: '77% 50%', credit: 'El Monestir · Vrac, CC BY-SA 4.0', slug: 'festival-porta-ferrada-historia-guia-practica' },
+  morn: { image: '/images/v6/mussols.webp', objPos: '50% 50%', credit: 'Mirador de les Modistes · Jopparn, CC BY-SA 4.0', slug: 'cales-sant-feliu-guixols-guia-costa-accessos-consells' },
+  noon: { image: '/images/v6/arros.webp', objPos: '50% 50%', credit: 'Arròs mariner · Kent Wang, CC BY-SA 2.0', slug: 'com-menjar-arros-costa-brava-tipus-ordre-costums' },
+  aft: { image: '/images/v6/sagaro.webp', objPos: '55% 55%', credit: 'Camí de Ronda, s’Agaró · Jlmartir, CC BY-SA 4.0', slug: 'rutes-senderisme-sant-feliu-guixols-ardenya-wikiloc' },
+  night: { image: '/images/v6/monestir-nit.webp', objPos: '65% 45%', credit: 'El Monestir · Vrac, CC BY-SA 4.0', slug: 'festival-porta-ferrada-historia-guia-practica' },
 };
 
 export const V6_COPY: Record<Locale, V6Copy> = {
@@ -75,7 +75,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'Portada',
     backHome: 'Tornar a la portada',
     heroTitle: 'Guia local de Sant Feliu de Guíxols',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'Un dia a Sant Feliu',
     dayAria: 'Moment del dia',
     moments: [
@@ -95,12 +95,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'amb nens',
     kidsDesc: 'Dues platges amb serveis, els Jardins Juli Garreta al costat del passeig i un Museu de la Joguina per quan plou.',
     kidsCta: 'Veure els plans en família',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'hores a Sant Feliu',
     h48Desc: 'El Monestir, el port i Sant Elm el primer dia. El camí de ronda fins a s’Agaró, el segon.',
     h48Open: 'Veure l’itinerari',
     h48Close: 'Tancar l’itinerari',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'Dia 1, el centre i el port',
@@ -140,7 +140,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'Portada',
     backHome: 'Volver a la portada',
     heroTitle: 'Guía local de Sant Feliu de Guíxols',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'Un día en Sant Feliu',
     dayAria: 'Momento del día',
     moments: [
@@ -160,12 +160,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'con niños',
     kidsDesc: 'Dos playas con servicios, los Jardins Juli Garreta junto al paseo y un museo del juguete para cuando llueve.',
     kidsCta: 'Ver los planes en familia',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'horas en Sant Feliu',
     h48Desc: 'El Monestir, el puerto y Sant Elm el primer día. El camí de ronda hasta s’Agaró, el segundo.',
     h48Open: 'Ver el itinerario',
     h48Close: 'Cerrar el itinerario',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'Día 1, el centro y el puerto',
@@ -205,7 +205,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'Home',
     backHome: 'Back to home',
     heroTitle: 'Local guide to Sant Feliu de Guíxols',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'A day in Sant Feliu',
     dayAria: 'Time of day',
     moments: [
@@ -225,12 +225,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'with kids',
     kidsDesc: 'Two serviced beaches, the Juli Garreta gardens by the promenade, and a Toy Museum for rainy afternoons.',
     kidsCta: 'See family plans',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'hours in Sant Feliu',
     h48Desc: 'The Monastery, the harbour and Sant Elm on day one. The coastal path to s’Agaró on day two.',
     h48Open: 'View itinerary',
     h48Close: 'Close itinerary',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'Day 1, town centre & harbour',
@@ -270,7 +270,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'Accueil',
     backHome: 'Retour à l’accueil',
     heroTitle: 'Guide local de Sant Feliu de Guíxols',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'Une journée à Sant Feliu',
     dayAria: 'Moment de la journée',
     moments: [
@@ -290,12 +290,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'avec enfants',
     kidsDesc: 'Deux plages équipées, les Jardins Juli Garreta au bord de la promenade et un musée du jouet pour les jours de pluie.',
     kidsCta: 'Voir les plans en famille',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'heures à Sant Feliu',
     h48Desc: 'Le Monastère, le port et Sant Elm le premier jour. Le sentier côtier jusqu’à s’Agaró le second.',
     h48Open: 'Voir l’itinéraire',
     h48Close: 'Fermer l’itinéraire',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'Jour 1, le centre et le port',
@@ -335,7 +335,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'Startseite',
     backHome: 'Zurück zur Startseite',
     heroTitle: 'Lokaler Guide für Sant Feliu de Guíxols',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'Ein Tag in Sant Feliu',
     dayAria: 'Tageszeit',
     moments: [
@@ -355,12 +355,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'mit Kindern',
     kidsDesc: 'Zwei Strände mit Service, die Gärten Juli Garreta an der Promenade und ein Spielzeugmuseum für Regentage.',
     kidsCta: 'Familienpläne ansehen',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'Stunden in Sant Feliu',
     h48Desc: 'Kloster, Hafen und Sant Elm am ersten Tag. Der Küstenpfad bis s’Agaró am zweiten.',
     h48Open: 'Reiseplan öffnen',
     h48Close: 'Reiseplan schließen',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'Tag 1, Zentrum & Hafen',
@@ -400,7 +400,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'Startpagina',
     backHome: 'Terug naar startpagina',
     heroTitle: 'Lokale gids voor Sant Feliu de Guíxols',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'Een dag in Sant Feliu',
     dayAria: 'Moment van de dag',
     moments: [
@@ -420,12 +420,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'met kinderen',
     kidsDesc: 'Twee stranden met voorzieningen, de Juli Garreta-tuinen aan de dijk en een speelgoedmuseum bij regen.',
     kidsCta: 'Bekijk gezinsplannen',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'uur in Sant Feliu',
     h48Desc: 'Het Klooster, de haven en Sant Elm op dag één. Het kustpad naar s’Agaró op dag twee.',
     h48Open: 'Bekijk het programma',
     h48Close: 'Sluit het programma',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'Dag 1, centrum & haven',
@@ -465,7 +465,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'Home',
     backHome: 'Terug naar home',
     heroTitle: 'Lokale gids voor Sant Feliu de Guíxols',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'Een dag in Sant Feliu',
     dayAria: 'Moment van de dag',
     moments: [
@@ -485,12 +485,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'met kinderen',
     kidsDesc: 'Twee stranden met voorzieningen, de Juli Garreta-tuinen bij de boulevard en een speelgoedmuseum bij regen.',
     kidsCta: 'Bekijk gezinsplannen',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'uur in Sant Feliu',
     h48Desc: 'Het Klooster, de haven en Sant Elm op dag één. Het kustpad naar s’Agaró op dag twee.',
     h48Open: 'Bekijk het programma',
     h48Close: 'Sluit het programma',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'Dag 1, centrum & haven',
@@ -530,7 +530,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'Home',
     backHome: 'Torna alla home',
     heroTitle: 'Guida locale di Sant Feliu de Guíxols',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'Un giorno a Sant Feliu',
     dayAria: 'Momento della giornata',
     moments: [
@@ -550,12 +550,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'con bambini',
     kidsDesc: 'Due spiagge attrezzate, i giardini Juli Garreta sul lungomare e un museo del giocattolo per i giorni di pioggia.',
     kidsCta: 'Vedi i piani in famiglia',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'ore a Sant Feliu',
     h48Desc: 'Il Monastero, il porto e Sant Elm il primo giorno. Il camí de ronda fino a s’Agaró il secondo.',
     h48Open: 'Vedi l’itinerario',
     h48Close: 'Chiudi l’itinerario',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'Giorno 1, centro e porto',
@@ -595,7 +595,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'الرئيسية',
     backHome: 'العودة إلى الرئيسية',
     heroTitle: 'الدليل المحلي لسانت فيليو دي غيكسولس',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'يوم في سانت فيليو',
     dayAria: 'وقت اليوم',
     moments: [
@@ -615,12 +615,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'مع الأطفال',
     kidsDesc: 'شاطئان مخدومان، وحدائق جولي غاريتا بجوار الكورنيش، ومتحف للألعاب للأيام الممطرة.',
     kidsCta: 'خطط للعائلة',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: 'ساعة في سانت فيليو',
     h48Desc: 'الدير والميناء وسانت إلم في اليوم الأول. الممر الساحلي إلى ساغارو في اليوم الثاني.',
     h48Open: 'عرض البرنامج',
     h48Close: 'إغلاق البرنامج',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: 'اليوم 1، المركز والميناء',
@@ -660,7 +660,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: '首页',
     backHome: '返回首页',
     heroTitle: '圣费柳德吉肖尔斯本地指南',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: '圣费柳的一天',
     dayAria: '一天中的时段',
     moments: [
@@ -680,12 +680,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: '圣费柳',
     kidsDesc: '两处配套完善的海滩、海滨大道旁的 Juli Garreta 花园，以及雨天好去处玩具博物馆。',
     kidsCta: '查看亲子攻略',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: '小时玩转圣费柳',
     h48Desc: '第一天逛修道院、港口与 Sant Elm；第二天沿海岸步道走到 s’Agaró。',
     h48Open: '展开行程',
     h48Close: '收起行程',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: '第 1 天，老城与港口',
@@ -725,7 +725,7 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     home: 'ホーム',
     backHome: 'ホームに戻る',
     heroTitle: 'サン・フェリウ・デ・ギホルス 地元ガイド',
-    heroPhotoCredit: 'Cala de Sant Feliu · Unexpected Catalonia, Unsplash',
+    heroPhotoCredit: 'Badia de Sant Feliu · Sgroey, CC BY-SA 4.0',
     dayHeading: 'サン・フェリウの一日',
     dayAria: '時間帯',
     moments: [
@@ -745,12 +745,12 @@ export const V6_COPY: Record<Locale, V6Copy> = {
     kidsTitleLine2: 'サン・フェリウ',
     kidsDesc: '設備の整った2つのビーチ、遊歩道そばの庭園、雨の日にも楽しいおもちゃ博物館。',
     kidsCta: 'ファミリー向けプランを見る',
-    kidsCredit: 'Platja de Sant Pol · Enfo, CC BY-SA 3.0',
+    kidsCredit: 'Platja de Sant Pol · Beatriz Vidal, CC BY-SA 4.0',
     h48Title: '時間で巡るサン・フェリウ',
     h48Desc: '1日目は修道院、港、サン・エルムへ。2日目は海岸遊歩道でサガロまで。',
     h48Open: 'モデルコースを見る',
     h48Close: 'モデルコースを閉じる',
-    h48Credit: 'Passeig del Mar · Gordito1869, CC BY 3.0',
+    h48Credit: 'Platja de Sant Feliu · Kritzolina, CC BY-SA 4.0',
     h48Days: [
       {
         title: '1日目、中心部と港',
