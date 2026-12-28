@@ -4,7 +4,7 @@ description: 带全家畅游 Sant Feliu de Guíxols 的实用指南：安全的�
 category: guides
 date: '2026-12-26T09:15:11.922Z'
 author: laia
-image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp
+image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp?v=hd2
 imageAlt: 圣费柳-德吉索尔斯的 Sant Pol 海湾与海滩景色，拥有细腻的沙滩和平静的海水
 imageCredit: Platja de Sant Pol · Isidro Jabato · CC BY-SA 4.0 · Wikimedia Commons
 imageCreditUrl: 'https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Pol.jpg'

@@ -9,7 +9,7 @@ description: >-
 category: guides
 date: '2026-12-26T09:15:11.922Z'
 author: laia
-image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp
+image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp?v=hd2
 imageAlt: >-
   Vue de la baie et de la plage de Sant Pol à Sant Feliu de Guíxols, avec du
   sable fin et des eaux calmes

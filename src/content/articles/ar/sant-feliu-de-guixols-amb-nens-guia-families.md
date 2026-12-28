@@ -7,7 +7,7 @@ description: >-
 category: guides
 date: '2026-12-26T09:15:11.922Z'
 author: laia
-image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp
+image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp?v=hd2
 imageAlt: >-
   منظور للخليج وشاطئ Sant Pol (سان بول) في Sant Feliu de Guíxols (سان فيليو دي
   غيكسولس)، برمال ناعمة ومياه هادئة

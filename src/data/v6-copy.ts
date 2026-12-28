@@ -64,10 +64,10 @@ export interface V6Copy {
 }
 
 const MOMENT_IMAGES = {
-  morn: { image: '/images/v6/mussols.webp', objPos: '50% 50%', credit: 'Mirador de les Modistes · Jopparn, CC BY-SA 4.0', slug: 'cales-sant-feliu-guixols-guia-costa-accessos-consells' },
-  noon: { image: '/images/v6/arros.webp', objPos: '50% 50%', credit: 'Arròs mariner · Kent Wang, CC BY-SA 2.0', slug: 'com-menjar-arros-costa-brava-tipus-ordre-costums' },
-  aft: { image: '/images/v6/sagaro.webp', objPos: '55% 55%', credit: 'Camí de Ronda, s’Agaró · Jlmartir, CC BY-SA 4.0', slug: 'rutes-senderisme-sant-feliu-guixols-ardenya-wikiloc' },
-  night: { image: '/images/v6/monestir-nit.webp', objPos: '65% 45%', credit: 'El Monestir · Vrac, CC BY-SA 4.0', slug: 'festival-porta-ferrada-historia-guia-practica' },
+  morn: { image: '/images/v6/mussols.webp?v=hd2', objPos: '50% 50%', credit: 'Mirador de les Modistes · Jopparn, CC BY-SA 4.0', slug: 'cales-sant-feliu-guixols-guia-costa-accessos-consells' },
+  noon: { image: '/images/v6/arros.webp?v=hd2', objPos: '50% 50%', credit: 'Arròs mariner · Kent Wang, CC BY-SA 2.0', slug: 'com-menjar-arros-costa-brava-tipus-ordre-costums' },
+  aft: { image: '/images/v6/sagaro.webp?v=hd2', objPos: '55% 55%', credit: 'Camí de Ronda, s’Agaró · Jlmartir, CC BY-SA 4.0', slug: 'rutes-senderisme-sant-feliu-guixols-ardenya-wikiloc' },
+  night: { image: '/images/v6/monestir-nit.webp?v=hd2', objPos: '65% 45%', credit: 'El Monestir · Vrac, CC BY-SA 4.0', slug: 'festival-porta-ferrada-historia-guia-practica' },
 };
 
 export const V6_COPY: Record<Locale, V6Copy> = {

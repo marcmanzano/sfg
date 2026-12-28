@@ -7,7 +7,7 @@ description: >-
 category: news
 date: '2026-12-26T09:13:36.489Z'
 author: jordi
-image: /images/articles/area-residus-reparteix-cubells-escoles-sant-feliu.webp
+image: /images/articles/area-residus-reparteix-cubells-escoles-sant-feliu.webp?v=hd2
 imageAlt: >-
   Uitzicht op Sant Feliu de Guíxols, de gemeente waar de schoolcampagne voor
   recycling wordt gestimuleerd

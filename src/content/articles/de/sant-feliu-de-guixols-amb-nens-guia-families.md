@@ -7,7 +7,7 @@ description: >-
 category: guides
 date: '2026-12-26T09:15:11.922Z'
 author: laia
-image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp
+image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp?v=hd2
 imageAlt: >-
   Blick auf die Bucht und den Strand von Sant Pol in Sant Feliu de Guíxols, mit
   feinem Sand und ruhigem Wasser

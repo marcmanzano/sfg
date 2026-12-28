@@ -9,7 +9,7 @@ description: >-
 category: news
 date: '2026-12-26T09:13:36.489Z'
 author: jordi
-image: /images/articles/area-residus-reparteix-cubells-escoles-sant-feliu.webp
+image: /images/articles/area-residus-reparteix-cubells-escoles-sant-feliu.webp?v=hd2
 imageAlt: >-
   Vista di Sant Feliu de Guíxols, comune in cui viene promossa la campagna
   scolastica di riciclaggio

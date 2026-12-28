@@ -4,7 +4,7 @@ description: 分別収集を促進するため、「学校でリサイクルし�
 category: news
 date: '2026-12-26T09:13:36.489Z'
 author: jordi
-image: /images/articles/area-residus-reparteix-cubells-escoles-sant-feliu.webp
+image: /images/articles/area-residus-reparteix-cubells-escoles-sant-feliu.webp?v=hd2
 imageAlt: 学校でのリサイクルキャンペーンが推進されている自治体、Sant Feliu de Guíxolsの風景
 imageCredit: >-
   Banner-Sant Feliu de Guixols · Attribution: jordi domènech · CC BY-SA 3.0 ·

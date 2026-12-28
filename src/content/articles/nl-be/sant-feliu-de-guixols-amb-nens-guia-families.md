@@ -7,7 +7,7 @@ description: >-
 category: guides
 date: '2026-12-26T09:15:11.922Z'
 author: laia
-image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp
+image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp?v=hd2
 imageAlt: >-
   Uitzicht op de baai en het strand van Sant Pol in Sant Feliu de Guíxols, met
   fijn zand en kalm water

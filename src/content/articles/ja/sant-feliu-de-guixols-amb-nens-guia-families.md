@@ -6,7 +6,7 @@ description: >-
 category: guides
 date: '2026-12-26T09:15:11.922Z'
 author: laia
-image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp
+image: /images/articles/sant-feliu-de-guixols-amb-nens-guia-families.webp?v=hd2
 imageAlt: Sant Feliu de GuíxolsにあるPlatja de Sant Polの湾とビーチの景色。きめ細かい砂と穏やかな海が広がっている
 imageCredit: Platja de Sant Pol · Isidro Jabato · CC BY-SA 4.0 · Wikimedia Commons
 imageCreditUrl: 'https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Pol.jpg'
