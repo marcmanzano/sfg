@@ -100,12 +100,16 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
                     </div>
                     <p class="lu">{ev.venue || (ev.start ? copy.tbcVenue : copy.tbcTimeVenue)}</p>
                     <p class="ho">
-                      {ev.start}
-                      {ev.end && ` – ${ev.end}`}
+                      <bdi dir="ltr">
+                        {ev.start}
+                        {ev.end && ` – ${ev.end}`}
+                      </bdi>
                       {ev.price && (
                         <>
                           <br />
-                          <span class="pr">{ev.price}</span>
+                          <span class="pr">
+                            <bdi dir="ltr">{ev.price}</bdi>
+                          </span>
                         </>
                       )}
                     </p>
@@ -231,7 +235,7 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
           <figure class="foto5">
             <img
               class="cubre"
-              src={category === 'sea' ? '/images/v6/ametller.webp' : photos[category].image}
+              src={photos[category].image}
               alt={photos[category].caption}
               width="1600"
               height="900"
@@ -242,7 +246,10 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
 
         <div class="datos">
           <span class="cr">
-            {photos[category].credit ? `${photos[category].caption} · ${photos[category].credit}` : photos[category].caption}
+            {photos[category].caption} ·{' '}
+            <a class="sub" href={photos[category].url} rel="noopener nofollow" target="_blank">
+              {photos[category].author} ({photos[category].license})
+            </a>
           </span>
         </div>
 

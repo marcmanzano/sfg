@@ -204,7 +204,7 @@ export function buildArticleJsonLd(opts: {
         citation: data.sources.map((s) => s.url),
         speakable: {
           '@type': 'SpeakableSpecification',
-          cssSelector: ['article h1', 'article .lede'],
+          cssSelector: ['article h1', 'article .en'],
         },
       },
       buildBreadcrumb([

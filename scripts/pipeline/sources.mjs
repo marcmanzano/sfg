@@ -59,6 +59,10 @@ async function fetchPageExcerpt(url) {
   }
 }
 
+const LOCAL_WIKI_ALLOW = /sant feliu|gu[ií]xols|ardenya|cadiretes|s['’]agar[oó]|carrilet|gavarres|baix empord[àa]|costa brava|pedralta|sant elm|sant pol|porta ferrada|fortim|casino|salvament/i;
+const OTHER_TOWN_WIKI = /^(girona|lloret de mar|matar[oó]|barcelona|tossa de mar|palam[oó]s|platja d['’]aro|castell-platja d['’]aro|santa cristina d['’]aro|palafrugell|begur|calonge|figueres|roses|blanes|catalunya|espanya)$/i;
+const CA_STOPWORDS = new Set(['amb', 'com', 'del', 'dels', 'des', 'els', 'les', 'per', 'pel', 'pels', 'que', 'una', 'uns', 'unes', 'dins', 'sobre', 'entre', 'guia', 'consells', 'història', 'historia', 'local', 'locals']);
+
 /** Query Catalan Wikipedia for real encyclopedic background on a local topic. */
 async function fetchWikipediaDocs(query) {
   const docs = [];
@@ -67,7 +71,7 @@ async function fetchWikipediaDocs(query) {
       action: 'query',
       list: 'search',
       srsearch: `${query} "Sant Feliu de Guíxols"`,
-      srlimit: '3',
+      srlimit: '5',
       format: 'json',
     });
     let res = await fetch(`https://ca.wikipedia.org/w/api.php?${searchParams}`, {
@@ -75,6 +79,7 @@ async function fetchWikipediaDocs(query) {
       signal: AbortSignal.timeout(15000),
     });
     let hits = res.ok ? (await res.json())?.query?.search ?? [] : [];
+    hits = hits.filter((h) => !OTHER_TOWN_WIKI.test(String(h.title || '').trim()) && LOCAL_WIKI_ALLOW.test(`${h.title} ${h.snippet ?? ''}`));
     if (!hits.length) {
       // Fall back to the main town entry so every guide has verified municipal context.
       hits = [{ title: 'Sant Feliu de Guíxols' }];
@@ -98,6 +103,7 @@ async function fetchWikipediaDocs(query) {
       const pages = Object.values((await res.json())?.query?.pages ?? {});
       for (const p of pages) {
         if (!p.fullurl || !p.extract) continue;
+        if (OTHER_TOWN_WIKI.test(String(p.title || '').trim())) continue;
         docs.push({
           title: `${p.title} — Viquipèdia`,
           url: p.fullurl,
@@ -159,7 +165,7 @@ export async function gatherReferenceDocs({ topic, sourceItems = [] }) {
       .replace(/Sant Feliu de Guíxols|Sant Feliu/gi, '')
       .replace(/[:(),’'“”?!—–-]/g, ' ')
       .split(/\s+/)
-      .filter((w) => w.length > 3)
+      .filter((w) => w.length > 2 && !CA_STOPWORDS.has(w.toLowerCase()))
       .slice(0, 5)
       .join(' ');
     const wiki = await fetchWikipediaDocs(pinnedWiki[0] || clean || 'Sant Feliu de Guíxols');

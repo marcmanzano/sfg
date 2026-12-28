@@ -557,6 +557,10 @@ const indexUrl = `/${locale}/search.json`;
     clip-path: polygon(8% 10%, 52% 4%, 95% 9%, 92% 52%, 95% 94%, 46% 90%, 6% 95%, 9% 48%);
   }
 
+  .cat-pill[aria-selected='true'] .cat-dot {
+    box-shadow: 0 0 0 1px var(--inv-fg);
+  }
+
   .cat-pill[data-cat='eat'] .cat-dot { background: #8e2f47; }
   .cat-pill[data-cat='events'] .cat-dot { background: #f7ba05; }
   .cat-pill[data-cat='sea'] .cat-dot { background: #004e4e; }
@@ -566,6 +570,10 @@ const indexUrl = `/${locale}/search.json`;
   .cat-pill[data-cat='live'] .cat-dot { background: #a1c6e1; }
   .cat-pill[data-cat='guides'] .cat-dot { background: #2a2785; }
   .cat-pill[data-cat='news'] .cat-dot { background: #e24163; }
+
+  :global(html[data-theme='dark']) .cat-pill[data-cat='guides'] .cat-dot {
+    background: #6b68d6;
+  }
 
   .search-meta {
     display: flex;

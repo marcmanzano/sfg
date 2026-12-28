@@ -32,7 +32,7 @@ const contentLang = LOCALE_META[lang].hreflang;
 const canonical = isFallback ? new URL(paths.article(lang, slug), SITE.url).href : undefined;
 const catDesign = CATEGORY_DESIGN[data.category];
 const isCalasGuide = slug === 'cales-sant-feliu-guixols-guia-costa-accessos-consells';
-const heroImage = isCalasGuide ? '/images/v6/ametller.webp' : imageUrl(data.image);
+const heroImage = imageUrl(data.image);
 
 const jsonLd = buildArticleJsonLd({ locale, slug, article, persona, ui });
 const articleMeta = {
@@ -181,16 +181,17 @@ const articleMeta = {
         <ul class="his" role="list">
           {related.map((a) => {
             const cd = CATEGORY_DESIGN[a.entry.data.category];
+            const fbAttrs = a.isFallback ? { lang: LOCALE_META[a.lang].hreflang, dir: LOCALE_META[a.lang].dir } : {};
             return (
               <li>
                 <p class="cat5">
                   <i aria-hidden="true" style={`background: ${cd.color}; clip-path: ${cd.swatchClip};`} />
                   <span>{ui.nav[a.entry.data.category]}</span>
                 </p>
-                <h3>
+                <h3 {...fbAttrs}>
                   <a href={paths.article(locale, a.slug)}>{a.entry.data.title}</a>
                 </h3>
-                <p>{a.entry.data.description}</p>
+                <p {...fbAttrs}>{a.entry.data.description}</p>
               </li>
             );
           })}

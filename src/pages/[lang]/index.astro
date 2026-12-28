@@ -68,7 +68,6 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     data-tomorrow={copy.tomorrow}
     data-tbc={copy.tbcVenue}
     data-until={copy.untilWord}
-    data-sea-label={ui.sea}
   >
     <div class="marca">
       <svg role="img" aria-label="ganxons" viewBox="0 0 3621 611">
@@ -81,8 +80,8 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       <h1>{copy.heroTitle}</h1>
       <ul class="serv" role="list">
         <li data-v="dia">{formatShortDate(initialLead.f)}</li>
-        <li data-v="mar">{ui.sea} 15 °C</li>
-        <li>{ui.sunset} <span data-v="puesta">17:23</span></li>
+        <li>{ui.sea} <bdi dir="ltr" data-v="mar">15 °C</bdi></li>
+        <li>{ui.sunset} <bdi dir="ltr" data-v="puesta">17:23</bdi></li>
       </ul>
     </div>
 
@@ -98,7 +97,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       <div aria-hidden="true" class="sol" style="left: 50%; top: 21%;" />
       <div class="reloj" style="left: calc(50% + 44px); top: calc(21% - 18px);">
         <span class="visually-hidden">{ui.localTime}: </span>
-        <span data-v="clock">--:--</span>
+        <bdi dir="ltr" data-v="clock">--:--</bdi>
       </div>
     </div>
 
@@ -106,7 +105,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.hoy};`} />
       <span class="hq">
         <span data-v="h_cu">{copy.today}</span>
-        <span class="hh" data-v="h_h">{initialLead.h}</span>
+        <bdi dir="ltr" class="hh" data-v="h_h">{initialLead.h}</bdi>
       </span>
       <span class="ht" data-v="h_t">{initialLead.t}</span>
       <span class="hl" data-v="h_l">{initialLead.l || copy.tbcVenue}</span>
@@ -201,9 +200,9 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
                 <span class="no">{ev.t}</span>
                 <span class="lu">
                   {ev.l || copy.tbcVenue}
-                  {ev.h && <span class="mo">{ev.h}</span>}
+                  {ev.h && <bdi dir="ltr" class="mo">{ev.h}</bdi>}
                 </span>
-                <span class="ho">{ev.h}</span>
+                <bdi dir="ltr" class="ho">{ev.h}</bdi>
               </a>
             </li>
           ))
@@ -356,16 +355,17 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       {
         fallbackStories.map((article) => {
           const cat = CATEGORY_DESIGN[article.entry.data.category];
+          const fbAttrs = article.isFallback ? { lang: LOCALE_META[article.lang].hreflang, dir: LOCALE_META[article.lang].dir } : {};
           return (
             <li>
               <p class="cat5">
                 <i aria-hidden="true" style={`background: ${cat.color}; clip-path: ${cat.swatchClip};`} />
                 <span>{ui.nav[article.entry.data.category]}</span>
               </p>
-              <h3>
+              <h3 {...fbAttrs}>
                 <a href={paths.article(locale, article.slug)}>{article.entry.data.title}</a>
               </h3>
-              <p>{article.entry.data.description}</p>
+              <p {...fbAttrs}>{article.entry.data.description}</p>
             </li>
           );
         })
@@ -383,7 +383,6 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     const tomorrowLbl = cabe.dataset.tomorrow || 'Mañana';
     const tbcLbl = cabe.dataset.tbc || 'Lugar por confirmar';
     const untilWord = cabe.dataset.until || 'hasta las';
-    const seaLbl = cabe.dataset.seaLabel || 'Mar';
 
     interface Ev {
       id: string;
@@ -547,7 +546,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       .then((r) => r.json())
       .then((d) => {
         const v = d?.current?.sea_surface_temperature;
-        if (typeof v === 'number') pon('mar', `${seaLbl} ${numFmt.format(v)} °C`);
+        if (typeof v === 'number') pon('mar', `${numFmt.format(v)} °C`);
       })
       .catch(() => {});
 
@@ -595,7 +594,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
         filasEl.innerHTML = q.filas
           .map(
             (e) =>
-              `<li><a class="fila" href="${esc(agendaBase)}#agenda-${esc(e.id)}"><span class="fe">${esc(fecha(e.f))}</span><span class="no">${esc(e.t)}</span><span class="lu">${esc(e.l || tbcLbl)}${e.h ? `<span class="mo">${esc(e.h)}</span>` : ''}</span><span class="ho">${esc(e.h)}</span></a></li>`,
+              `<li><a class="fila" href="${esc(agendaBase)}#agenda-${esc(e.id)}"><span class="fe">${esc(fecha(e.f))}</span><span class="no">${esc(e.t)}</span><span class="lu">${esc(e.l || tbcLbl)}${e.h ? `<bdi dir="ltr" class="mo">${esc(e.h)}</bdi>` : ''}</span><bdi dir="ltr" class="ho">${esc(e.h)}</bdi></a></li>`,
           )
           .join('');
       }
@@ -691,7 +690,8 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     z-index: 2;
     pointer-events: none;
     width: clamp(380px, 41vw, 820px);
-    margin: 18px 0 0 var(--m);
+    margin-block: 18px 0;
+    margin-inline: var(--m) 0;
     color: var(--ink);
   }
 
@@ -705,7 +705,8 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
   .pres {
     grid-area: pres;
     align-self: end;
-    padding: 0 var(--m) 18px 0;
+    padding-block: 0 18px;
+    padding-inline: 0 var(--m);
     text-align: end;
   }
 
@@ -783,13 +784,14 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     gap: 0 26px;
     min-height: 78px;
     margin-top: -38px;
-    padding: 14px 38px 14px var(--m);
+    padding-block: 14px;
+    padding-inline: var(--m) 38px;
     text-decoration: none;
     color: var(--paper-ink);
   }
 
   .hoy > .pp {
-    left: -10px;
+    inset-inline-start: -10px;
     background: var(--sun);
   }
 
@@ -839,7 +841,8 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
 
   .pie1 {
     grid-area: pie;
-    padding: 14px var(--m) 0 24px;
+    padding-block: 14px 0;
+    padding-inline: 24px var(--m);
     text-align: end;
   }
 

@@ -44,6 +44,31 @@ const COUNT = Number(opt('count') ?? (SEED ? CONFIG.seedArticles : CONFIG.articl
 const today = new Intl.DateTimeFormat('ca-ES', { dateStyle: 'full', timeZone: 'Europe/Madrid' }).format(new Date());
 
 const wordCount = (s) => s.split(/\s+/).filter(Boolean).length;
+const cleanTopic = (s = '') => String(s).replace(/^\[[a-z-]+\]\s*/i, '').trim();
+
+// CJK scripts compress Catalan text much more densely per character than Latin/Arabic.
+const MIN_TRANSLATION_RATIO = {
+  zh: 0.18,
+  ja: 0.24,
+  ar: 0.25,
+};
+
+// Scripts that should never appear in any of the 11 locales (token glitches from Flash-Lite).
+const FOREIGN_SCRIPT_RE = /[\u0400-\u04FF\u0590-\u05FF\u0900-\u097F\u0E00-\u0E7F\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF]/;
+const ARABIC_SCRIPT_RE = /[\u0600-\u06FF]/;
+const CJK_IDEOGRAPH_RE = /[\u4E00-\u9FFF]/;
+const JAPANESE_KANA_RE = /[\u3040-\u30FF]/;
+
+function hasUnexpectedScript(text, locale) {
+  const s = String(text ?? '');
+  if (!s) return false;
+  if (FOREIGN_SCRIPT_RE.test(s)) return true;
+  if (locale !== 'ar' && ARABIC_SCRIPT_RE.test(s)) return true;
+  if (locale !== 'zh' && locale !== 'ja' && CJK_IDEOGRAPH_RE.test(s)) return true;
+  if (locale !== 'ja' && JAPANESE_KANA_RE.test(s)) return true;
+  return false;
+}
+
 const sourceHash = (src) =>
   createHash('sha1')
     .update(`${src.data.title}\n${src.data.description ?? ''}\n${src.body}`)
@@ -134,7 +159,8 @@ async function writeNewArticles(state, report) {
   const candidates = SEED ? [] : (await fetchFeedItems()).filter((c) => c.link && !state.seenLinks.has(c.link));
   console.log(`  ${candidates.length} unseen candidate items`);
 
-  const evergreen = EVERGREEN.filter((e) => !state.evergreenDone.has(e.topic));
+  const doneEvergreen = new Set([...state.evergreenDone].map(cleanTopic));
+  const evergreen = EVERGREEN.filter((e) => !doneEvergreen.has(cleanTopic(e.topic)));
   // For seed, cover every section first (1 per category), then add more guides.
   const pool = SEED
     ? (() => {
@@ -236,7 +262,7 @@ async function writeNewArticles(state, report) {
         body,
       );
       sourceItems.forEach((s) => state.seenLinks.add(s.link));
-      if (topic.evergreenTopic) state.evergreenDone.add(topic.evergreenTopic);
+      if (topic.evergreenTopic) state.evergreenDone.add(cleanTopic(topic.evergreenTopic));
       report.written.push(slug);
     } catch (err) {
       if (err instanceof QuotaExhaustedError) throw err;
@@ -244,24 +270,33 @@ async function writeNewArticles(state, report) {
       report.errors.push(`write "${topic.workingTitle}": ${err.message}`);
     }
   }
-  // Mark all candidates we considered today as seen so they aren't re-planned forever.
-  candidates.forEach((c) => state.seenLinks.add(c.link));
 }
 
 async function translateOne(locale, src) {
-  const res = await generate({
-    model: CONFIG.liteModel,
-    system: translationSystem(locale),
-    prompt: translationPrompt({ title: src.data.title, description: src.data.description ?? '', body: src.body, imageAlt: src.data.imageAlt ?? '' }),
-    schema: TRANSLATION_SCHEMA,
-    thinkingLevel: 'minimal',
-    temperature: 0.2,
-  });
-  const tr = res.json;
-  if (!tr?.title || !tr?.body) throw new Error('incomplete translation');
-  const ratio = tr.body.length / Math.max(1, src.body.length);
-  if (ratio < 0.35) throw new Error(`translation looks truncated (ratio ${ratio.toFixed(2)})`);
-  return tr;
+  const minRatio = MIN_TRANSLATION_RATIO[locale] ?? 0.35;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const res = await generate({
+      model: CONFIG.liteModel,
+      system: translationSystem(locale),
+      prompt: translationPrompt({ title: src.data.title, description: src.data.description ?? '', body: src.body, imageAlt: src.data.imageAlt ?? '' }),
+      schema: TRANSLATION_SCHEMA,
+      thinkingLevel: 'minimal',
+      temperature: attempt === 1 ? 0.2 : 0.1,
+    });
+    const tr = res.json;
+    if (!tr?.title || !tr?.body) throw new Error('incomplete translation');
+    const ratio = tr.body.length / Math.max(1, src.body.length);
+    if (ratio < minRatio) throw new Error(`translation looks truncated (ratio ${ratio.toFixed(2)} < ${minRatio})`);
+    const combined = `${tr.title}\n${tr.description ?? ''}\n${tr.body}\n${tr.imageAlt ?? ''}`;
+    if (hasUnexpectedScript(combined, locale)) {
+      if (attempt === 1) {
+        console.warn(`  ⚠ unexpected script token in ${locale}, retrying once…`);
+        continue;
+      }
+      throw new Error(`unexpected foreign-script characters in ${locale} translation`);
+    }
+    return tr;
+  }
 }
 
 async function translateMissing(report) {
@@ -274,11 +309,12 @@ async function translateMissing(report) {
   const sources = await Promise.all(slugs.map(async (slug) => ({ slug, ...(await readEntry(articlePath(SOURCE_LOCALE, slug))) })));
   sources.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
 
-  // A translation is needed when the file is missing, or when it was produced
-  // by the AI from an older version of the Catalan source (hash mismatch).
-  const needsTranslation = async (path, hash) => {
+  // A translation is needed when the file is missing, corrupted by stray-script
+  // tokens, or produced from an older version of the Catalan source (hash mismatch).
+  const needsTranslation = async (path, hash, locale) => {
     if (!existsSync(path)) return true;
-    const { data } = await readEntry(path);
+    const { data, body } = await readEntry(path);
+    if (hasUnexpectedScript(`${data.title ?? ''}\n${data.description ?? ''}\n${body}`, locale)) return true;
     return Boolean(data.sourceHash) && data.sourceHash !== hash;
   };
 
@@ -287,7 +323,7 @@ async function translateMissing(report) {
     const hash = sourceHash(src);
     for (const l of targets) {
       const path = articlePath(l, src.slug);
-      if (await needsTranslation(path, hash)) jobs.push({ kind: 'article', locale: l, src, hash, path });
+      if (await needsTranslation(path, hash, l)) jobs.push({ kind: 'article', locale: l, src, hash, path });
     }
   }
 
@@ -297,7 +333,7 @@ async function translateMissing(report) {
     const hash = sourceHash(src);
     for (const l of targets) {
       const path = pagePath(l, page);
-      if (await needsTranslation(path, hash)) jobs.push({ kind: 'page', locale: l, src, hash, path });
+      if (await needsTranslation(path, hash, l)) jobs.push({ kind: 'page', locale: l, src, hash, path });
     }
   }
 
