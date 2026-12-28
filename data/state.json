@@ -2,7 +2,11 @@
   "seenLinks": [
     "https://www.guixols.cat/noticies/larea-de-residus-entrega-cubells-a-les-escoles-i-escoles-bressol",
     "https://www.guixols.cat/noticies/apuntar-se-al-caga-tio-de-dimecres-23-12-2026",
-    "https://www.guixols.cat/noticies/us-convidem-a-lescape-room-familiar-larbre-dels-desitjos-avui-22-de-desembre"
+    "https://www.guixols.cat/noticies/us-convidem-a-lescape-room-familiar-larbre-dels-desitjos-avui-22-de-desembre",
+    "https://www.guixols.cat/noticies/pastorets-de-sanr-feliu-de-guixols-quatre-dies-despectacle",
+    "https://www.guixols.cat/noticies/us-convidem-a-lespectacle-de-circ-sobre-rodes-dimarts-29-a-les",
+    "https://www.guixols.cat/noticies/assistent-de-ciberseguretat-nova-eina-per-a-ciutadania-i-empreses",
+    "https://www.guixols.cat/noticies/sant-feliu-impulsa-uns-reis-mes-inclusius-i-accessibles-per-a-tothom"
   ],
   "usedImages": [
     "File:Platja de Sant Pol - panoramio (1).jpg",
@@ -14,7 +18,9 @@
     "File:Tren del Carrilet.jpg",
     "File:085 Ajuntament, façana de la plaça del Mercat.jpg",
     "File:Ermita Sant Elm 2012 097.JPG",
-    "File:086 Ajuntament, façana de la plaça del Mercat.jpg"
+    "File:086 Ajuntament, façana de la plaça del Mercat.jpg",
+    "File:Sant Feliu de Guíxols - panoramio (15).jpg",
+    "File:Port de Sant Feliu de Guíxols.jpg"
   ],
   "evergreenDone": [
     "Guia de supervivència a Sant Feliu de Guíxols: transport, horaris, costums i consells per no semblar turista",
@@ -32,7 +38,8 @@
     "L’ermita de Sant Elm i els millors miradors de Sant Feliu",
     "L’edat d’or del suro a Sant Feliu de Guíxols: fàbriques taperes, comerç internacional i arquitectura indiana i modernista",
     "Transport públic des de Sant Feliu: autobusos a Girona, Barcelona i l’aeroport",
-    "L’hora del vermut a Sant Feliu: el ritual explicat"
+    "L’hora del vermut a Sant Feliu: el ritual explicat",
+    "Caiac, rem i busseig a la costa de Sant Feliu de Guíxols"
   ],
   "runs": [
     {
@@ -94,6 +101,12 @@
       "written": 0,
       "translated": 10,
       "errors": 2
+    },
+    {
+      "date": "2026-12-28T14:16:37.663Z",
+      "written": 3,
+      "translated": 31,
+      "errors": 1
     }
   ]
 }
