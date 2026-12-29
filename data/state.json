@@ -6,7 +6,8 @@
     "https://www.guixols.cat/noticies/pastorets-de-sanr-feliu-de-guixols-quatre-dies-despectacle",
     "https://www.guixols.cat/noticies/us-convidem-a-lespectacle-de-circ-sobre-rodes-dimarts-29-a-les",
     "https://www.guixols.cat/noticies/assistent-de-ciberseguretat-nova-eina-per-a-ciutadania-i-empreses",
-    "https://www.guixols.cat/noticies/sant-feliu-impulsa-uns-reis-mes-inclusius-i-accessibles-per-a-tothom"
+    "https://www.guixols.cat/noticies/sant-feliu-impulsa-uns-reis-mes-inclusius-i-accessibles-per-a-tothom",
+    "https://www.guixols.cat/iniciweb/agenda/gener-2029"
   ],
   "usedImages": [
     "File:Platja de Sant Pol - panoramio (1).jpg",
@@ -20,7 +21,10 @@
     "File:Ermita Sant Elm 2012 097.JPG",
     "File:086 Ajuntament, façana de la plaça del Mercat.jpg",
     "File:Sant Feliu de Guíxols - panoramio (15).jpg",
-    "File:Port de Sant Feliu de Guíxols.jpg"
+    "File:Port de Sant Feliu de Guíxols.jpg",
+    "File:SFG.placa.mercat.jpg",
+    "File:Font pl mercat.jpg",
+    "File:180 Port de Sant Feliu de Guíxols, al fons el Fortim i el puig de les Forques.jpg"
   ],
   "evergreenDone": [
     "Guia de supervivència a Sant Feliu de Guíxols: transport, horaris, costums i consells per no semblar turista",
@@ -39,7 +43,9 @@
     "L’edat d’or del suro a Sant Feliu de Guíxols: fàbriques taperes, comerç internacional i arquitectura indiana i modernista",
     "Transport públic des de Sant Feliu: autobusos a Girona, Barcelona i l’aeroport",
     "L’hora del vermut a Sant Feliu: el ritual explicat",
-    "Caiac, rem i busseig a la costa de Sant Feliu de Guíxols"
+    "Caiac, rem i busseig a la costa de Sant Feliu de Guíxols",
+    "Plats de la cuina de la Costa Brava que has de tastar a Sant Feliu",
+    "La Caseta del Salvament Marítim (1890) al Fortim: història dels rescats a la costa ganxona"
   ],
   "runs": [
     {
@@ -107,6 +113,12 @@
       "written": 3,
       "translated": 31,
       "errors": 1
+    },
+    {
+      "date": "2026-12-29T13:31:55.390Z",
+      "written": 3,
+      "translated": 31,
+      "errors": 0
     }
   ]
 }
