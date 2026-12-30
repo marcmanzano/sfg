@@ -7,7 +7,9 @@
     "https://www.guixols.cat/noticies/us-convidem-a-lespectacle-de-circ-sobre-rodes-dimarts-29-a-les",
     "https://www.guixols.cat/noticies/assistent-de-ciberseguretat-nova-eina-per-a-ciutadania-i-empreses",
     "https://www.guixols.cat/noticies/sant-feliu-impulsa-uns-reis-mes-inclusius-i-accessibles-per-a-tothom",
-    "https://www.guixols.cat/iniciweb/agenda/gener-2029"
+    "https://www.guixols.cat/iniciweb/agenda/gener-2029",
+    "https://www.guixols.cat/noticies/us-convidem-a-la-sant-silvestre-ganxona-dema-31-de-desembre",
+    "https://www.guixols.cat/noticies/desenvolupament-de-les-flors-i-els-fruits-de-la-posidonia-al-nostre-litoral"
   ],
   "usedImages": [
     "File:Platja de Sant Pol - panoramio (1).jpg",
@@ -24,7 +26,8 @@
     "File:Port de Sant Feliu de Guíxols.jpg",
     "File:SFG.placa.mercat.jpg",
     "File:Font pl mercat.jpg",
-    "File:180 Port de Sant Feliu de Guíxols, al fons el Fortim i el puig de les Forques.jpg"
+    "File:180 Port de Sant Feliu de Guíxols, al fons el Fortim i el puig de les Forques.jpg",
+    "File:Camí de Ronda, platja de Sant Pol.jpg"
   ],
   "evergreenDone": [
     "Guia de supervivència a Sant Feliu de Guíxols: transport, horaris, costums i consells per no semblar turista",
@@ -45,7 +48,8 @@
     "L’hora del vermut a Sant Feliu: el ritual explicat",
     "Caiac, rem i busseig a la costa de Sant Feliu de Guíxols",
     "Plats de la cuina de la Costa Brava que has de tastar a Sant Feliu",
-    "La Caseta del Salvament Marítim (1890) al Fortim: història dels rescats a la costa ganxona"
+    "La Caseta del Salvament Marítim (1890) al Fortim: història dels rescats a la costa ganxona",
+    "El Nou Casino de la Constància («Casino dels Nois») i l’arquitectura singular del Passeig del Mar"
   ],
   "runs": [
     {
@@ -119,6 +123,12 @@
       "written": 3,
       "translated": 31,
       "errors": 0
+    },
+    {
+      "date": "2026-12-30T12:50:26.874Z",
+      "written": 3,
+      "translated": 29,
+      "errors": 1
     }
   ]
 }
