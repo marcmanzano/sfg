@@ -35,7 +35,8 @@ export const PLAN_SCHEMA = {
   required: ['topics'],
 };
 
-export function planPrompt({ candidates, recentTitles, evergreen, count, today }) {
+export function planPrompt({ candidates, recentTitles, evergreen, categoryCounts = {}, count, today }) {
+  const countsLine = CATEGORIES.map((c) => `${c}: ${categoryCounts[c] ?? 0}`).join(', ');
   return `Avui és ${today}. Has de triar exactament ${count} temes per publicar avui a Ganxons.
 
 NOTÍCIES CANDIDATES (fonts públiques recents):
@@ -44,13 +45,15 @@ ${candidates.length ? candidates.map((c, i) => `${i + 1}. [${c.date.slice(0, 10)
 TÍTOLS JA PUBLICATS (no els repeteixis ni facis temes gairebé iguals):
 ${recentTitles.length ? recentTitles.map((t) => `- ${t}`).join('\n') : '(cap)'}
 
-TEMES DE FONS DISPONIBLES (evergreen):
+ARTICLES ACTUALS PER CATEGORIA: ${countsLine}
+
+TEMES DE FONS DISPONIBLES (evergreen, ordenats prioritzant categories amb menys articles):
 ${evergreen.map((e) => `- [${e.category}] ${e.topic}`).join('\n')}
 
 Criteris:
 - Prioritza notícies amb interès real per a residents i visitants de Sant Feliu (serveis, habitatge, festes, cultura, esdeveniments, mobilitat, platges, comerç). Descarta tràmits menors, resultats esportius de categories inferiors i notícies sense contingut.
 - Agrupa notícies relacionades en un sol tema si cal.
-- Si hi ha poques notícies bones, completa amb temes de fons. Busca varietat de categories.
+- Si hi ha poques notícies bones, completa amb temes de fons donant prioritat a les categories amb menys articles (p. ex. stay, routes, sea, live).
 - Categories: eat (menjar i beure), events (agenda), stay (on dormir), sea (mar i natura), routes (rutes de senderisme, natura i Wikiloc), history (història i arqueologia documentada de Sant Feliu i l’Ardenya), live (viure i treballar), guides (guies), news (notícies).
 - Per a temes de fons, copia el tema exacte a "evergreenTopic".`;
 }

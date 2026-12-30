@@ -3,7 +3,7 @@ title: Política de privacidad
 description: >-
   Qué datos se tratan cuando visitas ganxons.com, cómo funcionan las cookies
   analíticas y qué derechos tienes.
-updated: 2026-12-25T00:00:00.000Z
+updated: 2026-12-30T00:00:00.000Z
 sourceHash: 94e74ebadb5f
 ---
 
@@ -18,15 +18,15 @@ Marc Manzano — hola@ganxons.com
 ## Datos que se tratan
 
 - **Alojamiento (GitHub Pages):** el servidor que aloja la web puede registrar tu dirección IP y datos técnicos del navegador por motivos de seguridad y funcionamiento. GitHub actúa como encargado del tratamiento.
-- **Tipografías (Google Fonts):** la web carga tipografías desde los servidores de Google, que reciben tu dirección IP.
-- **Datos del tiempo (Open-Meteo):** el módulo «Guíxols ara» consulta desde tu navegador la API pública de Open-Meteo para mostrar la temperatura del aire y del mar, el viento y la hora de la puesta de sol. Open-Meteo recibe tu dirección IP.
-- **Analítica opcional (Google Analytics 4):** solo si pulsas **Acepta** en el aviso de cookies, cargamos Google Analytics 4 (`G-CBTCTZK3TL`) de Google Ireland Limited / Google LLC para obtener estadísticas agregadas de lectura (páginas visitadas, idioma y dispositivo). No activamos cookies publicitarias ni personalización de anuncios. Si pulsas **Rechaza** o no respondes, no se carga ningún script de Google Analytics ni se instala ninguna cookie analítica.
+- **Tipografías (Google Fonts para escrituras no latinas):** en catalán y en el resto de idiomas con alfabeto latino servimos la tipografía localmente desde la propia web (`TeX Gyre Heros`). Solo en las ediciones en árabe, chino y japonés cargamos tipografías de Google Fonts, que recibe tu dirección IP.
+- **Temperatura del mar (Open-Meteo):** la portada consulta desde tu navegador la API marina pública de Open-Meteo para mostrar la temperatura actual del mar en Sant Feliu. Open-Meteo recibe tu dirección IP.
+- **Analítica opcional (Google Analytics 4):** solo si pulsas **Aceptar** en el aviso de cookies, cargamos Google Analytics 4 (`G-CBTCTZK3TL`) de Google Ireland Limited / Google LLC para obtener estadísticas agregadas de lectura (páginas visitadas, idioma y dispositivo). No activamos cookies publicitarias ni personalización de anuncios. Si pulsas **Rechazar** o no respondes, no se carga ningún script de Google Analytics ni se instala ninguna cookie analítica.
 
 ## Cookies y cómo revocar el consentimiento
 
 - Guardamos tu decisión («aceptado» o «rechazado») en el almacenamiento local del navegador (`localStorage`) para no volverte a mostrar el aviso en cada página.
 - Si aceptas la analítica, Google Analytics puede instalar cookies como `_ga` y `_ga_*` para distinguir visitas.
-- Puedes cambiar o revocar tu decisión en cualquier momento pulsando **Galetes** en el pie de página: si lo rechazas, detenemos la medición y borramos las cookies `_ga*`.
+- Puedes cambiar o revocar tu decisión en cualquier momento pulsando **Cookies** en el pie de página: si lo rechazas, detenemos la medición y borramos las cookies `_ga*`.
 
 No elaboramos perfiles comerciales ni vendemos datos a terceros.
 

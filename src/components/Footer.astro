@@ -3,7 +3,7 @@ import { LOCALES, LOCALE_META, type Locale } from '../i18n/locales';
 import { t } from '../i18n/ui';
 import { paths } from '../lib/content';
 import { SITE } from '../site';
-import { FOOTER_WAVE_PATH } from '../data/design';
+import { FOOTER_WAVE_PATH, WAVE_MARK_PATH } from '../data/design';
 import { v6 } from '../data/v6-copy';
 import BrandLogo from './BrandLogo.astro';
 
@@ -74,7 +74,9 @@ const year = new Date().getFullYear();
       </p>
     </div>
 
-    <img class="dib" src="/images/v6/icons/footer-wave.svg" alt="" width="270" height="190" loading="lazy" />
+    <svg class="dib" viewBox="0 0 257.8 213.8" width="270" height="190" aria-hidden="true">
+      <path fill="currentColor" fill-rule="evenodd" d={WAVE_MARK_PATH} />
+    </svg>
   </div>
 </footer>
 
@@ -88,7 +90,7 @@ const year = new Date().getFullYear();
 
   .olas {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     bottom: calc(100% - 1px);
     width: 100%;
     height: clamp(26px, 3.4vw, 54px);

@@ -14,8 +14,8 @@ imageCredit: >-
 imageCreditUrl: >-
   https://commons.wikimedia.org/wiki/File:MONESTIR_DE_SANT_FELIU_DE_GU%C3%8DXOLS.JPG
 sources:
-  - title: Corona d'Aragó — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Corona_d%27Arag%C3%B3'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Costa Brava — Viquipèdia
     url: 'https://ca.wikipedia.org/wiki/Costa_Brava'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols

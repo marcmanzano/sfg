@@ -7,7 +7,7 @@ import { CATEGORY_DESIGN } from '../data/design';
 interface Props {
   locale: Locale;
   article: LocalizedArticle;
-  variant?: 'default' | 'lead' | 'feature' | 'compact';
+  variant?: 'default' | 'feature';
   eager?: boolean;
 }
 
@@ -33,7 +33,7 @@ const langAttrs = article.isFallback ? { lang: LOCALE_META[article.lang].hreflan
   </a>
   <div class="body">
     <h3 {...langAttrs}><a href={href}>{data.title}</a></h3>
-    {variant !== 'compact' && <p class="desc" {...langAttrs}>{data.description}</p>}
+    <p class="desc" {...langAttrs}>{data.description}</p>
     <p class="meta">
       <span>{fmt(ui.minRead, { n: mins })}</span>
     </p>

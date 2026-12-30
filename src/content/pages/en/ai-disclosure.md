@@ -19,7 +19,7 @@ sourceHash: 17f7aa134723
 ## 1. Which AI systems we use
 
 - **Language models:** We use Google's Gemini models to research, write, structure and translate articles.
-- **Verified search:** Articles are written with the help of Google search (grounding) to cross-reference current data.
+- **Verified references:** Articles are grounded in verified public sources (municipal feeds, Visit Guíxols, Catalan Wikipedia, Museu d'Història) and, when enabled, Google Search grounding to cross-reference current data.
 - **Images for articles and sections:** We only use real photographs of Sant Feliu de Guíxols from Wikimedia Commons with free licences, always indicating the author and location. We never publish AI-generated images of places or landscapes. When we cannot find a suitable photo for an article, we use a real photo of Sant Feliu from its section.
 - **Verification:** Each article must have at least one public source that we have verified exists. If none can be verified, the article is not published.
 
@@ -33,7 +33,7 @@ sourceHash: 17f7aa134723
 
 ## 3. Human supervision
 
-Th website manager defines the editorial rules and corrects or removes content when receiving reports of errors, inaccuracies or inappropriate content. If you find any, please write to us at **hola@ganxons.com**.
+The website manager defines the editorial rules and corrects or removes content when receiving reports of errors, inaccuracies or inappropriate content. If you find any, please write to us at **hola@ganxons.com**.
 
 ## 4. Editorial personas
 

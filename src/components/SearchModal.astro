@@ -34,12 +34,16 @@ const indexUrl = `/${locale}/search.json`;
         id="search-input"
         type="search"
         class="search-input"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="true"
+        aria-controls="search-results"
         placeholder={ui.searchPlaceholder}
         aria-label={ui.search}
         autocomplete="off"
         spellcheck="false"
       />
-      <button type="button" id="search-clear" class="search-clear" aria-label={ui.close} hidden>
+      <button type="button" id="search-clear" class="search-clear" aria-label={ui.searchClear} hidden>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
@@ -49,13 +53,13 @@ const indexUrl = `/${locale}/search.json`;
       </button>
     </div>
 
-    <div class="search-cats" role="tablist" aria-label={ui.explore}>
-      <button type="button" class="cat-pill" data-cat-filter="all" aria-selected="true">
+    <div class="search-cats" role="group" aria-label={ui.explore}>
+      <button type="button" class="cat-pill" data-cat-filter="all" aria-pressed="true">
         {ui.searchAll}
       </button>
       {
         CATEGORIES.map((c) => (
-          <button type="button" class="cat-pill" data-cat-filter={c} data-cat={c} aria-selected="false">
+          <button type="button" class="cat-pill" data-cat-filter={c} data-cat={c} aria-pressed="false">
             <span class="cat-dot" aria-hidden="true" />
             {ui.nav[c]}
           </button>
@@ -216,11 +220,17 @@ const indexUrl = `/${locale}/search.json`;
 
     function updateSelection() {
       const links = Array.from(resultsEl!.querySelectorAll<HTMLAnchorElement>('.search-item'));
+      let activeId = '';
       links.forEach((el, i) => {
         const active = i === selectedIndex;
         el.setAttribute('aria-selected', String(active));
-        if (active) el.scrollIntoView({ block: 'nearest' });
+        if (active) {
+          activeId = el.id;
+          el.scrollIntoView({ block: 'nearest' });
+        }
       });
+      if (activeId) input!.setAttribute('aria-activedescendant', activeId);
+      else input!.removeAttribute('aria-activedescendant');
     }
 
     function render() {
@@ -261,6 +271,7 @@ const indexUrl = `/${locale}/search.json`;
       if (!ranked.length) {
         const msg = noResultsTpl.replace('{q}', rawQuery || activeCat);
         resultsEl!.innerHTML = `<p class="search-empty">${escapeHtml(msg)}</p>`;
+        input!.removeAttribute('aria-activedescendant');
         return;
       }
 
@@ -268,7 +279,7 @@ const indexUrl = `/${locale}/search.json`;
         .map((it, idx) => {
           const snippet = pickSnippet(it, tokens);
           return `
-            <a class="search-item" href="${escapeHtml(it.url)}" role="option" aria-selected="${idx === 0 ? 'true' : 'false'}">
+            <a id="search-opt-${idx}" class="search-item" href="${escapeHtml(it.url)}" role="option" aria-selected="${idx === 0 ? 'true' : 'false'}">
               <img class="search-thumb" src="${escapeHtml(it.image)}" alt="" loading="lazy" decoding="async" width="128" height="96" />
               <div class="search-body">
                 <div class="search-top">
@@ -282,6 +293,7 @@ const indexUrl = `/${locale}/search.json`;
           `;
         })
         .join('');
+      input!.setAttribute('aria-activedescendant', 'search-opt-0');
     }
 
     async function openSearch(initialQuery?: string) {
@@ -327,7 +339,7 @@ const indexUrl = `/${locale}/search.json`;
     catButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.catFilter || 'all';
-        catButtons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+        catButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         render();
         input.focus();
       });
@@ -354,6 +366,23 @@ const indexUrl = `/${locale}/search.json`;
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' && !modal.hidden) {
+        const focusables = Array.from(
+          modal.querySelectorAll<HTMLElement>('input:not([disabled]), button:not([disabled]), a[href]'),
+        ).filter((el) => !el.hidden && el.offsetParent !== null);
+        if (focusables.length) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       if (e.key === 'Escape' && !modal.hidden) {
         e.preventDefault();
         closeSearch();
@@ -439,6 +468,10 @@ const indexUrl = `/${locale}/search.json`;
     gap: 0.65rem;
     padding: 0.95rem 1.1rem;
     border-bottom: 1px solid var(--line);
+  }
+
+  .search-head:focus-within {
+    box-shadow: inset 0 0 0 2px var(--crimson);
   }
 
   .search-ico {
@@ -539,7 +572,7 @@ const indexUrl = `/${locale}/search.json`;
     color: var(--paper-ink);
   }
 
-  .cat-pill[aria-selected='true'] {
+  .cat-pill[aria-pressed='true'] {
     background: var(--inv-bg);
     border-color: var(--inv-border);
     color: var(--inv-fg);
@@ -552,7 +585,7 @@ const indexUrl = `/${locale}/search.json`;
     clip-path: polygon(8% 10%, 52% 4%, 95% 9%, 92% 52%, 95% 94%, 46% 90%, 6% 95%, 9% 48%);
   }
 
-  .cat-pill[aria-selected='true'] .cat-dot {
+  .cat-pill[aria-pressed='true'] .cat-dot {
     box-shadow: 0 0 0 1px var(--inv-fg);
   }
 
@@ -561,7 +594,10 @@ const indexUrl = `/${locale}/search.json`;
   .cat-pill[data-cat='sea'] .cat-dot { background: #004e4e; }
   .cat-pill[data-cat='stay'] .cat-dot { background: #ceaccd; }
   .cat-pill[data-cat='routes'] .cat-dot { background: #0c4123; }
-  .cat-pill[data-cat='history'] .cat-dot { background: #f9e3ba; }
+  .cat-pill[data-cat='history'] .cat-dot {
+    background: #f9e3ba;
+    box-shadow: inset 0 0 0 1px rgba(42, 39, 133, 0.28);
+  }
   .cat-pill[data-cat='live'] .cat-dot { background: #a1c6e1; }
   .cat-pill[data-cat='guides'] .cat-dot { background: #2a2785; }
   .cat-pill[data-cat='news'] .cat-dot { background: #e24163; }
@@ -583,7 +619,7 @@ const indexUrl = `/${locale}/search.json`;
   }
 
   .search-keys {
-    opacity: 0.8;
+    color: var(--muted);
   }
 
   .search-results {

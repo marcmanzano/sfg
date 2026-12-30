@@ -19,7 +19,7 @@ sourceHash: 17f7aa134723
 ## 1. Qué sistemas de IA utilizamos
 
 - **Modelos de lenguaje:** utilizamos los modelos Gemini de Google para investigar, redactar, estructurar y traducir los artículos.
-- **Búsqueda verificada:** los artículos se redactan con la ayuda de la búsqueda de Google (*grounding*) para contrastar datos actuales.
+- **Fuentes verificadas:** los artículos se redactan a partir de fuentes públicas contrastadas (Ayuntamiento de Sant Feliu de Guíxols, Visit Guíxols, Wikipedia, Museu d’Història) y, cuando se activa, con el apoyo de la búsqueda de Google (*grounding*) para verificar datos actuales.
 - **Imágenes de artículos y secciones:** solo utilizamos fotografías reales de Sant Feliu de Guíxols, de Wikimedia Commons, con licencias libres e indicando siempre su autoría y el lugar. No publicamos nunca imágenes generadas con IA de lugares ni paisajes. Cuando no encontramos una foto adecuada para un artículo, utilizamos una foto real de Sant Feliu de su sección.
 - **Verificación:** cada artículo debe tener al menos una fuente pública que hemos comprobado que existe. Si no se puede verificar ninguna, el artículo no se publica.
 

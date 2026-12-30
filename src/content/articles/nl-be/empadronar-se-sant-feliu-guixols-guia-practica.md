@@ -21,8 +21,8 @@ imageCreditUrl: >-
 sources:
   - title: Llagostera — Viquipèdia
     url: 'https://ca.wikipedia.org/wiki/Llagostera'
-  - title: Mataró — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Matar%C3%B3'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Ajuntament de Sant Feliu de Guíxols
     url: 'https://www.guixols.cat/'
 tags:

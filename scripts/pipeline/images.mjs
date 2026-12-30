@@ -15,7 +15,28 @@ const ALLOWED_LICENSES = /^(cc0|public domain|pd|cc by(-sa)? [1-4]\.0|cc by(-sa)
 // and photos of identifiable people (press conferences, portraits).
 const EXCLUDE = /s'?agar[oó]|gavina|platja d'aro|roda de premsa|regidor|alcald|director|gerent|presentaci|retrat|portrait/i;
 
-const stripHtml = (s = '') => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const CATEGORY_FALLBACK_QUERIES = {
+  eat: ['mercat', 'Passeig del Mar'],
+  events: ['Monestir', 'Passeig del Mar'],
+  stay: ['Sant Pol', 'badia'],
+  sea: ['cala', 'Sant Elm'],
+  routes: ['Camí de Ronda', 'Ardenya'],
+  history: ['Monestir', 'Fortim'],
+  live: ['Ajuntament', 'Rambla'],
+  guides: ['Passeig del Mar', 'port'],
+  news: ['Ajuntament', 'Sant Feliu'],
+};
+
+const stripHtml = (s = '') =>
+  String(s)
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
 
 async function search(terms) {
   const params = new URLSearchParams({
@@ -57,11 +78,12 @@ export async function findImage({ slug, queries, category, usedImages }) {
   try {
     sitePhotos ??= JSON.parse(await readFile(`${ROOT}src/data/photos.json`, 'utf8'));
     const siteUrls = new Set(Object.values(sitePhotos).map((p) => p.url));
-    for (const q of queries.filter(Boolean)) {
+    const searchPool = [...new Set([...queries, ...(CATEGORY_FALLBACK_QUERIES[category] ?? []), 'Sant Feliu de Guíxols'].filter(Boolean))];
+    for (const q of searchPool) {
       const results = await search(q);
       for (const { title, info } of results) {
         if (usedImages.has(title) || EXCLUDE.test(title) || siteUrls.has(info.descriptionurl)) continue;
-        if (info.mime !== 'image/jpeg') continue;
+        if (!ALLOWED_MIMES.has(info.mime)) continue;
         if (info.width < 1200 || info.width < info.height * 1.2) continue;
         const meta = info.extmetadata ?? {};
         const license = stripHtml(meta.LicenseShortName?.value);

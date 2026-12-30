@@ -13,8 +13,8 @@ imageCredit: >-
   Commons
 imageCreditUrl: 'https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Pol_-_panoramio_(1).jpg'
 sources:
-  - title: Catedral de Girona — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Catedral_de_Girona'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Sant Benet de Bages — Viquipèdia
     url: 'https://ca.wikipedia.org/wiki/Sant_Benet_de_Bages'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols

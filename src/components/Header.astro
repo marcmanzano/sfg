@@ -161,7 +161,7 @@ const current = Astro.url.pathname;
     )
   }
 
-  <nav id="mobile-menu" class="menu" aria-label={ui.menu} hidden>
+  <nav id="mobile-menu" class="menu" role="dialog" aria-modal="true" aria-label={ui.menu} hidden>
     <div class="menu-top">
       <button type="button" class="bt" id="menu-close">
         <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -257,23 +257,23 @@ const current = Astro.url.pathname;
   const backdrop = document.getElementById('menu-backdrop');
   const langDetails = document.querySelector<HTMLDetailsElement>('details.lang');
 
-  function setMenuOpen(open: boolean) {
+  function setMenuOpen(open: boolean, restoreFocus = false) {
     if (!toggle || !menu || !backdrop) return;
+    const wasOpen = !menu.hidden;
     toggle.setAttribute('aria-expanded', String(open));
     menu.hidden = !open;
     backdrop.hidden = !open;
     if (open) {
       if (langDetails?.open) langDetails.removeAttribute('open');
       closeBtn?.focus();
+    } else if (wasOpen && restoreFocus) {
+      toggle.focus();
     }
   }
 
   toggle?.addEventListener('click', () => setMenuOpen(true));
-  closeBtn?.addEventListener('click', () => {
-    setMenuOpen(false);
-    toggle?.focus();
-  });
-  backdrop?.addEventListener('click', () => setMenuOpen(false));
+  closeBtn?.addEventListener('click', () => setMenuOpen(false, true));
+  backdrop?.addEventListener('click', () => setMenuOpen(false, true));
 
   document.getElementById('search-toggle')?.addEventListener('click', () => {
     setMenuOpen(false);
@@ -289,11 +289,26 @@ const current = Astro.url.pathname;
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && menu && !menu.hidden) {
+      const focusables = Array.from(menu.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')).filter(
+        (el) => el.offsetParent !== null,
+      );
+      if (focusables.length) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !menu.contains(document.activeElement))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
     if (e.key === 'Escape') {
-      const wasOpen = menu && !menu.hidden;
-      setMenuOpen(false);
+      setMenuOpen(false, true);
       langDetails?.removeAttribute('open');
-      if (wasOpen) toggle?.focus();
     }
   });
 
@@ -355,8 +370,8 @@ const current = Astro.url.pathname;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 999px;
     color: var(--ink);
     touch-action: manipulation;
@@ -497,7 +512,8 @@ const current = Astro.url.pathname;
     align-items: center;
     gap: 6px;
     min-height: 36px;
-    padding: 4px 13px 4px 10px;
+    padding-block: 4px;
+    padding-inline: 10px 13px;
     border-radius: 999px;
     border: 1px solid var(--line-soft);
     color: var(--ink);
@@ -542,8 +558,7 @@ const current = Astro.url.pathname;
   .menu {
     position: absolute;
     z-index: 55;
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     top: 0;
     padding: 4px var(--m) 30px;
     background: var(--surface);
@@ -614,10 +629,10 @@ const current = Astro.url.pathname;
     .sup {
       min-height: 52px;
       padding-top: 4px;
-      gap: 10px;
+      gap: 8px;
     }
     .sup-tools {
-      gap: 4px;
+      gap: 2px;
     }
     .menu ul {
       display: grid;
@@ -649,7 +664,8 @@ const current = Astro.url.pathname;
     }
     .crumb-home {
       min-height: 34px;
-      padding: 3px 11px 3px 9px;
+      padding-block: 3px;
+      padding-inline: 9px 11px;
     }
     .crumb-cur {
       max-width: 20ch;

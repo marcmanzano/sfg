@@ -107,7 +107,3 @@ export const PERSONAS: Persona[] = [
 export function personaById(id: string): Persona {
   return PERSONAS.find((p) => p.id === id) ?? PERSONAS[2];
 }
-
-export function personaForCategory(category: Category): Persona {
-  return PERSONAS.find((p) => p.categories.includes(category)) ?? PERSONAS[2];
-}

@@ -41,9 +41,12 @@ const clientEvents = AGENDA_EVENTS.map((e) => ({
   d: eventDesc(e, locale),
 }));
 
-const initialLead = clientEvents[0];
-const initialDest = clientEvents[1];
-const initialRows = clientEvents.slice(2, 7);
+const buildHoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+const upcomingEvents = clientEvents.filter((e) => e.f >= buildHoy);
+const ssrEvents = upcomingEvents.length >= 2 ? upcomingEvents : clientEvents;
+const initialLead = ssrEvents[0];
+const initialDest = ssrEvents[1];
+const initialRows = ssrEvents.slice(2, 7);
 
 function formatShortDate(iso: string) {
   return new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
@@ -98,7 +101,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.hoy};`} />
       <span class="hq">
         <span data-v="h_cu">{copy.today}</span>
-        <bdi dir="ltr" class="hh" data-v="h_h">{initialLead.h}</bdi>
+        <bdi dir="ltr" class="hh" data-v="h_h" hidden={!initialLead.h}>{initialLead.h}</bdi>
       </span>
       <span class="ht" data-v="h_t">{initialLead.t}</span>
       <span class="hl" data-v="h_l">{initialLead.l || copy.tbcVenue}</span>
@@ -178,7 +181,15 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
         <p class="fe">{formatShortDate(initialDest.f)}</p>
         <h3>{initialDest.t}</h3>
         <p class="lu">
-          {initialDest.h ? `${initialDest.h}${initialDest.x ? ` – ${initialDest.x}` : ''}. ` : ''}
+          {initialDest.h && (
+            <>
+              <bdi dir="ltr">
+                {initialDest.h}
+                {initialDest.x && ` – ${initialDest.x}`}
+              </bdi>
+              {'. '}
+            </>
+          )}
           {initialDest.l || copy.tbcVenue}
         </p>
         <p class="de">{initialDest.d}</p>
@@ -193,7 +204,12 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
                 <span class="no">{ev.t}</span>
                 <span class="lu">
                   {ev.l || copy.tbcVenue}
-                  {ev.h && <bdi dir="ltr" class="mo">{ev.h}</bdi>}
+                  {ev.h && (
+                    <span class="mo">
+                      {' · '}
+                      <bdi dir="ltr">{ev.h}</bdi>
+                    </span>
+                  )}
                 </span>
                 <bdi dir="ltr" class="ho">{ev.h}</bdi>
               </a>
@@ -468,7 +484,9 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       return esc(q || tbcLbl);
     };
 
-    const sitio = (e: Ev) => `${e.h ? e.h + (e.x ? ` – ${e.x}` : '') + '. ' : ''}${e.l || tbcLbl}`;
+    const esc = (str: string) => str.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    const sitio = (e: Ev) =>
+      `${e.h ? `<bdi dir="ltr">${esc(e.h)}${e.x ? ` – ${esc(e.x)}` : ''}</bdi>. ` : ''}${esc(e.l || tbcLbl)}`;
 
     const momento = (t: number, sale: number, pone: number) => (t < sale - 30 || t >= pone + 45 ? 3 : t < 720 ? 0 : t < pone - 105 ? 1 : 2);
 
@@ -487,7 +505,6 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       .catch(() => {});
 
     // Live agenda hydration
-    const esc = (str: string) => str.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     let lastKey = '';
     const updateAgenda = () => {
       const s = madrid();
@@ -522,7 +539,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
         if (cu) cu.textContent = cuando(q.destacado.f, s.hoyAgenda, true);
         if (fe) fe.textContent = fecha(q.destacado.f);
         if (h3) h3.textContent = q.destacado.t;
-        if (lu) lu.textContent = sitio(q.destacado);
+        if (lu) lu.innerHTML = sitio(q.destacado);
         if (de) de.textContent = q.destacado.d;
       }
 
@@ -540,7 +557,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     updateAgenda();
     setInterval(updateAgenda, 15000);
 
-    // 4-panel "Un día en Sant Feliu" accordion + mobile scroll-snap sync
+    // 4-panel "Un día en Sant Feliu" accordion + RTL-safe mobile scroll-snap sync
     const mom = $<HTMLElement>('.mom');
     const pista = $<HTMLElement>('.pista');
     if (mom && pista) {
@@ -548,12 +565,27 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       let on = 1;
       let rumbo: number | null = null;
       const calma = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const paradas = () => {
-        const kids = Array.from(pista.children) as HTMLElement[];
-        return kids.map((c) => Math.min(c.offsetLeft - kids[0].offsetLeft, pista.scrollWidth - pista.clientWidth));
+      const isRtl = () => document.documentElement.dir === 'rtl';
+      const snapMetrics = () => {
+        const pRect = pista.getBoundingClientRect();
+        const cs = getComputedStyle(pista);
+        const rtl = isRtl();
+        const pad = parseFloat(rtl ? cs.paddingRight : cs.paddingLeft) || 0;
+        const snapEdge = rtl ? pRect.right - pad : pRect.left + pad;
+        return { rtl, snapEdge };
       };
-      const cerca = () =>
-        paradas().reduce((m, x, i, arr) => (Math.abs(x - pista.scrollLeft) < Math.abs(arr[m] - pista.scrollLeft) ? i : m), 0);
+      const slideDelta = (c: HTMLElement, rtl: boolean, snapEdge: number) => {
+        const r = c.getBoundingClientRect();
+        return (rtl ? r.right : r.left) - snapEdge;
+      };
+      const cerca = () => {
+        const kids = Array.from(pista.children) as HTMLElement[];
+        const { rtl, snapEdge } = snapMetrics();
+        return kids.reduce(
+          (m, c, i, arr) => (Math.abs(slideDelta(c, rtl, snapEdge)) < Math.abs(slideDelta(arr[m], rtl, snapEdge)) ? i : m),
+          0,
+        );
+      };
 
       const activa = (i: number) => {
         on = i;
@@ -563,10 +595,14 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
 
       const lleva = (i: number, suave: boolean) => {
         if (pista.scrollWidth <= pista.clientWidth) return;
-        const x = paradas()[i];
-        if (Math.abs(x - pista.scrollLeft) < 2) return;
+        const kids = Array.from(pista.children) as HTMLElement[];
+        const target = kids[i];
+        if (!target) return;
+        const { rtl, snapEdge } = snapMetrics();
+        const delta = slideDelta(target, rtl, snapEdge);
+        if (Math.abs(delta) < 2) return;
         rumbo = i;
-        pista.scrollTo({ left: x, behavior: suave && !calma() ? 'smooth' : 'auto' });
+        pista.scrollBy({ left: delta, behavior: suave && !calma() ? 'smooth' : 'auto' });
       };
 
       tabs.forEach((x, i) =>
@@ -1118,15 +1154,12 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     position: relative;
     z-index: 1;
     display: block;
-    margin: 0 0 0.1em -0.36em;
+    margin-block: 0 0.1em;
+    margin-inline: -0.36em 0;
     font-size: clamp(230px, 24.5vw, 390px);
     line-height: 0.72;
     letter-spacing: -0.075em;
     color: var(--crimson);
-  }
-
-  :global(html[dir='rtl']) .n48 {
-    margin: 0 -0.36em 0.1em 0;
   }
 
   .t48 {
@@ -1311,8 +1344,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       padding: 15px var(--m) 14px;
     }
     .hoy > .pp {
-      left: -6px;
-      right: -6px;
+      inset-inline: -6px;
     }
     .hq {
       grid-row: 1 / 3;
@@ -1354,7 +1386,8 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       height: 320px;
     }
     .n48 {
-      margin: -0.4em 0 0.09em -0.02em;
+      margin-block: -0.4em 0.09em;
+      margin-inline: -0.02em 0;
     }
     .t48,
     .p48 {

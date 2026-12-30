@@ -14,28 +14,42 @@ const stripHtml = (s = '') =>
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
     .replace(/\s+/g, ' ')
     .trim();
 
+function extractLink(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val.trim();
+  if (Array.isArray(val)) return extractLink(val[0]);
+  if (typeof val === 'object') return String(val['#text'] ?? val['@_href'] ?? '').trim();
+  return '';
+}
+
 export async function fetchFeedItems() {
-  const maxAge = Date.now() - CONFIG.newsMaxAgeDays * 864e5;
   const items = [];
   for (const feed of FEEDS) {
+    const windowDays = feed.url.includes('agenda') ? Math.max(CONFIG.newsMaxAgeDays, 30) : CONFIG.newsMaxAgeDays;
+    const maxAge = Date.now() - windowDays * 864e5;
     try {
       const res = await fetch(feed.url, { headers: { 'user-agent': CONFIG.userAgent }, signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const xml = parser.parse(await res.text());
-      const raw = xml?.rss?.channel?.item ?? [];
+      const raw = xml?.rss?.channel?.item ?? xml?.feed?.entry ?? [];
       for (const it of Array.isArray(raw) ? raw : [raw]) {
-        const date = it.pubDate ? new Date(it.pubDate) : new Date();
+        const pubRaw = it.pubDate ?? it.updated ?? it.published;
+        const date = pubRaw ? new Date(pubRaw) : new Date();
         if (Number.isNaN(date.getTime()) || date.getTime() < maxAge) continue;
+        const link = extractLink(it.link) || extractLink(it.guid);
+        if (!/^https?:\/\//.test(link)) continue;
         items.push({
           source: feed.name,
           title: stripHtml(it.title),
-          link: typeof it.link === 'string' ? it.link.trim() : it.guid?.['#text'] ?? '',
+          link,
           date: date.toISOString(),
-          summary: stripHtml(it.description).slice(0, 600),
+          summary: stripHtml(it.description ?? it.summary ?? '').slice(0, 600),
         });
       }
       console.log(`  ✓ ${feed.name}: ${items.length} recent items so far`);
@@ -47,20 +61,20 @@ export async function fetchFeedItems() {
 }
 
 /** Extract clean readable text from an official article webpage. */
-async function fetchPageExcerpt(url) {
+async function fetchPageExcerpt(url, maxChars = 3200) {
   try {
     const res = await fetch(url, { headers: { 'user-agent': CONFIG.userAgent }, signal: AbortSignal.timeout(15000) });
     if (!res.ok) return '';
     const html = await res.text();
     const main = html.match(/<(?:main|article)[^>]*>([\s\S]*?)<\/(?:main|article)>/i)?.[1] ?? html;
-    return stripHtml(main).slice(0, 3200);
+    return stripHtml(main).slice(0, maxChars);
   } catch {
     return '';
   }
 }
 
-const LOCAL_WIKI_ALLOW = /sant feliu|gu[ií]xols|ardenya|cadiretes|s['’]agar[oó]|carrilet|gavarres|baix empord[àa]|costa brava|pedralta|sant elm|sant pol|porta ferrada|fortim|casino|salvament/i;
-const OTHER_TOWN_WIKI = /^(girona|lloret de mar|matar[oó]|barcelona|tossa de mar|palam[oó]s|platja d['’]aro|castell-platja d['’]aro|santa cristina d['’]aro|palafrugell|begur|calonge|figueres|roses|blanes|catalunya|espanya)$/i;
+const LOCAL_WIKI_ALLOW = /sant feliu|gu[ií]xols|ardenya|cadiretes|s['’]agar[oó]|carrilet|gavarres|baix empord[àa]|costa brava|pedralta|sant elm|sant pol|porta ferrada|fortim|casino|salvament|monestir|thyssen|joguina|vilartagues/i;
+const OTHER_TOWN_WIKI = /^(girona|lloret de mar|matar[oó]|barcelona|tossa de mar|palam[oó]s|platja d['’]aro|castell-platja d['’]aro|santa cristina d['’]aro|palafrugell|begur|calonge|figueres|roses|blanes|catalunya|espanya|corona d['’]arag[oó])$/i;
 const CA_STOPWORDS = new Set(['amb', 'com', 'del', 'dels', 'des', 'els', 'les', 'per', 'pel', 'pels', 'que', 'una', 'uns', 'unes', 'dins', 'sobre', 'entre', 'guia', 'consells', 'història', 'historia', 'local', 'locals']);
 
 /** Query Catalan Wikipedia for real encyclopedic background on a local topic. */
@@ -79,7 +93,10 @@ async function fetchWikipediaDocs(query) {
       signal: AbortSignal.timeout(15000),
     });
     let hits = res.ok ? (await res.json())?.query?.search ?? [] : [];
-    hits = hits.filter((h) => !OTHER_TOWN_WIKI.test(String(h.title || '').trim()) && LOCAL_WIKI_ALLOW.test(`${h.title} ${h.snippet ?? ''}`));
+    hits = hits.filter((h) => {
+      const title = String(h.title || '').trim();
+      return !OTHER_TOWN_WIKI.test(title) && LOCAL_WIKI_ALLOW.test(title);
+    });
     if (!hits.length) {
       // Fall back to the main town entry so every guide has verified municipal context.
       hits = [{ title: 'Sant Feliu de Guíxols' }];
@@ -176,7 +193,8 @@ export async function gatherReferenceDocs({ topic, sourceItems = [] }) {
       docs.push({ title: ref.title, url: ref.url, excerpt });
     }
     for (const official of OFFICIAL_BY_CATEGORY[topic.category] ?? []) {
-      const excerpt = official.url.includes('naturalocal.net') ? await fetchPageExcerpt(official.url) : '';
+      const skipScrape = official.url.includes('wikiloc.com');
+      const excerpt = skipScrape ? '' : await fetchPageExcerpt(official.url, 1800);
       docs.push({ ...official, excerpt });
     }
   }

@@ -20,7 +20,7 @@ const articles = (await getArticles(locale)).filter((a) => !a.isFallback).slice(
 <BaseLayout locale={locale} title={ui.rssTitle} description={ui.rssIntro} altPath="rss/">
   <div class="agt">
     <div>
-      <p class="cr">RSS 2.0 · {LOCALE_META[locale].name}</p>
+      <p class="cr"><bdi dir="ltr">RSS 2.0</bdi> · {LOCALE_META[locale].name}</p>
       <h1>{ui.rssTitle}</h1>
     </div>
     <p>{ui.rssIntro}</p>

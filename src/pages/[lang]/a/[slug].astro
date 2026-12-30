@@ -8,7 +8,7 @@ import { t, fmt } from '../../../i18n/ui';
 import { formatDate, getArticle, getArticleSlugs, getByCategory, imageUrl, paths, readingMinutes } from '../../../lib/content';
 import { buildArticleJsonLd } from '../../../lib/seo';
 import { personaById } from '../../../data/personas';
-import { CATEGORY_DESIGN, PAPER_CLIPS } from '../../../data/design';
+import { CATEGORY_DESIGN, PAPER_CLIPS, WAVE_MARK_PATH } from '../../../data/design';
 import { v6 } from '../../../data/v6-copy';
 import { SITE } from '../../../site';
 
@@ -62,7 +62,9 @@ const articleMeta = {
       <div class="iz">
         {
           isCalasGuide ? (
-            <img class="ola" src="/images/v6/icons/sea-wave.svg" alt="" width="240" height="170" />
+            <svg class="ola" viewBox="0 0 257.8 213.8" width="240" height="170" aria-hidden="true">
+              <path fill="currentColor" fill-rule="evenodd" d={WAVE_MARK_PATH} />
+            </svg>
           ) : (
             <a class="cat-link" href={paths.category(locale, data.category)}>
               <span class="cat5">
@@ -232,6 +234,11 @@ const articleMeta = {
     width: clamp(124px, min(17.5vw, 26vh), 260px);
     height: auto;
     margin-inline-start: -4px;
+    color: #004e4e;
+  }
+
+  :global(html[data-theme='dark']) .ola {
+    color: var(--sea);
   }
 
   .cat-link {

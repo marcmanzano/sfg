@@ -173,8 +173,9 @@ const scriptFontHref = extraFonts[locale];
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
+    <a class="skip-link" href="#main">{ui.skipToContent}</a>
     <Header locale={locale} altPath={altPath} showLogoBar={!isHome} breadcrumbs={resolvedBreadcrumbs} />
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer locale={locale} altPath={altPath} />

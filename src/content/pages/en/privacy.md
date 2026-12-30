@@ -3,7 +3,7 @@ title: Privacy Policy
 description: >-
   What data is processed when you visit ganxons.com, how analytical cookies work
   and what rights you have.
-updated: 2026-12-25T00:00:00.000Z
+updated: 2026-12-30T00:00:00.000Z
 sourceHash: 94e74ebadb5f
 ---
 
@@ -18,8 +18,8 @@ Marc Manzano — hola@ganxons.com
 ## Data Processed
 
 - **Hosting (GitHub Pages):** the server hosting the website may record your IP address and technical browser data for security and operational reasons. GitHub acts as the data processor.
-- **Fonts (Google Fonts):** the website loads typefaces from Google servers, which receive your IP address.
-- **Weather Data (Open-Meteo):** the "Guíxols ara" module queries the public Open-Meteo API from your browser to display air and sea temperature, wind and sunset time. Open-Meteo receives your IP address.
+- **Fonts (Google Fonts for non-Latin scripts):** for Catalan and other Latin-script languages we self-host the typeface (`TeX Gyre Heros`) directly on the site. Only the Arabic, Chinese and Japanese editions load Noto fonts from Google servers, which receive your IP address.
+- **Sea Temperature (Open-Meteo):** the homepage queries the public Open-Meteo Marine API from your browser to display the current sea temperature in Sant Feliu. Open-Meteo receives your IP address.
 - **Optional Analytics (Google Analytics 4):** only if you click **Accept** on the cookie banner, we load Google Analytics 4 (`G-CBTCTZK3TL`) from Google Ireland Limited / Google LLC to obtain aggregated readership statistics (pages visited, language and device). We do not activate advertising cookies or ad personalisation. If you click **Reject** or do not respond, no Google Analytics script is loaded and no analytical cookies are installed.
 
 ## Cookies and How to Revoke Consent

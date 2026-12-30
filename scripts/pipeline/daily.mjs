@@ -14,7 +14,7 @@
 
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { ARTICLES_DIR, CONFIG, EVERGREEN, LOCALES, PAGES_DIR, SOURCE_LOCALE, personaFor } from './config.mjs';
+import { ARTICLES_DIR, CATEGORIES, CONFIG, EVERGREEN, LOCALES, PAGES_DIR, SOURCE_LOCALE, personaFor } from './config.mjs';
 import { generate, QuotaExhaustedError } from './gemini.mjs';
 import { fetchFeedItems, gatherReferenceDocs } from './sources.mjs';
 import { findImage } from './images.mjs';
@@ -138,13 +138,18 @@ async function verifiedSources(modelSources, feedSources, groundingSources) {
   return out;
 }
 
-async function recentSourceTitles(limit = 150) {
+async function getSourceEntries() {
   const slugs = await listMarkdown(`${ARTICLES_DIR}/${SOURCE_LOCALE}`);
-  const entries = await Promise.all(slugs.map(async (slug) => ({ slug, ...(await readEntry(articlePath(SOURCE_LOCALE, slug))) })));
-  return entries
-    .sort((a, b) => new Date(b.data.date) - new Date(a.data.date))
-    .slice(0, limit)
-    .map((e) => e.data.title);
+  return Promise.all(slugs.map(async (slug) => ({ slug, ...(await readEntry(articlePath(SOURCE_LOCALE, slug))) })));
+}
+
+function summarizeCategories(entries) {
+  const counts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
+  for (const e of entries) {
+    const c = e.data.category;
+    if (c in counts) counts[c]++;
+  }
+  return counts;
 }
 
 async function uniqueSlug(base) {
@@ -159,8 +164,17 @@ async function writeNewArticles(state, report) {
   const candidates = SEED ? [] : (await fetchFeedItems()).filter((c) => c.link && !state.seenLinks.has(c.link));
   console.log(`  ${candidates.length} unseen candidate items`);
 
+  const sourceEntries = await getSourceEntries();
+  const categoryCounts = summarizeCategories(sourceEntries);
+  const recentTitles = [...sourceEntries]
+    .sort((a, b) => new Date(b.data.date) - new Date(a.data.date))
+    .slice(0, 150)
+    .map((e) => e.data.title);
+
   const doneEvergreen = new Set([...state.evergreenDone].map(cleanTopic));
-  const evergreen = EVERGREEN.filter((e) => !doneEvergreen.has(cleanTopic(e.topic)));
+  const evergreen = EVERGREEN.filter((e) => !doneEvergreen.has(cleanTopic(e.topic))).sort(
+    (a, b) => (categoryCounts[a.category] ?? 0) - (categoryCounts[b.category] ?? 0),
+  );
   // For seed, cover every section first (1 per category), then add more guides.
   const pool = SEED
     ? (() => {
@@ -181,11 +195,11 @@ async function writeNewArticles(state, report) {
   if (DRY_RUN) {
     candidates.forEach((c) => console.log(`  - ${c.title} (${c.link})`));
     console.log(`  ${evergreen.length} evergreen topics remaining`);
+    console.log(`  category counts:`, categoryCounts);
     return;
   }
 
   console.log(`\n② Planning ${COUNT} topics…`);
-  const recentTitles = await recentSourceTitles();
   let topics;
   if (SEED) {
     topics = pool.slice(0, COUNT).map((e) => ({ kind: 'evergreen', category: e.category, workingTitle: e.topic, angle: 'Guia pràctica i útil amb context local', links: [], evergreenTopic: e.topic }));
@@ -193,7 +207,7 @@ async function writeNewArticles(state, report) {
     const plan = await generate({
       model: CONFIG.liteModel,
       system: EDITORIAL_SYSTEM,
-      prompt: planPrompt({ candidates: candidates.slice(0, 40), recentTitles, evergreen: pool.slice(0, 40), count: COUNT, today }),
+      prompt: planPrompt({ candidates: candidates.slice(0, 40), recentTitles, evergreen: pool.slice(0, 40), categoryCounts, count: COUNT, today }),
       schema: PLAN_SCHEMA,
       thinkingLevel: 'minimal',
       temperature: 0.4,
@@ -242,21 +256,24 @@ async function writeNewArticles(state, report) {
       });
       console.log(`  ✓ ${img.image}`);
 
+      const title = String(a.title).trim();
+      const description = String(a.description ?? '').trim() || body.replace(/[#*_`>\[\]]/g, '').slice(0, 160).trim();
+      const imageAlt = String(a.imageAlt ?? '').trim() || title;
+
       await writeEntry(
         articlePath(SOURCE_LOCALE, slug),
         {
-          title: String(a.title).trim(),
-          description: String(a.description ?? '').trim(),
+          title,
+          description,
           category,
           date: new Date().toISOString(),
           author: personaFor(category),
           image: img.image,
-          imageAlt: String(a.imageAlt ?? '').trim(),
+          imageAlt,
           imageCredit: img.imageCredit,
           imageCreditUrl: img.imageCreditUrl,
           sources,
           tags: (a.tags ?? []).slice(0, 6),
-          featured: topic.kind === 'evergreen' && category === 'guides',
           aiGenerated: true,
         },
         body,
@@ -285,8 +302,22 @@ async function translateOne(locale, src) {
     });
     const tr = res.json;
     if (!tr?.title || !tr?.body) throw new Error('incomplete translation');
-    const ratio = tr.body.length / Math.max(1, src.body.length);
-    if (ratio < minRatio) throw new Error(`translation looks truncated (ratio ${ratio.toFixed(2)} < ${minRatio})`);
+    const cleanTrBody = cleanBody(tr.body);
+    const ratio = cleanTrBody.length / Math.max(1, src.body.length);
+    if (ratio < minRatio) {
+      if (attempt === 1) {
+        console.warn(`  ⚠ truncated ${locale} translation (ratio ${ratio.toFixed(2)} < ${minRatio}), retrying once…`);
+        continue;
+      }
+      throw new Error(`translation looks truncated (ratio ${ratio.toFixed(2)} < ${minRatio})`);
+    }
+    if (cleanTrBody === src.body.trim()) {
+      if (attempt === 1) {
+        console.warn(`  ⚠ untranslated ${locale} output, retrying once…`);
+        continue;
+      }
+      throw new Error(`untranslated ${locale} output`);
+    }
     const combined = `${tr.title}\n${tr.description ?? ''}\n${tr.body}\n${tr.imageAlt ?? ''}`;
     if (hasUnexpectedScript(combined, locale)) {
       if (attempt === 1) {
@@ -305,16 +336,17 @@ async function translateMissing(report) {
   const targets = LOCALES.filter((l) => l !== SOURCE_LOCALE);
 
   // Articles, newest first.
-  const slugs = await listMarkdown(`${ARTICLES_DIR}/${SOURCE_LOCALE}`);
-  const sources = await Promise.all(slugs.map(async (slug) => ({ slug, ...(await readEntry(articlePath(SOURCE_LOCALE, slug))) })));
-  sources.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
+  const sources = (await getSourceEntries()).sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
 
-  // A translation is needed when the file is missing, corrupted by stray-script
-  // tokens, or produced from an older version of the Catalan source (hash mismatch).
-  const needsTranslation = async (path, hash, locale) => {
+  // A translation is needed when the file is missing, truncated, untranslated,
+  // corrupted by stray-script tokens, or out of sync with the Catalan source hash.
+  const needsTranslation = async (path, src, hash, locale) => {
     if (!existsSync(path)) return true;
     const { data, body } = await readEntry(path);
-    if (hasUnexpectedScript(`${data.title ?? ''}\n${data.description ?? ''}\n${body}`, locale)) return true;
+    const minRatio = MIN_TRANSLATION_RATIO[locale] ?? 0.35;
+    if (!body || body.length / Math.max(1, src.body.length) < minRatio) return true;
+    if (body.trim() === src.body.trim()) return true;
+    if (hasUnexpectedScript(`${data.title ?? ''}\n${data.description ?? ''}\n${data.imageAlt ?? ''}\n${body}`, locale)) return true;
     return Boolean(data.sourceHash) && data.sourceHash !== hash;
   };
 
@@ -323,7 +355,7 @@ async function translateMissing(report) {
     const hash = sourceHash(src);
     for (const l of targets) {
       const path = articlePath(l, src.slug);
-      if (await needsTranslation(path, hash, l)) jobs.push({ kind: 'article', locale: l, src, hash, path });
+      if (await needsTranslation(path, src, hash, l)) jobs.push({ kind: 'article', locale: l, src, hash, path });
     }
   }
 
@@ -333,7 +365,7 @@ async function translateMissing(report) {
     const hash = sourceHash(src);
     for (const l of targets) {
       const path = pagePath(l, page);
-      if (await needsTranslation(path, hash, l)) jobs.push({ kind: 'page', locale: l, src, hash, path });
+      if (await needsTranslation(path, src, hash, l)) jobs.push({ kind: 'page', locale: l, src, hash, path });
     }
   }
 

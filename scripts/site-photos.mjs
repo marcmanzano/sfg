@@ -18,7 +18,7 @@ export const SITE_PHOTOS = {
   eat: { file: 'Plaça del Mercat de Sant Feliu de Guíxols.jpg', out: 'images/categories/eat.webp', width: 1400, caption: 'Mercat a la plaça del Mercat' },
   events: { file: 'Sant Antoni Abat al Passeig de Sant Feliu.JPG', out: 'images/categories/events.webp', width: 1400, caption: 'Festa de Sant Antoni Abat al Passeig del Mar' },
   stay: { file: 'Platja de Sant Pol - panoramio.jpg', out: 'images/categories/stay.webp', width: 1400, caption: 'Platja de Sant Pol' },
-  sea: { file: '169 Cala del Vigatà i Sant Elm (Sant Feliu de Guíxols).JPG', out: 'images/categories/sea.webp', width: 1400, caption: 'Cala del Vigatà i turó de Sant Elm' },
+  sea: { file: 'Roques granítiques a s\'Agaró (Baix Empordà) - 2.jpg', out: 'images/v6/ametller.webp', width: 2200, caption: 'Roques granítiques de s’Agaró' },
   live: { file: 'SFG.passeig.guixols.jpg', out: 'images/categories/live.webp', width: 1400, caption: 'Passeig del Mar i Casino La Constància' },
   guides: { file: 'MONESTIR DE SANT FELIU DE GUÍXOLS.JPG', out: 'images/categories/guides.webp', width: 1400, caption: 'Monestir de Sant Feliu de Guíxols i la Porta Ferrada' },
   history: { file: '181 Edifici del Salvament, dalt del Fortim (Sant Feliu de Guíxols).jpg', out: 'images/categories/history.webp', width: 1400, caption: 'El Fortim (punta dels Guíxols) i l’edifici del Salvament Marítim' },

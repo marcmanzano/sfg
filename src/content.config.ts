@@ -20,7 +20,6 @@ const articles = defineCollection({
     imageCreditUrl: z.string().optional(),
     sources: z.array(z.object({ title: z.string(), url: z.string() })).default([]),
     tags: z.array(z.string()).default([]),
-    featured: z.boolean().default(false),
     aiGenerated: z.boolean().default(true),
   }),
 });
