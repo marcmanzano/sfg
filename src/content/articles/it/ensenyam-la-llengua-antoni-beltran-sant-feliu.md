@@ -7,13 +7,11 @@ description: >-
 category: guides
 date: '2026-12-31T09:05:00.000Z'
 author: laia
-image: /images/articles/ensenyam-la-llengua-antoni-beltran-sant-feliu.webp
-imageAlt: Insegna modernista della Farmàcia Doctor Ruscalleda a Sant Feliu de Guíxols
-imageCredit: >-
-  Pharmacy Ruscalleda in Sant Feliu de Guíxols · Kritzolina · CC BY-SA 4.0 ·
-  Wikimedia Commons
+image: /images/articles/ensenyam-la-llengua-dr-antoni-beltran.webp
+imageAlt: Il dottor Antoni Beltran durante la presentazione del libro «Ensenya’m la llengua» all’Hospital Josep Trueta (ICS Girona)
+imageCredit: 'Presentació d’«Ensenya’m la llengua» · Dr. Antoni Beltran · ICS Girona'
 imageCreditUrl: >-
-  https://commons.wikimedia.org/wiki/File:Pharmacy_Ruscalleda_in_Sant_Feliu_de_Gu%C3%ADxols_01.jpg
+  https://icsgirona.cat/ca/actualitat/el-dr-antoni-beltran-reivindica-lus-del-vocabulari-popular-catala-dins-lambit-sanitari
 sources:
   - title: "Ensenya'm la llengua — Editorial Gavarres"
     url: 'https://www.grupgavarres.cat/producte/ensenyam-la-llengua/'
