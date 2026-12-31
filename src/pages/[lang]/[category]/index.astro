@@ -46,12 +46,16 @@ const monthGroups = (() => {
   const monthFmt = new Intl.DateTimeFormat(intl, { month: 'long', timeZone: 'UTC' });
   const dayFmt = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+  const compactShortDate = (iso: string) => {
+    const raw = dayFmt.format(new Date(`${iso}T12:00:00Z`));
+    return intl.startsWith('ca') ? raw.replace(/\s+(?:de\s+|d[’'])/i, ' ').replace(/\.$/, '') : raw;
+  };
   return [...map.entries()].map(([ym, list]) => ({
     ym,
     label: cap(monthFmt.format(new Date(`${ym}-15T12:00:00Z`))),
     events: list.map((ev) => ({
       ...ev,
-      shortDate: dayFmt.format(new Date(`${ev.date}T12:00:00Z`)),
+      shortDate: compactShortDate(ev.date),
       descText: eventDesc(ev, locale),
     })),
   }));
@@ -348,15 +352,15 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
   .ev {
     position: relative;
     display: grid;
-    grid-template-columns: clamp(112px, 11.4vw, 170px) minmax(0, 1fr) minmax(0, 0.62fr) 6.4em;
-    gap: 0 24px;
+    grid-template-columns: minmax(clamp(124px, 12vw, 185px), max-content) minmax(0, 1fr) minmax(0, 0.62fr) 6.4em;
+    gap: 0 28px;
     align-items: baseline;
     padding: 18px 0 20px;
   }
 
   .ev .fe {
-    font-size: clamp(38px, 4vw, 58px);
-    letter-spacing: -0.06em;
+    font-size: clamp(34px, 3.6vw, 54px);
+    letter-spacing: -0.055em;
     line-height: 0.95;
     white-space: nowrap;
   }
@@ -574,8 +578,8 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
       font-size: 17px;
     }
     .ev {
-      grid-template-columns: 96px minmax(0, 1fr);
-      gap: 0 14px;
+      grid-template-columns: minmax(98px, max-content) minmax(0, 1fr);
+      gap: 0 18px;
       padding: 16px 0 18px;
     }
     .ev > div {
@@ -588,7 +592,7 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
     .ev .fe {
       grid-column: 1;
       grid-row: 1 / 9;
-      font-size: 32px;
+      font-size: clamp(24px, 6.8vw, 30px);
       line-height: 1.05;
     }
     .ev h3 {
