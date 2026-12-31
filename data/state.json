@@ -27,7 +27,9 @@
     "File:SFG.placa.mercat.jpg",
     "File:Font pl mercat.jpg",
     "File:180 Port de Sant Feliu de Guíxols, al fons el Fortim i el puig de les Forques.jpg",
-    "File:Camí de Ronda, platja de Sant Pol.jpg"
+    "File:Camí de Ronda, platja de Sant Pol.jpg",
+    "File:Plaça del Monestir 02.jpg",
+    "File:Port de Sant Feliu de Guíxols 2012.JPG"
   ],
   "evergreenDone": [
     "Guia de supervivència a Sant Feliu de Guíxols: transport, horaris, costums i consells per no semblar turista",
@@ -49,7 +51,10 @@
     "Caiac, rem i busseig a la costa de Sant Feliu de Guíxols",
     "Plats de la cuina de la Costa Brava que has de tastar a Sant Feliu",
     "La Caseta del Salvament Marítim (1890) al Fortim: història dels rescats a la costa ganxona",
-    "El Nou Casino de la Constància («Casino dels Nois») i l’arquitectura singular del Passeig del Mar"
+    "El Nou Casino de la Constància («Casino dels Nois») i l’arquitectura singular del Passeig del Mar",
+    "Sant Feliu fora de temporada: què fer a la tardor i a l’hivern",
+    "De les vil·les romanes al Monestir benedictí de Sant Feliu de Guíxols i la Porta Ferrada (segles I–XI)",
+    "Peix de llotja: què vol dir, com funciona la subhasta i per què importa"
   ],
   "runs": [
     {
@@ -129,6 +134,12 @@
       "written": 3,
       "translated": 29,
       "errors": 1
+    },
+    {
+      "date": "2026-12-31T13:06:22.255Z",
+      "written": 3,
+      "translated": 31,
+      "errors": 0
     }
   ]
 }
