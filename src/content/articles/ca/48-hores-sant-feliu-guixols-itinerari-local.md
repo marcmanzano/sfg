@@ -14,8 +14,8 @@ imageCredit: >-
 imageCreditUrl: >-
   https://commons.wikimedia.org/wiki/File:MONESTIR_DE_SANT_FELIU_DE_GU%C3%8DXOLS.JPG
 sources:
-  - title: Corona d'Aragó — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Corona_d%27Arag%C3%B3'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Costa Brava — Viquipèdia
     url: 'https://ca.wikipedia.org/wiki/Costa_Brava'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols
@@ -32,7 +32,7 @@ aiGenerated: true
 
 Dos dies a Sant Feliu de Guíxols donen per entendre el caràcter d'aquest poble del Baix Empordà sense anar amb la llengua fora. A diferència d'altres punts de la Costa Brava més marcats per l'urbanisme estival, aquí hi ha vida tot l'any, un nucli antic compacte i una geografia accidentada que convida a caminar.
 
-Aquest itinerari està pensat per fer-se a peu, amb marge per seure a una terrassa i adaptar-lo a la meteorologia. Com que avui és divendres 25 de desembre, tingues en compte que en festius assenyalats o fora de temporada alta els horaris de museus, comerços i restaurants canvien: convé comprovar-los abans a la web oficial de Turisme de Sant Feliu de Guíxols o in situ.
+Aquest itinerari està pensat per fer-se a peu, amb marge per seure a una terrassa i adaptar-lo a la meteorologia. Tingues en compte que en festius assenyalats o fora de temporada alta els horaris de museus, comerços i restaurants canvien: convé comprovar-los abans a la web oficial de Turisme de Sant Feliu de Guíxols o in situ.
 
 ## Dia 1: Nucli antic, patrimoni i primera vista al mar
 
@@ -50,7 +50,7 @@ Per dinar, la zona del passeig, la rambla i els carrers adjacents concentren bon
 
 ### Tarda: El port i l'ermita de Sant Elm
 
-A la tarda, camina en direcció al port, seguint el litoral cap al sud. El camí puja de manera sostinguda fins a l'ermita de Sant Elm. És una caminada curta però amb desnivell, així que calportar calçat còmode.
+A la tarda, camina en direcció al port, seguint el litoral cap al sud. El camí puja de manera sostinguda fins a l'ermita de Sant Elm. És una caminada curta però amb desnivell, així que cal portar calçat còmode.
 
 Des del mirador de Sant Elm s'entén per què aquesta part de la costa conserva el caràcter abrupte que ha atret artistes i viatgers durant dècades: cap al nord es veu la badia de Sant Feliu i les muntanyes del Baix Empordà; cap al sud, la successió de cales i pinedes que formen part dels més de 200 quilòmetres de la Costa Brava.
 

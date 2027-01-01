@@ -26,7 +26,7 @@ const rootJsonLd = {
 ---
 
 <!doctype html>
-<html lang="ca">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -71,6 +71,8 @@ const rootJsonLd = {
         var scheme = theme === 'dark' ? 'only dark' : 'only light';
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.style.colorScheme = scheme;
+        var csMeta = document.querySelector('meta[name="color-scheme"]');
+        if (csMeta) csMeta.setAttribute('content', scheme);
       })();
     </script>
     <script is:inline define:vars={{ map }}>

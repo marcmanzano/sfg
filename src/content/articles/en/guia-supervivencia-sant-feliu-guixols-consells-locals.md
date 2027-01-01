@@ -14,8 +14,8 @@ imageCredit: >-
 imageCreditUrl: >-
   https://commons.wikimedia.org/wiki/File:MONESTIR_DE_SANT_FELIU_DE_GU%C3%8DXOLS.JPG
 sources:
-  - title: Girona — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Girona'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols
     url: 'https://visitguixols.com/ca'
 tags:

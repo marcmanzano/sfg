@@ -18,11 +18,8 @@ imageCredit: >-
 imageCreditUrl: >-
   https://commons.wikimedia.org/wiki/File:086_Ajuntament,_fa%C3%A7ana_de_la_pla%C3%A7a_del_Mercat.jpg
 sources:
-  - title: Girona — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Girona'
-  - title: Solidaritat Catalana per la Independència — Viquipèdia
-    url: >-
-      https://ca.wikipedia.org/wiki/Solidaritat_Catalana_per_la_Independ%C3%A8ncia
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols
     url: 'https://visitguixols.com/ca'
 tags:

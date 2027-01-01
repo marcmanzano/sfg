@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { LOCALES, LOCALE_META } from '../i18n/locales';
 import { t } from '../i18n/ui';
 
 const ui = t('en');
@@ -11,8 +12,16 @@ const ui = t('en');
     <h1>{ui.notFoundTitle}</h1>
     <p class="desc">{ui.notFoundText}</p>
     <p class="langs">
-      <a class="sub" href="/ca/">Català</a> · <a class="sub" href="/es/">Español</a> · <a class="sub" href="/en/">English</a> ·{' '}
-      <a class="sub" href="/fr/">Français</a> · <a class="sub" href="/de/">Deutsch</a>
+      {
+        LOCALES.map((l, i) => (
+          <>
+            {i > 0 && ' · '}
+            <a class="sub" href={`/${l}/`} hreflang={LOCALE_META[l].hreflang}>
+              {LOCALE_META[l].name}
+            </a>
+          </>
+        ))
+      }
     </p>
   </section>
 </BaseLayout>

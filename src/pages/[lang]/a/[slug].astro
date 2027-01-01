@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Avatar from '../../../components/Avatar.astro';
+import WaveArt from '../../../components/WaveArt.astro';
 import WindCompass from '../../../components/WindCompass.astro';
 import { LOCALES, LOCALE_META, type Locale } from '../../../i18n/locales';
 import { t, fmt } from '../../../i18n/ui';
@@ -62,7 +63,7 @@ const articleMeta = {
       <div class="iz">
         {
           isCalasGuide ? (
-            <img class="ola" src="/images/v6/icons/sea-wave.svg" alt="" width="240" height="170" />
+            <WaveArt class="ola" />
           ) : (
             <a class="cat-link" href={paths.category(locale, data.category)}>
               <span class="cat5">
@@ -232,6 +233,11 @@ const articleMeta = {
     width: clamp(124px, min(17.5vw, 26vh), 260px);
     height: auto;
     margin-inline-start: -4px;
+    color: #004e4e;
+  }
+
+  :global(html[data-theme='dark']) .ola {
+    color: var(--sea);
   }
 
   .cat-link {

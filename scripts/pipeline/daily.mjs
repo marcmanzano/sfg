@@ -14,7 +14,7 @@
 
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { ARTICLES_DIR, CONFIG, EVERGREEN, LOCALES, PAGES_DIR, SOURCE_LOCALE, personaFor } from './config.mjs';
+import { ARTICLES_DIR, CATEGORIES, CONFIG, EVERGREEN, LOCALES, PAGES_DIR, SOURCE_LOCALE, personaFor } from './config.mjs';
 import { generate, QuotaExhaustedError } from './gemini.mjs';
 import { fetchFeedItems, gatherReferenceDocs } from './sources.mjs';
 import { findImage } from './images.mjs';
@@ -138,13 +138,15 @@ async function verifiedSources(modelSources, feedSources, groundingSources) {
   return out;
 }
 
-async function recentSourceTitles(limit = 150) {
+async function sourceCatalog() {
   const slugs = await listMarkdown(`${ARTICLES_DIR}/${SOURCE_LOCALE}`);
   const entries = await Promise.all(slugs.map(async (slug) => ({ slug, ...(await readEntry(articlePath(SOURCE_LOCALE, slug))) })));
-  return entries
-    .sort((a, b) => new Date(b.data.date) - new Date(a.data.date))
-    .slice(0, limit)
-    .map((e) => e.data.title);
+  entries.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
+  const categoryCounts = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
+  for (const e of entries) {
+    if (e.data.category in categoryCounts) categoryCounts[e.data.category]++;
+  }
+  return { recentTitles: entries.slice(0, 150).map((e) => e.data.title), categoryCounts };
 }
 
 async function uniqueSlug(base) {
@@ -159,8 +161,11 @@ async function writeNewArticles(state, report) {
   const candidates = SEED ? [] : (await fetchFeedItems()).filter((c) => c.link && !state.seenLinks.has(c.link));
   console.log(`  ${candidates.length} unseen candidate items`);
 
+  const { recentTitles, categoryCounts } = await sourceCatalog();
   const doneEvergreen = new Set([...state.evergreenDone].map(cleanTopic));
-  const evergreen = EVERGREEN.filter((e) => !doneEvergreen.has(cleanTopic(e.topic)));
+  const evergreen = EVERGREEN.filter((e) => !doneEvergreen.has(cleanTopic(e.topic))).sort(
+    (a, b) => (categoryCounts[a.category] ?? 0) - (categoryCounts[b.category] ?? 0),
+  );
   // For seed, cover every section first (1 per category), then add more guides.
   const pool = SEED
     ? (() => {
@@ -180,12 +185,12 @@ async function writeNewArticles(state, report) {
     : evergreen;
   if (DRY_RUN) {
     candidates.forEach((c) => console.log(`  - ${c.title} (${c.link})`));
+    console.log(`  category counts: ${JSON.stringify(categoryCounts)}`);
     console.log(`  ${evergreen.length} evergreen topics remaining`);
     return;
   }
 
   console.log(`\n② Planning ${COUNT} topics…`);
-  const recentTitles = await recentSourceTitles();
   let topics;
   if (SEED) {
     topics = pool.slice(0, COUNT).map((e) => ({ kind: 'evergreen', category: e.category, workingTitle: e.topic, angle: 'Guia pràctica i útil amb context local', links: [], evergreenTopic: e.topic }));
@@ -193,7 +198,7 @@ async function writeNewArticles(state, report) {
     const plan = await generate({
       model: CONFIG.liteModel,
       system: EDITORIAL_SYSTEM,
-      prompt: planPrompt({ candidates: candidates.slice(0, 40), recentTitles, evergreen: pool.slice(0, 40), count: COUNT, today }),
+      prompt: planPrompt({ candidates: candidates.slice(0, 40), recentTitles, evergreen: pool.slice(0, 40), count: COUNT, today, categoryCounts }),
       schema: PLAN_SCHEMA,
       thinkingLevel: 'minimal',
       temperature: 0.4,
@@ -238,7 +243,7 @@ async function writeNewArticles(state, report) {
         slug,
         category,
         usedImages: state.usedImages,
-        queries: [a.imageQuery],
+        queries: [a.imageQuery, ...(a.tags ?? []).slice(0, 2)],
       });
       console.log(`  ✓ ${img.image}`);
 
@@ -251,7 +256,7 @@ async function writeNewArticles(state, report) {
           date: new Date().toISOString(),
           author: personaFor(category),
           image: img.image,
-          imageAlt: String(a.imageAlt ?? '').trim(),
+          imageAlt: img.imageAlt || String(a.imageAlt ?? '').trim(),
           imageCredit: img.imageCredit,
           imageCreditUrl: img.imageCreditUrl,
           sources,
@@ -262,7 +267,12 @@ async function writeNewArticles(state, report) {
         body,
       );
       sourceItems.forEach((s) => state.seenLinks.add(s.link));
-      if (topic.evergreenTopic) state.evergreenDone.add(cleanTopic(topic.evergreenTopic));
+      const matchedEvergreen =
+        topic.evergreenTopic ||
+        (topic.kind === 'evergreen'
+          ? evergreen.find((e) => cleanTopic(e.topic).toLowerCase() === cleanTopic(topic.workingTitle).toLowerCase())?.topic
+          : undefined);
+      if (matchedEvergreen) state.evergreenDone.add(cleanTopic(matchedEvergreen));
       report.written.push(slug);
     } catch (err) {
       if (err instanceof QuotaExhaustedError) throw err;
@@ -284,9 +294,18 @@ async function translateOne(locale, src) {
       temperature: attempt === 1 ? 0.2 : 0.1,
     });
     const tr = res.json;
-    if (!tr?.title || !tr?.body) throw new Error('incomplete translation');
+    if (!tr?.title || !tr?.body) {
+      if (attempt === 1) continue;
+      throw new Error('incomplete translation');
+    }
     const ratio = tr.body.length / Math.max(1, src.body.length);
-    if (ratio < minRatio) throw new Error(`translation looks truncated (ratio ${ratio.toFixed(2)} < ${minRatio})`);
+    if (ratio < minRatio) {
+      if (attempt === 1) {
+        console.warn(`  ⚠ truncated translation in ${locale} (ratio ${ratio.toFixed(2)}), retrying once…`);
+        continue;
+      }
+      throw new Error(`translation looks truncated (ratio ${ratio.toFixed(2)} < ${minRatio})`);
+    }
     const combined = `${tr.title}\n${tr.description ?? ''}\n${tr.body}\n${tr.imageAlt ?? ''}`;
     if (hasUnexpectedScript(combined, locale)) {
       if (attempt === 1) {
@@ -309,12 +328,14 @@ async function translateMissing(report) {
   const sources = await Promise.all(slugs.map(async (slug) => ({ slug, ...(await readEntry(articlePath(SOURCE_LOCALE, slug))) })));
   sources.sort((a, b) => new Date(b.data.date) - new Date(a.data.date));
 
-  // A translation is needed when the file is missing, corrupted by stray-script
-  // tokens, or produced from an older version of the Catalan source (hash mismatch).
-  const needsTranslation = async (path, hash, locale) => {
+  // A translation is needed when the file is missing, truncated, corrupted by
+  // stray-script tokens, or produced from an older version of the Catalan source.
+  const needsTranslation = async (path, hash, locale, srcBodyLen) => {
     if (!existsSync(path)) return true;
     const { data, body } = await readEntry(path);
-    if (hasUnexpectedScript(`${data.title ?? ''}\n${data.description ?? ''}\n${body}`, locale)) return true;
+    const minRatio = MIN_TRANSLATION_RATIO[locale] ?? 0.35;
+    if (body.length / Math.max(1, srcBodyLen) < minRatio) return true;
+    if (hasUnexpectedScript(`${data.title ?? ''}\n${data.description ?? ''}\n${data.imageAlt ?? ''}\n${body}`, locale)) return true;
     return Boolean(data.sourceHash) && data.sourceHash !== hash;
   };
 
@@ -323,7 +344,7 @@ async function translateMissing(report) {
     const hash = sourceHash(src);
     for (const l of targets) {
       const path = articlePath(l, src.slug);
-      if (await needsTranslation(path, hash, l)) jobs.push({ kind: 'article', locale: l, src, hash, path });
+      if (await needsTranslation(path, hash, l, src.body.length)) jobs.push({ kind: 'article', locale: l, src, hash, path });
     }
   }
 
@@ -333,13 +354,13 @@ async function translateMissing(report) {
     const hash = sourceHash(src);
     for (const l of targets) {
       const path = pagePath(l, page);
-      if (await needsTranslation(path, hash, l)) jobs.push({ kind: 'page', locale: l, src, hash, path });
+      if (await needsTranslation(path, hash, l, src.body.length)) jobs.push({ kind: 'page', locale: l, src, hash, path });
     }
   }
 
   console.log(`  ${jobs.length} missing translations (budget ${budget})`);
   for (const job of jobs) {
-    if (budget-- <= 0) {
+    if (budget <= 0) {
       console.log('  … budget reached, the rest will be translated in the next run');
       break;
     }
@@ -348,6 +369,7 @@ async function translateMissing(report) {
       const data = { ...job.src.data, title: tr.title.trim(), description: (tr.description ?? '').trim() || undefined, sourceHash: job.hash };
       if (job.kind === 'article') data.imageAlt = (tr.imageAlt ?? '').trim();
       await writeEntry(job.path, data, cleanBody(tr.body));
+      budget--;
       report.translated++;
       console.log(`  ✓ ${job.locale} ← ${job.src.slug}`);
     } catch (err) {

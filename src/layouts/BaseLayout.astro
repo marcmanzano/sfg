@@ -118,10 +118,10 @@ const scriptFontHref = extraFonts[locale];
     <meta name="geo.position" content={`${SITE.lat};${SITE.lon}`} />
     <meta name="ICBM" content={`${SITE.lat}, ${SITE.lon}`} />
 
-    <link rel="preload" href="/fonts/tex-gyre-heros.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="canonical" href={canonicalUrl} />
-    {LOCALES.map((l) => <link rel="alternate" hreflang={LOCALE_META[l].hreflang} href={new URL(`/${l}/${altPath}`, SITE.url).href} />)}
-    <link rel="alternate" hreflang="x-default" href={new URL(`/en/${altPath}`, SITE.url).href} />
+    {!scriptFontHref && <link rel="preload" href="/fonts/tex-gyre-heros.woff2" as="font" type="font/woff2" crossorigin />}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    {!noindex && !canonical && LOCALES.map((l) => <link rel="alternate" hreflang={LOCALE_META[l].hreflang} href={new URL(`/${l}/${altPath}`, SITE.url).href} />)}
+    {!noindex && !canonical && <link rel="alternate" hreflang="x-default" href={new URL(`/en/${altPath}`, SITE.url).href} />}
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} (${meta.name})`} href={`/${locale}/rss.xml`} />
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
@@ -173,6 +173,7 @@ const scriptFontHref = extraFonts[locale];
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
+    <a class="skip-link" href="#main">{ui.skipToContent}</a>
     <Header locale={locale} altPath={altPath} showLogoBar={!isHome} breadcrumbs={resolvedBreadcrumbs} />
     <main id="main">
       <slot />

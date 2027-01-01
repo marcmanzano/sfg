@@ -35,14 +35,14 @@ A la Costa Brava, i en particular al Baix Empordà, l’arròs no és només un 
 Fora de l’Empordà sovint es fa servir la paraula paella per a tot, però aquí la carta sol ser més precisa. Conèixer les tres textures principals t’ajudarà a encertar-la:
 
 - **Arròs sec:** es cou a la paella o a la cassola de manera que el gra absorbeix tot el brou. Si està ben fet, queda solt i pot tenir una fina capa torrada a la base (el socarrat). És l’opció habitual per compartir al centre de la taula.
-- **Arròs melós:** a mig camí entre el sec i el caldós. Conserva una textura cremosa, gairebé unida, i se sol servir en cassola de fang o de ferro. Ésté força èxit fora dels mesos de més calor perquè aguanta millor l’escalfor.
+- **Arròs melós:** a mig camí entre el sec i el caldós. Conserva una textura cremosa, gairebé unida, i se sol servir en cassola de fang o de ferro. Té força èxit fora dels mesos de més calor perquè aguanta millor l’escalfor.
 - **Arròs caldós:** se serveix amb força brou, sovint en cassola fonda, i es menja amb cullera. És el format típic de l’hivern o dels dies de vent i fred, i funciona molt bé amb marisc o peix de roca.
 
 Una altra opció molt present als menús del litoral és l’arròs negre, tenyit amb la tinta de la sípia o del calamar. Se sol acompanyar d’allioli, que aporta el contrapunt necessari.
 
 ## De l’Empordanet a la taula: mar i muntanya
 
-La comarca del Baix Empordà, situada entre el massís de les Gavarres i el Mediterrani, marca clarament la personalitat dels seus arrossos. Més enllà dels clàssics de peix i marisc, és molt habitual trobar combinacions de mar i muntanya: sípia amb mandonguilles, gambe amb botifarra o pollastre amb escamarlans.
+La comarca del Baix Empordà, situada entre el massís de les Gavarres i el Mediterrani, marca clarament la personalitat dels seus arrossos. Més enllà dels clàssics de peix i marisc, és molt habitual trobar combinacions de mar i muntanya: sípia amb mandonguilles, gambes amb botifarra o pollastre amb escamarlans.
 
 També cal tenir en compte el tipus de gra. A les comarques gironines és molt apreciat l’arròs de varietats locals com la de Pals, conreada al mateix Baix Empordà, que absorbeix bé el sabor del sofregit i del brou sense passar-se amb facilitat.
 

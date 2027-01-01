@@ -1,7 +1,7 @@
 ---
 title: Transparència sobre l’ús de la IA
 description: Com fem servir la intel·ligència artificial per crear el contingut de Ganxons, d’acord amb l’article 50 del Reglament europeu d’IA.
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 > «Aquest projecte fa servir la intel·ligència artificial com a eina, no com a substitut del criteri, els valors o la responsabilitat.»
@@ -16,7 +16,7 @@ updated: 2026-12-25
 ## 1. Quins sistemes d’IA fem servir
 
 - **Models de llenguatge:** fem servir els models Gemini de Google per investigar, redactar, estructurar i traduir els articles.
-- **Cerca verificada:** els articles es redacten amb l’ajuda de la cerca de Google (*grounding*) per contrastar dades actuals.
+- **Fonts verificades:** els articles es redacten a partir de documents públics reals (fonts municipals, museus, Viquipèdia) i, quan està activada, amb l’ajuda de la cerca de Google (*grounding*) per contrastar dades actuals.
 - **Imatges d’articles i seccions:** només fem servir fotografies reals de Sant Feliu de Guíxols, de Wikimedia Commons, amb llicències lliures i indicant-ne sempre l’autoria i el lloc. No publiquem mai imatges generades amb IA de llocs ni paisatges. Quan no trobem una foto adequada per a un article, fem servir una foto real de Sant Feliu de la seva secció.
 - **Verificació:** cada article ha de tenir almenys una font pública que hem comprovat que existeix. Si no se’n pot verificar cap, l’article no es publica.
 

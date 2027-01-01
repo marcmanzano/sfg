@@ -2,11 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { LOCALES, LOCALE_META, type Locale } from '../../i18n/locales';
 import { t } from '../../i18n/ui';
-import { getArticles, paths } from '../../lib/content';
+import { formatCompactShortDate, getArticles, paths } from '../../lib/content';
 import { buildHomeJsonLd } from '../../lib/seo';
 import { CATEGORY_DESIGN, PAPER_CLIPS, V6_CATEGORY_ORDER } from '../../data/design';
 import { AGENDA_EVENTS, eventDesc } from '../../data/agenda';
 import { v6 } from '../../data/v6-copy';
+import { SITE } from '../../site';
 import BrandLogo from '../../components/BrandLogo.astro';
 
 export function getStaticPaths() {
@@ -41,14 +42,16 @@ const clientEvents = AGENDA_EVENTS.map((e) => ({
   d: eventDesc(e, locale),
 }));
 
-const initialLead = clientEvents[0];
-const initialDest = clientEvents[1];
-const initialRows = clientEvents.slice(2, 7);
+const buildToday = new Intl.DateTimeFormat('en-CA', { timeZone: SITE.timezone }).format(new Date());
+const ssrUpcoming = clientEvents.filter((e) => e.f >= buildToday);
+const ssrList = ssrUpcoming.length >= 2 ? ssrUpcoming : clientEvents;
+const initialLead = ssrList[0];
+const initialDest = ssrList[1];
+const initialRows = ssrList.slice(2, 7);
 
-function formatShortDate(iso: string) {
-  const raw = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
-  return intl.startsWith('ca') ? raw.replace(/\s+(?:de\s+|d[’'])/i, ' ').replace(/\.$/, '') : raw;
-}
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const formatLongDate = (iso: string) =>
+  cap(new Intl.DateTimeFormat(intl, { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)));
 
 const jsonLd = buildHomeJsonLd(locale, ui, all);
 ---
@@ -78,7 +81,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     <div class="pres">
       <h1>{copy.heroTitle}</h1>
       <ul class="serv" role="list">
-        <li data-v="dia">{formatShortDate(initialLead.f)}</li>
+        <li data-v="dia">{formatLongDate(buildToday)}</li>
         <li>{ui.sea} <bdi dir="ltr" data-v="mar">15 °C</bdi></li>
         <li>{ui.sunset} <bdi dir="ltr" data-v="puesta">17:23</bdi></li>
       </ul>
@@ -98,11 +101,11 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     <a class="hoy" href={`${paths.category(locale, 'events')}#agenda-${initialLead.id}`}>
       <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.hoy};`} />
       <span class="hq">
-        <span data-v="h_cu">{copy.today}</span>
-        <bdi dir="ltr" class="hh" data-v="h_h">{initialLead.h}</bdi>
+        <span data-v="h_cu">{initialLead.f === buildToday ? copy.today : formatCompactShortDate(initialLead.f, intl)}</span>
+        <bdi dir="ltr" class="hh" data-v="h_h" hidden={!initialLead.h}>{initialLead.h}</bdi>
       </span>
       <span class="ht" data-v="h_t">{initialLead.t}</span>
-      <span class="hl" data-v="h_l">{initialLead.l || copy.tbcVenue}</span>
+      <span class="hl" data-v="h_l">{initialLead.c || initialLead.l || copy.tbcVenue}</span>
       <svg class="fl" width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M1.2 8H20.4M13.6 1.4 20.6 8 13.6 14.6" />
       </svg>
@@ -176,10 +179,20 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       <a class="dest" href={`${paths.category(locale, 'events')}#agenda-${initialDest.id}`}>
         <span class="pp" aria-hidden="true" style={`clip-path: ${PAPER_CLIPS.dest};`} />
         <p class="cu">{copy.tomorrow}</p>
-        <p class="fe">{formatShortDate(initialDest.f)}</p>
+        <p class="fe">{formatCompactShortDate(initialDest.f, intl)}</p>
         <h3>{initialDest.t}</h3>
         <p class="lu">
-          {initialDest.h ? `${initialDest.h}${initialDest.x ? ` – ${initialDest.x}` : ''}. ` : ''}
+          {
+            initialDest.h && (
+              <>
+                <bdi dir="ltr">
+                  {initialDest.h}
+                  {initialDest.x ? ` – ${initialDest.x}` : ''}
+                </bdi>
+                {'. '}
+              </>
+            )
+          }
           {initialDest.l || copy.tbcVenue}
         </p>
         <p class="de">{initialDest.d}</p>
@@ -190,11 +203,16 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
           initialRows.map((ev) => (
             <li>
               <a class="fila" href={`${paths.category(locale, 'events')}#agenda-${ev.id}`}>
-                <span class="fe">{formatShortDate(ev.f)}</span>
+                <span class="fe">{formatCompactShortDate(ev.f, intl)}</span>
                 <span class="no">{ev.t}</span>
                 <span class="lu">
                   {ev.l || copy.tbcVenue}
-                  {ev.h && <bdi dir="ltr" class="mo">{ev.h}</bdi>}
+                  {ev.h && (
+                    <span class="mo">
+                      {' '}
+                      · <bdi dir="ltr">{ev.h}</bdi>
+                    </span>
+                  )}
                 </span>
                 <bdi dir="ltr" class="ho">{ev.h}</bdi>
               </a>
@@ -432,7 +450,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       const lat = 41.78 * g;
       const mitad = 720 - 4 * 3.03 - eq + huso;
       const h = (Math.acos((Math.sin(-0.833 * g) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / g) * 4;
-      const hoyAgenda = EV.length && (realHoy < EV[0].f || realHoy > EV[EV.length - 3].f) ? EV[0].f : realHoy;
+      const hoyAgenda = EV.length && (realHoy < EV[0].f || realHoy > EV[EV.length - 1].f) ? EV[0].f : realHoy;
       return { realHoy, hoyAgenda, min: Number(p.hour) * 60 + Number(p.minute), sale: Math.round(mitad - h), pone: Math.round(mitad + h) };
     };
 
@@ -472,7 +490,10 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       return esc(q || tbcLbl);
     };
 
-    const sitio = (e: Ev) => `${e.h ? e.h + (e.x ? ` – ${e.x}` : '') + '. ' : ''}${e.l || tbcLbl}`;
+    const sitioHtml = (e: Ev) => {
+      const hours = e.h ? `<bdi dir="ltr">${esc(e.h)}${e.x ? ` – ${esc(e.x)}` : ''}</bdi>. ` : '';
+      return `${hours}${esc(e.l || tbcLbl)}`;
+    };
 
     const momento = (t: number, sale: number, pone: number) => (t < sale - 30 || t >= pone + 45 ? 3 : t < 720 ? 0 : t < pone - 105 ? 1 : 2);
 
@@ -526,7 +547,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
         if (cu) cu.textContent = cuando(q.destacado.f, s.hoyAgenda, true);
         if (fe) fe.textContent = fecha(q.destacado.f);
         if (h3) h3.textContent = q.destacado.t;
-        if (lu) lu.textContent = sitio(q.destacado);
+        if (lu) lu.innerHTML = sitioHtml(q.destacado);
         if (de) de.textContent = q.destacado.d;
       }
 
@@ -544,7 +565,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     updateAgenda();
     setInterval(updateAgenda, 15000);
 
-    // 4-panel "Un día en Sant Feliu" accordion + mobile scroll-snap sync
+    // 4-panel "Un día en Sant Feliu" accordion + mobile scroll-snap sync (LTR & RTL safe)
     const mom = $<HTMLElement>('.mom');
     const pista = $<HTMLElement>('.pista');
     if (mom && pista) {
@@ -552,12 +573,18 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       let on = 1;
       let rumbo: number | null = null;
       const calma = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const paradas = () => {
+      const isRtl = () => document.documentElement.dir === 'rtl';
+      const deltas = () => {
         const kids = Array.from(pista.children) as HTMLElement[];
-        return kids.map((c) => Math.min(c.offsetLeft - kids[0].offsetLeft, pista.scrollWidth - pista.clientWidth));
+        const pRect = pista.getBoundingClientRect();
+        const pad = 16;
+        return kids.map((c) => {
+          const cRect = c.getBoundingClientRect();
+          return isRtl() ? cRect.right - (pRect.right - pad) : cRect.left - (pRect.left + pad);
+        });
       };
       const cerca = () =>
-        paradas().reduce((m, x, i, arr) => (Math.abs(x - pista.scrollLeft) < Math.abs(arr[m] - pista.scrollLeft) ? i : m), 0);
+        deltas().reduce((m, dx, i, arr) => (Math.abs(dx) < Math.abs(arr[m]) ? i : m), 0);
 
       const activa = (i: number) => {
         on = i;
@@ -567,10 +594,10 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
 
       const lleva = (i: number, suave: boolean) => {
         if (pista.scrollWidth <= pista.clientWidth) return;
-        const x = paradas()[i];
-        if (Math.abs(x - pista.scrollLeft) < 2) return;
+        const dx = deltas()[i];
+        if (dx === undefined || Math.abs(dx) < 2) return;
         rumbo = i;
-        pista.scrollTo({ left: x, behavior: suave && !calma() ? 'smooth' : 'auto' });
+        pista.scrollBy({ left: dx, behavior: suave && !calma() ? 'smooth' : 'auto' });
       };
 
       tabs.forEach((x, i) =>
@@ -597,6 +624,9 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       const s0 = madrid();
       activa(momento(s0.min, s0.sale, s0.pone));
       lleva(on, false);
+      requestAnimationFrame(() => {
+        mom.dataset.ready = 'true';
+      });
     }
 
     // 48 horas expandable itinerary
@@ -767,6 +797,9 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
     display: grid;
     gap: 0 12px;
     grid-template-rows: clamp(330px, 36vw, 560px) auto;
+  }
+
+  .mom[data-ready='true'] {
     transition: grid-template-columns 0.7s var(--ease);
   }
 
@@ -1315,8 +1348,7 @@ const jsonLd = buildHomeJsonLd(locale, ui, all);
       padding: 15px var(--m) 14px;
     }
     .hoy > .pp {
-      left: -6px;
-      right: -6px;
+      inset-inline: -6px;
     }
     .hq {
       grid-row: 1 / 3;

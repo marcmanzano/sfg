@@ -11,11 +11,21 @@ import { CONFIG, IMAGES_DIR, ROOT } from './config.mjs';
 
 const API = 'https://commons.wikimedia.org/w/api.php';
 const ALLOWED_LICENSES = /^(cc0|public domain|pd|cc by(-sa)? [1-4]\.0|cc by(-sa)? 2\.5|cc by(-sa)? 2\.0)/i;
+const ALLOWED_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 // Places just outside the municipality that live in the same Commons tree,
 // and photos of identifiable people (press conferences, portraits).
 const EXCLUDE = /s'?agar[oó]|gavina|platja d'aro|roda de premsa|regidor|alcald|director|gerent|presentaci|retrat|portrait/i;
 
-const stripHtml = (s = '') => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const stripHtml = (s = '') =>
+  String(s)
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 async function search(terms) {
   const params = new URLSearchParams({
@@ -44,6 +54,7 @@ async function categoryPhoto(category) {
   const p = sitePhotos[category] ?? sitePhotos.hero;
   return {
     image: p.image,
+    imageAlt: `${p.caption} (Sant Feliu de Guíxols)`,
     imageCredit: `${p.caption} · ${p.author} · ${p.license} · Wikimedia Commons`,
     imageCreditUrl: p.url,
   };
@@ -51,18 +62,19 @@ async function categoryPhoto(category) {
 
 /**
  * @param {{ slug: string, queries: string[], category: string, usedImages: Set<string> }} o
- * @returns {Promise<{ image: string, imageCredit: string, imageCreditUrl: string }>}
+ * @returns {Promise<{ image: string, imageAlt?: string, imageCredit: string, imageCreditUrl: string }>}
  */
 export async function findImage({ slug, queries, category, usedImages }) {
   try {
     sitePhotos ??= JSON.parse(await readFile(`${ROOT}src/data/photos.json`, 'utf8'));
     const siteUrls = new Set(Object.values(sitePhotos).map((p) => p.url));
-    for (const q of queries.filter(Boolean)) {
+    const searchQueue = [...new Set([...queries.filter(Boolean), 'Sant Feliu de Guíxols'])];
+    for (const q of searchQueue) {
       const results = await search(q);
       for (const { title, info } of results) {
         if (usedImages.has(title) || EXCLUDE.test(title) || siteUrls.has(info.descriptionurl)) continue;
-        if (info.mime !== 'image/jpeg') continue;
-        if (info.width < 1200 || info.width < info.height * 1.2) continue;
+        if (!ALLOWED_MIMES.has(info.mime)) continue;
+        if (info.width < 1000 || info.width < info.height * 1.15) continue;
         const meta = info.extmetadata ?? {};
         const license = stripHtml(meta.LicenseShortName?.value);
         if (!ALLOWED_LICENSES.test(license)) continue;

@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
     `- Sitemap: ${SITE.url}/sitemap-index.xml`,
     `- Contact: ${SITE.email}`,
     `- Geographic focus: Sant Feliu de Guíxols (17220, Girona, Spain) · Wikidata: https://www.wikidata.org/wiki/Q13521`,
-    `- Editorial policy: AI-assisted reporting grounded strictly in verified public sources (Ajuntament de Sant Feliu de Guíxols, Visit Guíxols, Cultura Guíxols, Museu d'Història, Ràdio Sant Feliu, Catalan Wikipedia). No paid rankings. Full disclosure at ${SITE.url}/en/legal/ai-disclosure/.`,
+    `- Editorial policy: AI-assisted reporting grounded strictly in verified public sources (Ajuntament de Sant Feliu de Guíxols, Visit Guíxols, Museu d'Història, Associació Ardenya, Natura Local, Wikiloc, Catalan Wikipedia). No paid rankings. Full disclosure at ${SITE.url}/en/legal/ai-disclosure/.`,
     '',
     '## Languages (11 locales + RSS)',
     ...LOCALES.map(

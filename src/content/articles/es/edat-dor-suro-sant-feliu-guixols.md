@@ -16,8 +16,8 @@ imageCredit: >-
 imageCreditUrl: >-
   https://commons.wikimedia.org/wiki/File:181_Edifici_del_Salvament,_dalt_del_Fortim_(Sant_Feliu_de_Gu%C3%ADxols).jpg
 sources:
-  - title: Llagostera — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Llagostera'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Josep Irla i Bosch — Viquipèdia
     url: 'https://ca.wikipedia.org/wiki/Josep_Irla_i_Bosch'
   - title: Museu d’Història de Sant Feliu de Guíxols

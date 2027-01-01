@@ -39,7 +39,7 @@ const indexUrl = `/${locale}/search.json`;
         autocomplete="off"
         spellcheck="false"
       />
-      <button type="button" id="search-clear" class="search-clear" aria-label={ui.close} hidden>
+      <button type="button" id="search-clear" class="search-clear" aria-label={ui.searchClear} hidden>
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
@@ -50,12 +50,12 @@ const indexUrl = `/${locale}/search.json`;
     </div>
 
     <div class="search-cats" role="tablist" aria-label={ui.explore}>
-      <button type="button" class="cat-pill" data-cat-filter="all" aria-selected="true">
+      <button type="button" class="cat-pill" role="tab" data-cat-filter="all" aria-selected="true">
         {ui.searchAll}
       </button>
       {
         CATEGORIES.map((c) => (
-          <button type="button" class="cat-pill" data-cat-filter={c} data-cat={c} aria-selected="false">
+          <button type="button" class="cat-pill" role="tab" data-cat-filter={c} data-cat={c} aria-selected="false">
             <span class="cat-dot" aria-hidden="true" />
             {ui.nav[c]}
           </button>
@@ -354,6 +354,23 @@ const indexUrl = `/${locale}/search.json`;
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' && !modal.hidden) {
+        const focusable = Array.from(
+          modal.querySelectorAll<HTMLElement>('.search-panel button:not([hidden]), .search-panel input:not([hidden]), .search-panel a[href]'),
+        );
+        if (focusable.length) {
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       if (e.key === 'Escape' && !modal.hidden) {
         e.preventDefault();
         closeSearch();
@@ -580,10 +597,6 @@ const indexUrl = `/${locale}/search.json`;
     color: var(--muted);
     background: var(--bg-subtle);
     border-bottom: 1px solid var(--line-soft);
-  }
-
-  .search-keys {
-    opacity: 0.8;
   }
 
   .search-results {

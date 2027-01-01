@@ -55,6 +55,14 @@ jobs:
             *) node scripts/pipeline/daily.mjs ;;
           esac
 
+      - name: Validate content
+        run: node scripts/validate-content.mjs
+
+      - name: Build site
+        env:
+          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: npm run build
+
       - name: Commit new content
         if: steps.generate.outcome != 'skipped'
         run: |
@@ -71,11 +79,6 @@ jobs:
               sleep 3
             done
           fi
-
-      - name: Build site
-        env:
-          PUBLIC_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
-        run: npm run build
 
       - uses: actions/configure-pages@v6
 

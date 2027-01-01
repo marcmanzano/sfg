@@ -11,8 +11,8 @@ imageAlt: Sant Feliu de GuíxolsにあるPlatja de Sant Polの湾とビーチの
 imageCredit: Platja de Sant Pol · Isidro Jabato · CC BY-SA 4.0 · Wikimedia Commons
 imageCreditUrl: 'https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Pol.jpg'
 sources:
-  - title: Mataró — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Matar%C3%B3'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Costa Brava — Viquipèdia
     url: 'https://ca.wikipedia.org/wiki/Costa_Brava'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols

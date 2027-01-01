@@ -32,9 +32,6 @@ html[data-theme='light'] {
   --paper-ink: #2a2785;
 
   --accent: #e24163;
-  --accent-hover: #c02849;
-  --accent-soft: #f9e3ba;
-  --accent-ink: #2a2785;
 
   --inv-bg: #2a2785;
   --inv-fg: #ffffff;
@@ -48,16 +45,11 @@ html[data-theme='light'] {
   --font-body: 'TeX Gyre Heros', 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   --m: 28px;
-  --radius-xs: 2px;
-  --radius-s: 4px;
-  --radius-m: 8px;
-  --radius-l: 12px;
 
   --shadow-s: 0 2px 10px rgba(42, 39, 133, 0.08);
   --shadow-m: 0 12px 32px rgba(42, 39, 133, 0.16);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --wrap: min(1440px, 100%);
 }
 
 html[data-theme='dark'] {
@@ -80,9 +72,6 @@ html[data-theme='dark'] {
   --paper-ink: #2a2785;
 
   --accent: #f7ba05;
-  --accent-hover: #ffd147;
-  --accent-soft: rgba(247, 186, 5, 0.18);
-  --accent-ink: #f7ba05;
 
   --inv-bg: #f7ba05;
   --inv-fg: #2a2785;
@@ -203,6 +192,10 @@ ul[role='list'] {
   list-style: none;
 }
 
+html[lang='ar'] *:not(bdi[dir='ltr']) {
+  letter-spacing: 0 !important;
+}
+
 html[lang='ar'] h1,
 html[lang='ar'] h2,
 html[lang='ar'] h3,
@@ -277,8 +270,7 @@ a:hover > .fl {
   transform: translateX(5px);
 }
 
-html[dir='rtl'] .fl,
-html[dir='rtl'] .arrow {
+html[dir='rtl'] .fl {
   transform: scaleX(-1);
 }
 
@@ -293,6 +285,23 @@ html[dir='rtl'] a:hover > .fl {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: -120px;
+  inset-inline-start: var(--m);
+  z-index: 120;
+  padding: 10px 18px;
+  background: var(--inv-bg);
+  color: var(--inv-fg);
+  border: 1px solid var(--inv-border);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  inset-block-start: 12px;
 }
 
 /* Section rhythm & V6 headers */

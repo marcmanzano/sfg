@@ -130,7 +130,7 @@ const current = Astro.url.pathname;
         <a href={paths.home(locale)} class="lg-mark" aria-label={`ganxons, ${copy.home}`}>
           <BrandLogo showWave />
         </a>
-        <nav class="crumbs" aria-label="Breadcrumb">
+        <nav class="crumbs" aria-label={ui.breadcrumb}>
           <ol role="list">
             <li>
               <a class="crumb-home" href={paths.home(locale)}>
@@ -161,7 +161,7 @@ const current = Astro.url.pathname;
     )
   }
 
-  <nav id="mobile-menu" class="menu" aria-label={ui.menu} hidden>
+  <nav id="mobile-menu" class="menu" role="dialog" aria-modal="true" aria-label={ui.menu} hidden>
     <div class="menu-top">
       <button type="button" class="bt" id="menu-close">
         <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -273,7 +273,10 @@ const current = Astro.url.pathname;
     setMenuOpen(false);
     toggle?.focus();
   });
-  backdrop?.addEventListener('click', () => setMenuOpen(false));
+  backdrop?.addEventListener('click', () => {
+    setMenuOpen(false);
+    toggle?.focus();
+  });
 
   document.getElementById('search-toggle')?.addEventListener('click', () => {
     setMenuOpen(false);
@@ -289,6 +292,20 @@ const current = Astro.url.pathname;
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab' && menu && !menu.hidden) {
+      const focusable = Array.from(menu.querySelectorAll<HTMLElement>('button:not([hidden]), a[href]'));
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
     if (e.key === 'Escape') {
       const wasOpen = menu && !menu.hidden;
       setMenuOpen(false);
@@ -355,8 +372,8 @@ const current = Astro.url.pathname;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 999px;
     color: var(--ink);
     touch-action: manipulation;
@@ -497,7 +514,8 @@ const current = Astro.url.pathname;
     align-items: center;
     gap: 6px;
     min-height: 36px;
-    padding: 4px 13px 4px 10px;
+    padding-block: 4px;
+    padding-inline: 10px 13px;
     border-radius: 999px;
     border: 1px solid var(--line-soft);
     color: var(--ink);
@@ -542,8 +560,7 @@ const current = Astro.url.pathname;
   .menu {
     position: absolute;
     z-index: 55;
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     top: 0;
     padding: 4px var(--m) 30px;
     background: var(--surface);

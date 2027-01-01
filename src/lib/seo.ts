@@ -1,6 +1,7 @@
 import { LOCALE_META, type Locale } from '../i18n/locales';
 import type { Category, UIStrings } from '../i18n/ui';
 import type { Persona } from '../data/personas';
+import type { AgendaEvent } from '../data/agenda';
 import { imageUrl, paths, type LocalizedArticle } from './content';
 import { SITE } from '../site';
 
@@ -83,6 +84,14 @@ export function buildHomeJsonLd(locale: Locale, ui: UIStrings, articles: Localiz
         description: ui.metaDescription,
         publisher: { '@id': ORG_ID },
         about: { '@id': PLACE_ID },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${SITE.url}/${locale}/?q={search_term_string}`,
+          },
+          'query-input': 'required name=search_term_string',
+        },
       },
       {
         '@type': 'CollectionPage',
@@ -108,9 +117,71 @@ export function buildHomeJsonLd(locale: Locale, ui: UIStrings, articles: Localiz
   };
 }
 
-export function buildCategoryJsonLd(locale: Locale, category: Category, ui: UIStrings, articles: LocalizedArticle[]) {
+function madridOffset(isoDate: string): string {
+  // CET (+01:00) in winter, CEST (+02:00) from 2027-03-28 (last Sunday of March)
+  return isoDate >= '2027-03-28' && isoDate < '2027-10-31' ? '+02:00' : '+01:00';
+}
+
+function padTime(hhmm: string): string {
+  const [h = '00', m = '00'] = hhmm.split(':');
+  return `${h.padStart(2, '0')}:${m.padStart(2, '0')}:00`;
+}
+
+export function buildCategoryJsonLd(
+  locale: Locale,
+  category: Category,
+  ui: UIStrings,
+  articles: LocalizedArticle[],
+  agendaEvents: AgendaEvent[] = [],
+) {
   const pageUrl = `${SITE.url}${paths.category(locale, category)}`;
   const lang = LOCALE_META[locale].hreflang;
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: SITE.timezone }).format(new Date());
+  const upcomingEvents =
+    category === 'events'
+      ? agendaEvents
+          .filter((ev) => ev.date >= todayIso)
+          .map((ev) => {
+            const offset = madridOffset(ev.date);
+            const startDate = ev.start ? `${ev.date}T${padTime(ev.start)}${offset}` : ev.date;
+            const endDate = ev.end ? `${ev.date}T${padTime(ev.end)}${offset}` : undefined;
+            const numericPrice = ev.price ? ev.price.replace(/[^\d.,]/g, '').replace(',', '.') : '';
+            return {
+              '@type': 'Event',
+              '@id': `${pageUrl}#agenda-${ev.id}`,
+              name: ev.title,
+              description: ev.desc[locale] ?? ev.desc.en,
+              startDate,
+              ...(endDate ? { endDate } : {}),
+              eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+              eventStatus: 'https://schema.org/EventScheduled',
+              url: `${pageUrl}#agenda-${ev.id}`,
+              inLanguage: lang,
+              location: {
+                '@type': 'Place',
+                name: ev.venue || SITE.town,
+                address: {
+                  '@type': 'PostalAddress',
+                  addressLocality: SITE.town,
+                  addressRegion: 'Girona',
+                  postalCode: '17220',
+                  addressCountry: 'ES',
+                },
+              },
+              ...(numericPrice
+                ? {
+                    offers: {
+                      '@type': 'Offer',
+                      price: numericPrice,
+                      priceCurrency: 'EUR',
+                      url: `${pageUrl}#agenda-${ev.id}`,
+                    },
+                  }
+                : {}),
+            };
+          })
+      : [];
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -136,6 +207,7 @@ export function buildCategoryJsonLd(locale: Locale, category: Category, ui: UISt
           })),
         },
       },
+      ...upcomingEvents,
       buildBreadcrumb([
         { name: SITE.name, url: `${SITE.url}/${locale}/` },
         { name: ui.nav[category], url: pageUrl },

@@ -35,9 +35,12 @@ export const PLAN_SCHEMA = {
   required: ['topics'],
 };
 
-export function planPrompt({ candidates, recentTitles, evergreen, count, today }) {
+export function planPrompt({ candidates, recentTitles, evergreen, count, today, categoryCounts = {} }) {
+  const countsBlock = Object.keys(categoryCounts).length
+    ? `\nARTICLES PUBLICATS PER CATEGORIA (prioritza les categories amb menys contingut):\n${CATEGORIES.map((c) => `- ${c}: ${categoryCounts[c] ?? 0}`).join('\n')}\n`
+    : '';
   return `Avui és ${today}. Has de triar exactament ${count} temes per publicar avui a Ganxons.
-
+${countsBlock}
 NOTÍCIES CANDIDATES (fonts públiques recents):
 ${candidates.length ? candidates.map((c, i) => `${i + 1}. [${c.date.slice(0, 10)}] ${c.title} — ${c.source}\n   ${c.summary}\n   ${c.link}`).join('\n') : '(cap)'}
 
@@ -50,7 +53,7 @@ ${evergreen.map((e) => `- [${e.category}] ${e.topic}`).join('\n')}
 Criteris:
 - Prioritza notícies amb interès real per a residents i visitants de Sant Feliu (serveis, habitatge, festes, cultura, esdeveniments, mobilitat, platges, comerç). Descarta tràmits menors, resultats esportius de categories inferiors i notícies sense contingut.
 - Agrupa notícies relacionades en un sol tema si cal.
-- Si hi ha poques notícies bones, completa amb temes de fons. Busca varietat de categories.
+- Si hi ha poques notícies bones, completa amb temes de fons. Prioritza equilibrar les categories amb menys articles (especialment stay, live, news, sea, routes).
 - Categories: eat (menjar i beure), events (agenda), stay (on dormir), sea (mar i natura), routes (rutes de senderisme, natura i Wikiloc), history (història i arqueologia documentada de Sant Feliu i l’Ardenya), live (viure i treballar), guides (guies), news (notícies).
 - Per a temes de fons, copia el tema exacte a "evergreenTopic".`;
 }
@@ -92,7 +95,8 @@ export function articlePrompt({ topic, sourceItems, referenceDocs = [], useSearc
       : topic.category === 'routes'
         ? 'Nota de senderisme: estructura l’article amb una fitxa pràctica (punt d’inici, tipus de terreny, flora/paisatge natural, punts d’interès i consells de seguretat i època recomanada) i explica com cercar i descarregar el track GPS actualitzat a Wikiloc (sense inventar distàncies exactes al metre ni desnivells que no surtin a les fonts). El primer tag de "tags" ha de ser el topònim clau de la ruta (p. ex. "Pedralta", "Camí de Ronda", "Via Verda", "Sant Elm", "Ardenya").'
         : '';
-  return `Avui és ${today}. Escriu un article per a Ganxons.
+  const headerLine = topic.kind === 'news' ? `Avui és ${today}. Escriu una notícia per a Ganxons.` : 'Escriu una guia atemporal per a Ganxons (no hi posis la data d’avui ni referències estacionals com "aquests dies" si no formen part del tema).';
+  return `${headerLine}
 
 Categoria: ${topic.category}
 Tema: ${topic.evergreenTopic || topic.workingTitle}

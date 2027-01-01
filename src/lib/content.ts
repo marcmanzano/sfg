@@ -85,6 +85,11 @@ export function formatDate(date: Date, locale: Locale, opts: Intl.DateTimeFormat
   return new Intl.DateTimeFormat(LOCALE_META[locale].intl, { timeZone: 'Europe/Madrid', ...opts }).format(date);
 }
 
+export function formatCompactShortDate(iso: string, intl: string): string {
+  const raw = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+  return intl.startsWith('ca') ? raw.replace(/\s+(?:de\s+|d[’'])/i, ' ').replace(/\.$/, '') : raw;
+}
+
 export const paths = {
   home: (l: Locale) => `/${l}/`,
   category: (l: Locale, c: Category) => `/${l}/${c}/`,

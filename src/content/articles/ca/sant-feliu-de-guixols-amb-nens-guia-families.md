@@ -13,8 +13,8 @@ imageAlt: >-
 imageCredit: Platja de Sant Pol · Isidro Jabato · CC BY-SA 4.0 · Wikimedia Commons
 imageCreditUrl: 'https://commons.wikimedia.org/wiki/File:Platja_de_Sant_Pol.jpg'
 sources:
-  - title: Mataró — Viquipèdia
-    url: 'https://ca.wikipedia.org/wiki/Matar%C3%B3'
+  - title: Sant Feliu de Guíxols — Viquipèdia
+    url: 'https://ca.wikipedia.org/wiki/Sant_Feliu_de_Gu%C3%ADxols'
   - title: Costa Brava — Viquipèdia
     url: 'https://ca.wikipedia.org/wiki/Costa_Brava'
   - title: Turisme de Sant Feliu de Guíxols — Visit Guíxols
@@ -30,7 +30,7 @@ featured: true
 aiGenerated: true
 ---
 
-Sant Feliu de Guíxols té una mida còmoda per moure-s'hi amb mainada. A diferència d'altres poblacions de la Costa Brava més disperses o marcades per grans pendents urbans, el centre històric, el passeig marítim i la platja principal són plans i quedaran sempre a pocs minuts a peu. Això facilita tant les estades d'estiu com les escapades de cap de setmana o els dies d'hivern com aquests de finals de desembre.
+Sant Feliu de Guíxols té una mida còmoda per moure-s'hi amb mainada. A diferència d'altres poblacions de la Costa Brava més disperses o marcades per grans pendents urbans, el centre històric, el passeig marítim i la platja principal són plans i quedaran sempre a pocs minuts a peu. Això facilita tant les estades d'estiu com les escapades de cap de setmana o els dies tranquils d'hivern.
 
 A continuació recollim espais, recorreguts i recomanacions pràctiques per organitzar plans amb nens al municipi.
 
@@ -68,7 +68,7 @@ Sant Feliu de Guíxols no es limita a les activitats a l'aire lliure. En dies de
 
 ## Consells pràctics per organitzar l'estada
 
-- **A l'hivern i fora de temporada:** Dies tranquils com els de finals de desembre són ideals per passejar sense aglomeracions pel Passeig del Mar, el camí de ronda o el Carrilet. Porteu roba d'abric tallavent, perquè a prop del mar la sensació tèrmica baixa amb facilitat, i confirmeu sempre els horaris de museus i serveis turístics.
+- **A l'hivern i fora de temporada:** Els dies tranquils de temporada baixa són ideals per passejar sense aglomeracions pel Passeig del Mar, el camí de ronda o el Carrilet. Porteu roba d'abric tallavent, perquè a prop del mar la sensació tèrmica baixa amb facilitat, i confirmeu sempre els horaris de museus i serveis turístics.
 - **A l'estiu:** Prioritzeu la platja a primera hora del matí o a última de la tarda per evitar la insolació més forta. Si arribeu en cotxe, aparcar una mica allunyat del front marítim i baixar caminant us estalviarà esperes.
 - **Desplaçaments interns:** Dins el nucli urbà no cal agafar el cotxe per a gairebé res. Per anar entre el centre de Sant Feliu i la platja de Sant Pol podeu optar per caminar pel litoral, utilitzar el transport públic local o moure-us en vehicle privat segons l'edat dels infants i el material de platja que porteu.
 

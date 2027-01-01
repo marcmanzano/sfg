@@ -19,9 +19,12 @@ const stripHtml = (s = '') =>
     .trim();
 
 export async function fetchFeedItems() {
-  const maxAge = Date.now() - CONFIG.newsMaxAgeDays * 864e5;
+  const now = Date.now();
+  const maxFuture = now + 35 * 864e5;
   const items = [];
   for (const feed of FEEDS) {
+    const isAgenda = /agenda/i.test(feed.url);
+    const maxAge = now - (isAgenda ? 30 : CONFIG.newsMaxAgeDays) * 864e5;
     try {
       const res = await fetch(feed.url, { headers: { 'user-agent': CONFIG.userAgent }, signal: AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -29,11 +32,18 @@ export async function fetchFeedItems() {
       const raw = xml?.rss?.channel?.item ?? [];
       for (const it of Array.isArray(raw) ? raw : [raw]) {
         const date = it.pubDate ? new Date(it.pubDate) : new Date();
-        if (Number.isNaN(date.getTime()) || date.getTime() < maxAge) continue;
+        if (Number.isNaN(date.getTime()) || date.getTime() < maxAge || date.getTime() > maxFuture) continue;
+        const link =
+          typeof it.link === 'string'
+            ? it.link.trim()
+            : typeof it.link?.['@_href'] === 'string'
+              ? it.link['@_href'].trim()
+              : String(it.guid?.['#text'] ?? it.guid ?? '').trim();
+        if (!/^https?:\/\//.test(link)) continue;
         items.push({
           source: feed.name,
           title: stripHtml(it.title),
-          link: typeof it.link === 'string' ? it.link.trim() : it.guid?.['#text'] ?? '',
+          link,
           date: date.toISOString(),
           summary: stripHtml(it.description).slice(0, 600),
         });
@@ -52,39 +62,47 @@ async function fetchPageExcerpt(url) {
     const res = await fetch(url, { headers: { 'user-agent': CONFIG.userAgent }, signal: AbortSignal.timeout(15000) });
     if (!res.ok) return '';
     const html = await res.text();
-    const main = html.match(/<(?:main|article)[^>]*>([\s\S]*?)<\/(?:main|article)>/i)?.[1] ?? html;
+    const cleaned = html.replace(/<(?:nav|header|footer|aside)[^>]*>[\s\S]*?<\/(?:nav|header|footer|aside)>/gi, ' ');
+    const main = cleaned.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? cleaned;
     return stripHtml(main).slice(0, 3200);
   } catch {
     return '';
   }
 }
 
-const LOCAL_WIKI_ALLOW = /sant feliu|gu[ií]xols|ardenya|cadiretes|s['’]agar[oó]|carrilet|gavarres|baix empord[àa]|costa brava|pedralta|sant elm|sant pol|porta ferrada|fortim|casino|salvament/i;
-const OTHER_TOWN_WIKI = /^(girona|lloret de mar|matar[oó]|barcelona|tossa de mar|palam[oó]s|platja d['’]aro|castell-platja d['’]aro|santa cristina d['’]aro|palafrugell|begur|calonge|figueres|roses|blanes|catalunya|espanya)$/i;
+const LOCAL_WIKI_ALLOW = /sant feliu|gu[ií]xols|ardenya|cadiretes|s['’]agar[oó]|carrilet|gavarres|baix empord[àa]|costa brava|pedralta|sant elm|sant pol|porta ferrada|fortim|casino|salvament|vall d['’]aro|sant aman[çc]/i;
+export const OTHER_TOWN_WIKI = /\b(girona|lloret|matar[oó]|barcelona|tossa|palam[oó]s|platja d['’]aro|santa cristina|palafrugell|begur|calonge|figueres|roses|blanes|llagostera|sant benet|corona d['’]arag[oó]|solidaritat catalana|catalunya|espanya)\b/i;
 const CA_STOPWORDS = new Set(['amb', 'com', 'del', 'dels', 'des', 'els', 'les', 'per', 'pel', 'pels', 'que', 'una', 'uns', 'unes', 'dins', 'sobre', 'entre', 'guia', 'consells', 'història', 'historia', 'local', 'locals']);
 
 /** Query Catalan Wikipedia for real encyclopedic background on a local topic. */
-async function fetchWikipediaDocs(query) {
+async function fetchWikipediaDocs(query, exactTitle = '') {
   const docs = [];
   try {
-    const searchParams = new URLSearchParams({
-      action: 'query',
-      list: 'search',
-      srsearch: `${query} "Sant Feliu de Guíxols"`,
-      srlimit: '5',
-      format: 'json',
-    });
-    let res = await fetch(`https://ca.wikipedia.org/w/api.php?${searchParams}`, {
-      headers: { 'user-agent': CONFIG.userAgent },
-      signal: AbortSignal.timeout(15000),
-    });
-    let hits = res.ok ? (await res.json())?.query?.search ?? [] : [];
-    hits = hits.filter((h) => !OTHER_TOWN_WIKI.test(String(h.title || '').trim()) && LOCAL_WIKI_ALLOW.test(`${h.title} ${h.snippet ?? ''}`));
-    if (!hits.length) {
-      // Fall back to the main town entry so every guide has verified municipal context.
-      hits = [{ title: 'Sant Feliu de Guíxols' }];
+    let titles = [];
+    if (exactTitle) {
+      titles = [exactTitle];
+    } else {
+      const searchParams = new URLSearchParams({
+        action: 'query',
+        list: 'search',
+        srsearch: `${query} "Sant Feliu de Guíxols"`,
+        srlimit: '6',
+        format: 'json',
+      });
+      const res = await fetch(`https://ca.wikipedia.org/w/api.php?${searchParams}`, {
+        headers: { 'user-agent': CONFIG.userAgent },
+        signal: AbortSignal.timeout(15000),
+      });
+      let hits = res.ok ? (await res.json())?.query?.search ?? [] : [];
+      hits = hits.filter((h) => {
+        const title = String(h.title || '').trim();
+        return !OTHER_TOWN_WIKI.test(title) && LOCAL_WIKI_ALLOW.test(title);
+      });
+      if (!hits.length) {
+        hits = [{ title: 'Sant Feliu de Guíxols' }];
+      }
+      titles = hits.slice(0, 2).map((h) => h.title);
     }
-    const titles = hits.slice(0, 2).map((h) => h.title);
     const infoParams = new URLSearchParams({
       action: 'query',
       prop: 'extracts|info',
@@ -95,7 +113,7 @@ async function fetchWikipediaDocs(query) {
       titles: titles.join('|'),
       format: 'json',
     });
-    res = await fetch(`https://ca.wikipedia.org/w/api.php?${infoParams}`, {
+    const res = await fetch(`https://ca.wikipedia.org/w/api.php?${infoParams}`, {
       headers: { 'user-agent': CONFIG.userAgent },
       signal: AbortSignal.timeout(15000),
     });
@@ -168,7 +186,7 @@ export async function gatherReferenceDocs({ topic, sourceItems = [] }) {
       .filter((w) => w.length > 2 && !CA_STOPWORDS.has(w.toLowerCase()))
       .slice(0, 5)
       .join(' ');
-    const wiki = await fetchWikipediaDocs(pinnedWiki[0] || clean || 'Sant Feliu de Guíxols');
+    const wiki = await fetchWikipediaDocs(clean || 'Sant Feliu de Guíxols', pinnedWiki[0] || '');
     docs.push(...wiki);
     for (const ref of matchedRefs) {
       if (!ref.url) continue;
@@ -176,7 +194,8 @@ export async function gatherReferenceDocs({ topic, sourceItems = [] }) {
       docs.push({ title: ref.title, url: ref.url, excerpt });
     }
     for (const official of OFFICIAL_BY_CATEGORY[topic.category] ?? []) {
-      const excerpt = official.url.includes('naturalocal.net') ? await fetchPageExcerpt(official.url) : '';
+      const shouldFetch = /visitguixols\.com|museu\.guixols\.cat|ardenya\.cat|naturalocal\.net/i.test(official.url);
+      const excerpt = shouldFetch ? await fetchPageExcerpt(official.url) : '';
       docs.push({ ...official, excerpt });
     }
   }

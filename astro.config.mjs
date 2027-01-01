@@ -16,7 +16,6 @@ export default defineConfig({
         locales: Object.fromEntries(LOCALES.map((l) => [l, HREFLANG[l]])),
       },
       serialize(item) {
-        item.lastmod = new Date().toISOString();
         const path = new URL(item.url).pathname;
         if (/^\/([a-z-]+)\/$/.test(path) || path === '/') {
           item.changefreq = 'daily';

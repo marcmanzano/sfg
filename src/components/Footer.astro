@@ -6,6 +6,7 @@ import { SITE } from '../site';
 import { FOOTER_WAVE_PATH } from '../data/design';
 import { v6 } from '../data/v6-copy';
 import BrandLogo from './BrandLogo.astro';
+import WaveArt from './WaveArt.astro';
 
 interface Props {
   locale: Locale;
@@ -74,7 +75,7 @@ const year = new Date().getFullYear();
       </p>
     </div>
 
-    <img class="dib" src="/images/v6/icons/footer-wave.svg" alt="" width="270" height="190" loading="lazy" />
+    <WaveArt class="dib" />
   </div>
 </footer>
 

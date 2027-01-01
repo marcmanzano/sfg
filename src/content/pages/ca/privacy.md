@@ -1,7 +1,7 @@
 ---
 title: Política de privacitat
 description: Quines dades es tracten quan visites ganxons.com, com funcionen les galetes analítiques i quins drets tens.
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 ## Resum
@@ -15,9 +15,9 @@ Marc Manzano — hola@ganxons.com
 ## Dades que es tracten
 
 - **Allotjament (GitHub Pages):** el servidor que allotja el web pot registrar la teva adreça IP i dades tècniques del navegador per motius de seguretat i funcionament. GitHub actua com a encarregat del tractament.
-- **Tipografies (Google Fonts):** el web carrega tipografies des dels servidors de Google, que reben la teva adreça IP.
-- **Dades del temps (Open-Meteo):** el mòdul «Guíxols ara» consulta des del teu navegador l’API pública d’Open-Meteo per mostrar la temperatura de l’aire i del mar, el vent i l’hora de la posta de sol. Open-Meteo rep la teva adreça IP.
-- **Analítica opcional (Google Analytics 4):** només si prems **Accepta** a l’avís de galetes, carreguem Google Analytics 4 (`G-CBTCTZK3TL`) de Google Ireland Limited / Google LLC per obtenir estadístiques agregades de lectura (pàgines visitades, idioma i dispositiu). No activem galetes publicitàries ni personalització d’anuncis. Si prems **Rebutja** o no respons, no es carrega cap script de Google Analytics ni s’instal·la cap galeta analítica.
+- **Tipografies:** la tipografia principal (`TeX Gyre Heros`) se serveix localment des del mateix web sense connexions a tercers. Únicament les versions en àrab, xinès i japonès carreguen tipografies `Noto` des de Google Fonts, que reben la teva adreça IP en aquests idiomes.
+- **Temperatura del mar (Open-Meteo Marine):** la portada consulta des del teu navegador l’API pública d’Open-Meteo (`marine-api.open-meteo.com`) per mostrar la temperatura superficial del mar a Sant Feliu. Open-Meteo rep la teva adreça IP.
+- **Analítica opcional (Google Analytics 4):** només si prems **Accepta** a l’avís de galetes, carreguem Google Analytics 4 de Google Ireland Limited / Google LLC per obtenir estadístiques agregades de lectura (pàgines visitades, idioma i dispositiu). No activem galetes publicitàries ni personalització d’anuncis. Si prems **Rebutja** o no respons, no es carrega cap script de Google Analytics ni s’instal·la cap galeta analítica.
 
 ## Galetes i com revocar el consentiment
 

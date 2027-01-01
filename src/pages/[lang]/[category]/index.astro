@@ -5,7 +5,7 @@ import WindCompass from '../../../components/WindCompass.astro';
 import photos from '../../../data/photos.json';
 import { LOCALES, LOCALE_META, type Locale } from '../../../i18n/locales';
 import { CATEGORIES, t, type Category } from '../../../i18n/ui';
-import { getByCategory, paths } from '../../../lib/content';
+import { formatCompactShortDate, getByCategory, paths } from '../../../lib/content';
 import { buildCategoryJsonLd } from '../../../lib/seo';
 import { CATEGORY_DESIGN, PAPER_CLIPS } from '../../../data/design';
 import { AGENDA_EVENTS, EXHIBITION_ITEMS, YEAR_ROUND_ITEMS, eventDesc } from '../../../data/agenda';
@@ -23,6 +23,15 @@ const intl = LOCALE_META[locale].intl;
 const articles = await getByCategory(locale, category);
 const [lead, ...rest] = articles;
 const design = CATEGORY_DESIGN[category];
+const catPhoto = photos[category] as {
+  image: string;
+  caption: string;
+  author: string;
+  license: string;
+  url: string;
+  width?: number;
+  height?: number;
+};
 
 const wikilocByLocale: Partial<Record<Locale, string>> = {
   ca: 'https://ca.wikiloc.com/rutes/senderisme/espanya/catalunya/sant-feliu-de-guixols',
@@ -44,18 +53,13 @@ const monthGroups = (() => {
     map.get(key)!.push(ev);
   }
   const monthFmt = new Intl.DateTimeFormat(intl, { month: 'long', timeZone: 'UTC' });
-  const dayFmt = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-  const compactShortDate = (iso: string) => {
-    const raw = dayFmt.format(new Date(`${iso}T12:00:00Z`));
-    return intl.startsWith('ca') ? raw.replace(/\s+(?:de\s+|d[’'])/i, ' ').replace(/\.$/, '') : raw;
-  };
   return [...map.entries()].map(([ym, list]) => ({
     ym,
     label: cap(monthFmt.format(new Date(`${ym}-15T12:00:00Z`))),
     events: list.map((ev) => ({
       ...ev,
-      shortDate: compactShortDate(ev.date),
+      shortDate: formatCompactShortDate(ev.date, intl),
       descText: eventDesc(ev, locale),
     })),
   }));
@@ -63,7 +67,7 @@ const monthGroups = (() => {
 
 const longDateFmt = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const yearRound = YEAR_ROUND_ITEMS[locale] ?? YEAR_ROUND_ITEMS.en;
-const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
+const jsonLd = buildCategoryJsonLd(locale, category, ui, articles, AGENDA_EVENTS);
 ---
 
 <BaseLayout
@@ -71,8 +75,8 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
   title={ui.nav[category]}
   description={ui.catDesc[category]}
   altPath={`${category}/`}
-  image={photos[category].image}
-  imageAlt={photos[category].caption}
+  image={catPhoto.image}
+  imageAlt={catPhoto.caption}
   jsonLd={jsonLd}
 >
   {
@@ -104,13 +108,15 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
                     </div>
                     <p class="lu">{ev.venue || (ev.start ? copy.tbcVenue : copy.tbcTimeVenue)}</p>
                     <p class="ho">
-                      <bdi dir="ltr">
-                        {ev.start}
-                        {ev.end && ` – ${ev.end}`}
-                      </bdi>
+                      {ev.start && (
+                        <bdi dir="ltr">
+                          {ev.start}
+                          {ev.end && ` – ${ev.end}`}
+                        </bdi>
+                      )}
                       {ev.price && (
                         <>
-                          <br />
+                          {ev.start && <br />}
                           <span class="pr">
                             <bdi dir="ltr">{ev.price}</bdi>
                           </span>
@@ -142,7 +148,8 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
               {EXHIBITION_ITEMS.map((ex) => (
                 <li>
                   <b>{ex.title}</b>
-                  {ex.venue}, {copy.untilDatePrefix} {longDateFmt.format(new Date(`${ex.until}T12:00:00Z`))}
+                  {ex.venue}, {copy.untilDatePrefix}{' '}
+                  <bdi dir="ltr">{longDateFmt.format(new Date(`${ex.until}T12:00:00Z`))}</bdi>
                 </li>
               ))}
             </ul>
@@ -239,10 +246,10 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
           <figure class="foto5">
             <img
               class="cubre"
-              src={category === 'sea' ? '/images/v6/ametller.webp?v=hd2' : photos[category].image}
-              alt={category === 'sea' ? 'Roques granítiques de s’Agaró' : photos[category].caption}
-              width={category === 'sea' ? 2200 : 1600}
-              height={category === 'sea' ? 1467 : 900}
+              src={catPhoto.image}
+              alt={catPhoto.caption}
+              width={catPhoto.width ?? 1600}
+              height={catPhoto.height ?? 900}
               fetchpriority="high"
             />
           </figure>
@@ -250,26 +257,10 @@ const jsonLd = buildCategoryJsonLd(locale, category, ui, articles);
 
         <div class="datos">
           <span class="cr">
-            {category === 'sea' ? (
-              <>
-                Roques granítiques de s’Agaró ·{' '}
-                <a
-                  class="sub"
-                  href="https://commons.wikimedia.org/wiki/File:Roques_gran%C3%ADtiques_a_s%27Agar%C3%B3_(Baix_Empord%C3%A0)_-_2.jpg"
-                  rel="noopener nofollow"
-                  target="_blank"
-                >
-                  Angela Llop (CC BY-SA 2.0)
-                </a>
-              </>
-            ) : (
-              <>
-                {photos[category].caption} ·{' '}
-                <a class="sub" href={photos[category].url} rel="noopener nofollow" target="_blank">
-                  {photos[category].author} ({photos[category].license})
-                </a>
-              </>
-            )}
+            {catPhoto.caption} ·{' '}
+            <a class="sub" href={catPhoto.url} rel="noopener nofollow" target="_blank">
+              {catPhoto.author} ({catPhoto.license})
+            </a>
           </span>
         </div>
 
