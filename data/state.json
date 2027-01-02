@@ -9,7 +9,8 @@
     "https://www.guixols.cat/noticies/sant-feliu-impulsa-uns-reis-mes-inclusius-i-accessibles-per-a-tothom",
     "https://www.guixols.cat/iniciweb/agenda/gener-2029",
     "https://www.guixols.cat/noticies/us-convidem-a-la-sant-silvestre-ganxona-dema-31-de-desembre",
-    "https://www.guixols.cat/noticies/desenvolupament-de-les-flors-i-els-fruits-de-la-posidonia-al-nostre-litoral"
+    "https://www.guixols.cat/noticies/desenvolupament-de-les-flors-i-els-fruits-de-la-posidonia-al-nostre-litoral",
+    "https://www.guixols.cat/noticies/primer-bany-de-lany-exitos"
   ],
   "usedImages": [
     "File:Platja de Sant Pol - panoramio (1).jpg",
@@ -30,7 +31,9 @@
     "File:Camí de Ronda, platja de Sant Pol.jpg",
     "File:Plaça del Monestir 02.jpg",
     "File:Port de Sant Feliu de Guíxols 2012.JPG",
-    "File:Ajuntament Sant Feliu , detall façana.JPG"
+    "File:Ajuntament Sant Feliu , detall façana.JPG",
+    "File:Ermita Sant Elm 2012 092.JPG",
+    "File:Ermita Sant Elm 2012 091.JPG"
   ],
   "evergreenDone": [
     "Guia de supervivència a Sant Feliu de Guíxols: transport, horaris, costums i consells per no semblar turista",
@@ -58,7 +61,9 @@
     "Peix de llotja: què vol dir, com funciona la subhasta i per què importa",
     "Els barris i zones de Sant Feliu explicats: centre, Passeig del Mar, Sant Pol, Vilartagues, Port Salvi, s’Agaró",
     "Camí de Ronda (GR-92) de Sant Feliu de Guíxols a s’Agaró i la platja de Sa Conca: guia de senderisme i track a Wikiloc",
-    "Sanitat a Sant Feliu: CAP, hospital, urgències i farmàcies de guàrdia"
+    "Sanitat a Sant Feliu: CAP, hospital, urgències i farmàcies de guàrdia",
+    "Els Banys de Sant Elm i l’origen del turisme de mar a Sant Feliu de Guíxols",
+    "El GR-92 cap al sud des de Sant Feliu: cala Jonca, Sant Elm, mirador de les Penyes i cala del Vigatà"
   ],
   "runs": [
     {
@@ -150,6 +155,12 @@
       "written": 3,
       "translated": 29,
       "errors": 1
+    },
+    {
+      "date": "2027-01-02T12:14:28.597Z",
+      "written": 3,
+      "translated": 31,
+      "errors": 0
     }
   ]
 }
